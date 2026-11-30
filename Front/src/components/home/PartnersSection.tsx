@@ -3,7 +3,7 @@ import { SectionHeading } from '@/components/ui/SectionHeading'
 
 export function PartnersSection() {
   return (
-    <section id="equipe" className="flex scroll-mt-24 flex-col gap-4">
+    <section id="partenaires" className="flex scroll-mt-24 flex-col gap-4">
       <SectionHeading
         eyebrow="Notre écosystème"
         title="Nos réseaux et partenaires"

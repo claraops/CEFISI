@@ -5,7 +5,7 @@ import { SectionHeading } from '@/components/ui/SectionHeading'
 
 export function StatsSection() {
   return (
-    <section id="approche" className="flex scroll-mt-24 flex-col gap-6">
+    <section id="chiffres-cles" className="flex scroll-mt-24 flex-col gap-6">
       <SectionHeading
         eyebrow="Chiffres clés"
         title="Intégrez en quelques mois le secteur du numérique"

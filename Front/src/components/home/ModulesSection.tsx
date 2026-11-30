@@ -1,4 +1,5 @@
 import { ArrowRight } from 'lucide-react'
+import { Link } from 'react-router-dom'
 import { modules } from '@/data/home'
 import { Badge } from '@/components/ui/Badge'
 import { SectionHeading } from '@/components/ui/SectionHeading'
@@ -14,9 +15,9 @@ export function ModulesSection() {
 
       <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-6">
         {modules.map((module) => (
-          <a
+          <Link
             key={module.id}
-            href="#contact"
+            to="/contact"
             className="group flex min-h-24 flex-col justify-between gap-3 rounded-[4px] border border-line bg-base-100 p-4 transition duration-200 hover:-translate-y-0.5 hover:border-primary hover:shadow-sm"
           >
             <span className="text-sm leading-5 font-medium text-base-content">{module.title}</span>
@@ -27,7 +28,7 @@ export function ModulesSection() {
                 aria-hidden="true"
               />
             </span>
-          </a>
+          </Link>
         ))}
       </div>
     </section>

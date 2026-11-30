@@ -1,4 +1,5 @@
 import type { AnchorHTMLAttributes, ButtonHTMLAttributes, ReactNode } from 'react'
+import { Link } from 'react-router-dom'
 
 export type ButtonVariant = 'primary' | 'secondary' | 'ghost'
 export type ButtonSize = 'md' | 'sm'
@@ -42,7 +43,11 @@ function buttonClassName({
     .join(' ')
 }
 
-export type ButtonLinkProps = AnchorHTMLAttributes<HTMLAnchorElement> & VisualProps
+export type ButtonLinkProps = Omit<AnchorHTMLAttributes<HTMLAnchorElement>, 'href'> &
+  VisualProps & {
+    href?: string
+    to?: string
+  }
 
 export function ButtonLink({
   variant = 'primary',
@@ -51,10 +56,21 @@ export function ButtonLink({
   className,
   children,
   href,
+  to,
   target,
   rel,
   ...anchorProps
 }: ButtonLinkProps) {
+  const computedClassName = buttonClassName({ variant, size, fullWidth, className })
+
+  if (to) {
+    return (
+      <Link {...anchorProps} to={to} className={computedClassName}>
+        {children}
+      </Link>
+    )
+  }
+
   const isExternal = typeof href === 'string' && /^https?:\/\//.test(href)
 
   return (
@@ -63,7 +79,7 @@ export function ButtonLink({
       href={href}
       target={isExternal ? '_blank' : target}
       rel={isExternal ? 'noopener noreferrer' : rel}
-      className={buttonClassName({ variant, size, fullWidth, className })}
+      className={computedClassName}
     >
       {children}
     </a>
