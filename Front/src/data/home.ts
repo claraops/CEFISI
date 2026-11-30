@@ -3,7 +3,7 @@ import { env } from '@/config/env'
 
 export type NavigationItem = {
   label: string
-  href: `#${string}`
+  to: string
 }
 
 export type TrainingSession = {
@@ -15,6 +15,7 @@ export type TrainingSession = {
   highlights: string[]
   cta: {
     label: string
+    to?: string
     href?: string
   }
 }
@@ -48,6 +49,7 @@ export type LabelLogo = {
 export type FooterLink = {
   label: string
   href?: string
+  to?: string
   external?: boolean
   disabled?: boolean
 }
@@ -58,11 +60,11 @@ export type FooterColumn = {
 }
 
 export const navigation: NavigationItem[] = [
-  { label: 'Accueil', href: '#accueil' },
-  { label: 'Formations', href: '#formations' },
-  { label: 'Approche', href: '#approche' },
-  { label: 'Équipe', href: '#equipe' },
-  { label: 'Contact', href: '#contact' },
+  { label: 'Accueil', to: '/' },
+  { label: 'Formations', to: '/formations' },
+  { label: 'Approche', to: '/approche' },
+  { label: 'Équipe', to: '/equipe' },
+  { label: 'Contact', to: '/contact' },
 ]
 
 export const sessions: TrainingSession[] = [
@@ -78,7 +80,7 @@ export const sessions: TrainingSession[] = [
       'Pilotage de projet et conduite du changement',
       'Relation métiers, DSI et prestataires',
     ],
-    cta: { label: 'Voir la formation' },
+    cta: { label: 'Voir la formation', to: '/formations/moa-si' },
   },
   {
     id: 'cda',
@@ -92,7 +94,7 @@ export const sessions: TrainingSession[] = [
       'Conception d’applications et bases de données',
       'Projets réels et mise en situation professionnelle',
     ],
-    cta: { label: 'Voir la formation' },
+    cta: { label: 'Voir la formation', to: '/formations/cda' },
   },
   {
     id: 'blockchain',
@@ -106,7 +108,7 @@ export const sessions: TrainingSession[] = [
       'Cadrage de cas d’usage et gouvernance',
       'Gestion de projet et sécurité',
     ],
-    cta: { label: 'Nous contacter', href: '#contact' },
+    cta: { label: 'Voir la formation', to: '/formations/blockchain' },
   },
 ]
 
@@ -175,38 +177,35 @@ export const contactDetails = {
   email: 'contact@www.cefisi.com',
   emailHref: 'mailto:contact@www.cefisi.com',
   infoMeetingUrl: 'https://www.cefisi.com/contactez-nous/',
-  privacyUrl: 'https://www.cefisi.com/politique-de-confidentialite/',
+  privacyPath: '/politique-de-confidentialite',
 } as const
 
 export const footerColumns: FooterColumn[] = [
   {
     title: 'Formations',
     links: [
-      { label: 'MOA en SI', href: '#formations' },
-      { label: "Concepteur développeur d'applications", href: '#formations' },
-      { label: 'No code', href: '#formations' },
-      { label: 'Chef de projet blockchain', href: '#formations' },
+      { label: 'Toutes les formations', to: '/formations' },
+      { label: 'MOA en SI', to: '/formations/moa-si' },
+      { label: "Concepteur développeur d'applications", to: '/formations/cda' },
+      { label: 'No code', to: '/formations/no-code' },
+      { label: 'Chef de projet blockchain', to: '/formations/blockchain' },
     ],
   },
   {
     title: 'Le CEFISI',
     links: [
-      { label: 'Notre approche', href: '#approche' },
-      { label: 'Équipe', href: '#equipe' },
-      { label: 'Contact', href: '#contact' },
+      { label: 'Notre approche', to: '/approche' },
+      { label: 'Équipe', to: '/equipe' },
+      { label: 'Contact', to: '/contact' },
       { label: 'Candidater', href: env.candidatureUrl, external: true },
     ],
   },
   {
     title: 'Informations légales',
     links: [
-      {
-        label: 'Politique de confidentialité',
-        href: contactDetails.privacyUrl,
-        external: true,
-      },
-      { label: 'Mentions légales', disabled: true },
-      { label: 'Plan du site', disabled: true },
+      { label: 'Politique de confidentialité', to: contactDetails.privacyPath },
+      { label: 'Mentions légales', to: '/mentions-legales' },
+      { label: 'Plan du site', to: '/plan-du-site' },
     ],
   },
 ]

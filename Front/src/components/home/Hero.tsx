@@ -26,7 +26,7 @@ export function Hero() {
               Candidater
               <ArrowRight className="size-4" aria-hidden="true" />
             </ButtonLink>
-            <ButtonLink href="#formations" variant="secondary" fullWidth className="sm:w-auto">
+            <ButtonLink to="/formations" variant="secondary" fullWidth className="sm:w-auto">
               Découvrir les formations
             </ButtonLink>
           </div>

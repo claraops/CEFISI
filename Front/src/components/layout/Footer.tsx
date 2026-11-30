@@ -1,4 +1,5 @@
 import { Mail, MapPin, MessageCircle, Phone } from 'lucide-react'
+import { Link } from 'react-router-dom'
 import { assets } from '@/config/assets'
 import { certificationLabels, contactDetails, footerColumns, type FooterLink } from '@/data/home'
 import { Container } from '@/components/ui/Container'
@@ -19,6 +20,14 @@ function FooterLinkItem({ link }: { link: FooterLink }) {
     )
   }
 
+  if (link.to) {
+    return (
+      <Link to={link.to} className={className}>
+        {link.label}
+      </Link>
+    )
+  }
+
   const isExternal = link.external || /^https?:\/\//.test(link.href ?? '')
 
   return (
@@ -35,18 +44,20 @@ function FooterLinkItem({ link }: { link: FooterLink }) {
 
 export function Footer() {
   return (
-    <footer id="contact" className="scroll-mt-24 bg-neutral text-neutral-content">
+    <footer className="bg-neutral text-neutral-content">
       <Container className="py-8 lg:py-12">
         <div className="grid gap-8 md:grid-cols-2 lg:grid-cols-[1.4fr_1fr_1fr_1.15fr_1.35fr]">
           <div className="flex flex-col gap-4">
-            <div className="w-fit rounded-[4px] bg-base-100 p-3">
-              <img
-                src={assets.logo}
-                alt="CEFISI"
-                className="h-12 w-[96px] object-contain lg:h-[60px] lg:w-[120px]"
-                loading="lazy"
-              />
-            </div>
+            <Link to="/" className="w-fit rounded-[4px]" aria-label="CEFISI, accueil">
+              <span className="block w-fit rounded-[4px] bg-base-100 p-3">
+                <img
+                  src={assets.logo}
+                  alt="CEFISI"
+                  className="h-12 w-[96px] object-contain lg:h-[60px] lg:w-[120px]"
+                  loading="lazy"
+                />
+              </span>
+            </Link>
             <p className="max-w-xs text-sm leading-5 text-neutral-content/80">
               CFA aux formations courtes et modulaires en informatique d&apos;entreprise. Créteil
               (94).
@@ -98,6 +109,12 @@ export function Footer() {
               <Mail className="size-4 shrink-0" aria-hidden="true" />
               <span>{contactDetails.email}</span>
             </a>
+            <Link
+              to="/contact"
+              className="text-sm leading-5 font-medium text-neutral-content transition hover:text-primary"
+            >
+              Nous écrire via le formulaire
+            </Link>
           </div>
         </div>
 
