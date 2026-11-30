@@ -1,19 +1,19 @@
+import { HomePage } from '@/pages/HomePage'
+
 /**
- * Point d'entrée minimal du frontend CEFISI.
- * Ce dépôt est une initialisation : les écrans et la logique métier seront
- * ajoutés par l'équipe selon le cahier des charges et le WBS (docs/).
+ * Point d'entrée du frontend public CEFISI.
+ * Les prochains lots ajouteront les pages Formations, Approche, Équipe et Contact.
  */
 export function App() {
   return (
-    <main className="grid min-h-screen place-items-center bg-base-200 px-6 text-center">
-      <div>
-        <span className="badge badge-primary">Socle initial</span>
-        <h1 className="mt-4 text-4xl font-extrabold tracking-tight text-brand-ink">CEFISI</h1>
-        <p className="mx-auto mt-4 max-w-md leading-relaxed text-slate-600">
-          Le projet est initialisé et prêt à être utilisé en équipe. Le site sera implémenté
-          conformément au cahier des charges et au WBS disponibles dans <code>docs/</code>.
-        </p>
-      </div>
-    </main>
+    <>
+      <a
+        href="#contenu"
+        className="sr-only focus:not-sr-only focus:fixed focus:top-4 focus:left-4 focus:z-[100] focus:rounded-[4px] focus:bg-base-100 focus:px-4 focus:py-3 focus:text-sm focus:font-medium focus:text-base-content focus:shadow-lg"
+      >
+        Aller au contenu principal
+      </a>
+      <HomePage />
+    </>
   )
 }
