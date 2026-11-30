@@ -4,6 +4,6 @@
  */
 export const env = {
   apiBaseUrl: import.meta.env.VITE_API_BASE_URL ?? '/api',
-  candidatureUrl: import.meta.env.VITE_CANDIDATURE_URL ?? 'https://candidatures.cefisi.fr',
+  candidatureUrl: import.meta.env.VITE_CANDIDATURE_URL ?? 'https://candidatures-cefisi.com',
   siteName: import.meta.env.VITE_SITE_NAME ?? 'CEFISI',
 } as const
