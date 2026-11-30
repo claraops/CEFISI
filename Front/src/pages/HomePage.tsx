@@ -1,3 +1,4 @@
+import { ApproachPreviewSection } from '@/components/home/ApproachPreviewSection'
 import { FundingSection } from '@/components/home/FundingSection'
 import { Hero } from '@/components/home/Hero'
 import { InfoMeetingSection } from '@/components/home/InfoMeetingSection'
@@ -5,7 +6,7 @@ import { ModulesSection } from '@/components/home/ModulesSection'
 import { PartnersSection } from '@/components/home/PartnersSection'
 import { SessionsSection } from '@/components/home/SessionsSection'
 import { StatsSection } from '@/components/home/StatsSection'
-import { Container } from '@/components/ui/Container'
+import { TeamPreviewSection } from '@/components/home/TeamPreviewSection'
 import { usePageMeta } from '@/lib/usePageMeta'
 
 export function HomePage() {
@@ -16,14 +17,16 @@ export function HomePage() {
   })
 
   return (
-    <Container className="flex flex-col gap-8 py-8 md:gap-12 md:py-12 lg:gap-16 lg:py-16">
+    <>
       <Hero />
+      <PartnersSection />
       <SessionsSection />
+      <ApproachPreviewSection />
       <StatsSection />
+      <TeamPreviewSection />
       <FundingSection />
       <ModulesSection />
       <InfoMeetingSection />
-      <PartnersSection />
-    </Container>
+    </>
   )
 }

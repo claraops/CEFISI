@@ -4,6 +4,7 @@ import { AlertTriangle, CheckCircle2, Send, ShieldCheck } from 'lucide-react'
 import { Link } from 'react-router-dom'
 import { contactDetails } from '@/data/home'
 import { contactFormNote, contactSubjects } from '@/data/contact'
+import { dataStore } from '@/lib/db/store'
 import { Button } from '@/components/ui/Button'
 
 type FormValues = {
@@ -65,8 +66,8 @@ function validate(values: FormValues): FormErrors {
 
 function fieldClassName(hasError: boolean) {
   return [
-    'w-full rounded-[4px] border bg-base-100 px-3 text-base text-base-content placeholder:text-muted',
-    hasError ? 'border-error' : 'border-line',
+    'w-full rounded-xl border bg-white px-3.5 text-base text-ink transition placeholder:text-slate-400 focus:border-sky-400 focus:ring-2 focus:ring-sky-100 focus:outline-none',
+    hasError ? 'border-rose-400' : 'border-brand-line',
   ].join(' ')
 }
 
@@ -120,6 +121,14 @@ export function ContactForm() {
       return
     }
 
+    dataStore.addMessage({
+      nom: values.name.trim(),
+      email: values.email.trim(),
+      telephone: values.phone.trim() || undefined,
+      sujet: values.subject,
+      message: values.message.trim(),
+    })
+
     setIsSubmitted(true)
     setValues(initialValues)
   }
@@ -146,11 +155,12 @@ export function ContactForm() {
         >
           <CheckCircle2 className="mt-0.5 size-5 shrink-0 text-success" aria-hidden="true" />
           <div className="flex flex-col gap-1">
-            <p className="text-sm leading-5 font-medium text-success">
-              Merci, votre message a bien été pris en compte.
+            <p className="text-sm leading-5 font-semibold text-teal-800">
+              Merci, votre message a bien été enregistré.
             </p>
-            <p className="text-xs leading-4 text-muted">
-              Démonstration : aucun message n’a réellement été envoyé.
+            <p className="text-xs leading-4 text-brand-muted">
+              Il apparaît immédiatement dans la messagerie du secrétariat. Nous vous répondons sous
+              48 h ouvrées.
             </p>
           </div>
         </div>

@@ -9,16 +9,27 @@ export type BreadcrumbItem = {
 type BreadcrumbsProps = {
   items: BreadcrumbItem[]
   className?: string
+  tone?: 'default' | 'light'
 }
 
-export function Breadcrumbs({ items, className = '' }: BreadcrumbsProps) {
+export function Breadcrumbs({ items, className = '', tone = 'default' }: BreadcrumbsProps) {
+  const isLight = tone === 'light'
+
   return (
     <nav aria-label="Fil d'Ariane" className={className}>
-      <ol className="flex flex-wrap items-center gap-1.5 text-xs leading-4 text-muted">
+      <ol
+        className={[
+          'flex flex-wrap items-center gap-1.5 text-xs leading-4',
+          isLight ? 'text-white/60' : 'text-brand-muted',
+        ].join(' ')}
+      >
         <li>
           <Link
             to="/"
-            className="inline-flex items-center gap-1.5 rounded-[2px] transition hover:text-primary"
+            className={[
+              'inline-flex items-center gap-1.5 rounded-[2px] transition',
+              isLight ? 'hover:text-white' : 'hover:text-sky-700',
+            ].join(' ')}
           >
             <Home className="size-3.5" aria-hidden="true" />
             Accueil
@@ -29,15 +40,21 @@ export function Breadcrumbs({ items, className = '' }: BreadcrumbsProps) {
 
           return (
             <li key={`${item.label}-${index}`} className="flex items-center gap-1.5">
-              <ChevronRight className="size-3.5 shrink-0" aria-hidden="true" />
+              <ChevronRight className="size-3.5 shrink-0 opacity-60" aria-hidden="true" />
               {item.to && !isLast ? (
-                <Link to={item.to} className="rounded-[2px] transition hover:text-primary">
+                <Link
+                  to={item.to}
+                  className={[
+                    'rounded-[2px] transition',
+                    isLight ? 'hover:text-white' : 'hover:text-sky-700',
+                  ].join(' ')}
+                >
                   {item.label}
                 </Link>
               ) : (
                 <span
                   aria-current={isLast ? 'page' : undefined}
-                  className={isLast ? 'font-medium text-base-content' : undefined}
+                  className={isLast ? (isLight ? 'font-medium text-white' : 'font-medium text-ink') : undefined}
                 >
                   {item.label}
                 </span>
