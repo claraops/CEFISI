@@ -13,44 +13,48 @@
   color-scheme: light;
 
   --color-base-100: #ffffff;
-  --color-base-200: #f0f9ff;
-  --color-base-300: #e0f2fe;
-  --color-base-content: #0f172a;
+  --color-base-200: #f7f8fa;
+  --color-base-300: #cdd5dc;
+  --color-base-content: #2d3342;
 
-  --color-primary: #0ea5e9;
+  --color-primary: #0b7899;
   --color-primary-content: #ffffff;
-  --color-secondary: #0369a1;
-  --color-secondary-content: #ffffff;
-  --color-accent: #10b981;
+  --color-secondary: #2d3342;
+  --color-secondary-content: #f7f8fa;
+  --color-accent: #0b7899;
   --color-accent-content: #ffffff;
-  --color-neutral: #0f172a;
-  --color-neutral-content: #ffffff;
+  --color-neutral: #2d3342;
+  --color-neutral-content: #f7f8fa;
 
-  --color-info: #0ea5e9;
+  --color-info: #0b7899;
   --color-info-content: #ffffff;
-  --color-success: #10b981;
+  --color-success: #15803d;
   --color-success-content: #ffffff;
-  --color-warning: #f59e0b;
-  --color-warning-content: #0f172a;
-  --color-error: #dc2626;
+  --color-warning: #b45309;
+  --color-warning-content: #ffffff;
+  --color-error: #b91c1c;
   --color-error-content: #ffffff;
 
-  --radius-selector: 0.5rem;
-  --radius-field: 0.5rem;
-  --radius-box: 0.75rem;
-  --size-selector: 0.25rem;
-  --size-field: 0.25rem;
+  --radius-selector: 4px;
+  --radius-field: 4px;
+  --radius-box: 8px;
+  --size-selector: 4px;
+  --size-field: 4px;
   --border: 1px;
   --depth: 0;
   --noise: 0;
 }
 
 @theme {
-  --color-brand-sky: #0ea5e9;
-  --color-brand-sky-light: #e0f2fe;
-  --color-brand-sky-dark: #0369a1;
-  --color-brand-mint: #10b981;
-  --color-brand-ink: #0f172a;
+  --color-brand-primary: #0b7899;
+  --color-brand-ink: #2d3342;
+  --color-brand-muted: #6c707b;
+  --color-brand-line: #8b8f97;
+  --color-brand-surface: #f7f8fa;
+
+  --color-muted: #6c707b;
+  --color-line: #8b8f97;
+
   --font-sans: 'Inter', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif;
 }
 
@@ -66,8 +70,17 @@
     -webkit-font-smoothing: antialiased;
   }
 
+  #root {
+    min-height: 100vh;
+  }
+
+  ::selection {
+    background-color: color-mix(in oklab, var(--color-primary) 22%, white);
+    color: var(--color-base-content);
+  }
+
   :focus-visible {
-    outline: 2px solid var(--color-brand-sky-dark);
+    outline: 2px solid var(--color-primary);
     outline-offset: 3px;
   }
 
@@ -80,7 +93,39 @@
     *::before,
     *::after {
       animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
       transition-duration: 0.01ms !important;
+      scroll-behavior: auto !important;
     }
+  }
+}
+
+@layer utilities {
+  @keyframes rise {
+    from {
+      opacity: 0;
+      transform: translateY(14px);
+    }
+
+    to {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  }
+
+  .animate-rise {
+    animation: rise 560ms cubic-bezier(0.22, 1, 0.36, 1) both;
+  }
+
+  .animate-rise-delay-1 {
+    animation-delay: 80ms;
+  }
+
+  .animate-rise-delay-2 {
+    animation-delay: 160ms;
+  }
+
+  .animate-rise-delay-3 {
+    animation-delay: 240ms;
   }
 }

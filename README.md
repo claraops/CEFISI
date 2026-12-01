@@ -34,7 +34,6 @@
 ├── Docker/                # Compose et déploiement — branche docker
 ├── Database/              # Scripts SQL et migrations — branche database
 ├── .github/               # CI, templates d'issues et de PR, CODEOWNERS
-├── CONTRIBUTING.md        # Règles de travail en équipe
 ├── LICENSE.md             # Licence d'utilisation pédagogique
 └── README.md
 ```
@@ -53,8 +52,6 @@
 
 Régime actuel : **pas de pull request pour l'instant**. Chacun pousse sur sa branche avec des commits commentés, la CI teste automatiquement, puis le groupe teste et valide. Les PR vers `dev` puis `main` seront utilisées plus tard, une fois les bases en place. Ne pas pousser directement sur `main`.
 
-Voir [CONTRIBUTING.md](./CONTRIBUTING.md) pour le détail.
-
 ## Stack (proposition de l'équipe, à valider par la cliente)
 
 | Couche          | Choix                                                    |
@@ -62,11 +59,34 @@ Voir [CONTRIBUTING.md](./CONTRIBUTING.md) pour le détail.
 | Frontend        | React 19, TypeScript 5.9, Vite 8, React Router 7         |
 | Interface       | Tailwind CSS 4, daisyUI 5, thème `cefisi` (bleu ciel)    |
 | Qualité         | ESLint, Prettier, Vitest, GitHub Actions                 |
-| Backend (lot 3) | Java 21, Spring Boot 3, Spring Security, Spring Data JPA |
+| Backend (lot 3) | Java 21, Spring Boot 4, Spring Security, Spring Data JPA |
 | Base (lot 3)    | PostgreSQL (H2 en développement)                         |
 | Déploiement     | Docker Compose, GitHub                                   |
 
 Voir [ADR-0001](./Docs/adr/0001-frontend-stack.md).
+
+## Démarrage rapide (backend, Docker)
+
+Prérequis : Docker. Le Dockerfile du backend est dans `Back/` (copie dans `Docker/back/` pour le futur compose).
+
+```bash
+docker build -t cefisi-back ./Back
+docker run --rm -p 8080:8080 cefisi-back
+```
+
+L'API écoute sur <http://localhost:8080> (réponse 401 attendue : Spring Security est actif).
+
+## Démarrage rapide (tout lancer avec Docker Compose)
+
+Prérequis : Docker. Le compose lance la base PostgreSQL, le backend et le frontend.
+
+```bash
+cd Docker
+cp .env.example .env     # puis renseigner POSTGRES_USER et POSTGRES_PASSWORD
+docker compose up -d --build
+```
+
+Le site est sur <http://localhost:8081>, l'API sur <http://localhost:8080> (401 attendu tant que l'authentification n'est pas configurée). Les ports se changent dans `Docker/.env`. Pour arrêter : `docker compose down` (ajouter `-v` pour effacer la base). Après une modification d'un Dockerfile ou de `nginx.conf`, lancer `Docker/sync.sh`.
 
 ## Démarrage rapide (frontend)
 
@@ -102,6 +122,7 @@ npm run preview      # prévisualiser le build
 | [Architecture](./Docs/04-architecture.md)                      | Flux front/API/base/fichiers, contrat API proposé                       |
 | [Charte graphique](./Docs/05-charte-graphique.md)              | Palette bleu ciel, typographie, responsive, accessibilité               |
 | [Hypothèses & questions](./Docs/06-hypotheses-et-questions.md) | Points à valider par la cliente, registre de décisions                  |
+| [Backend](./Docs/07-backend.md)                                | Architecture n-tier, structure, règles de code, tests, Docker, CI       |
 
 ## Données et confidentialité
 
