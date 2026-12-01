@@ -111,6 +111,8 @@ cp .env.example .env        # puis renseigner POSTGRES_USER et POSTGRES_PASSWORD
 docker compose up -d
 ```
 
+Le `.env` n'est jamais versionné et la base n'écoute que sur `127.0.0.1`. Des identifiants simples (par exemple `admin`) ne conviennent qu'en local : en production, il faut des identifiants forts fournis par l'environnement.
+
 Le port de l'hôte se règle avec `POSTGRES_PORT` (5432 par défaut) si un PostgreSQL local l'occupe. Pour repartir d'une base vide : `docker compose down -v`.
 
 Lancer le back sur cette base avec le profil `dev` (identifiants par variables d'environnement, jamais dans le dépôt) :
