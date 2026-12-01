@@ -1,12 +1,12 @@
--- Index sur les cles etrangeres (PostgreSQL n'en cree pas automatiquement)
-CREATE INDEX idx_utilisateur_role ON Utilisateur(id_role);
-CREATE INDEX idx_session_formation ON Session(id_formation);
-CREATE INDEX idx_inscrire_session ON S_inscrire(id_session);
-CREATE INDEX idx_dossier_formation ON Dossier(id_formation);
-CREATE INDEX idx_dossier_parent ON Dossier(id_dossier_parent);
-CREATE INDEX idx_dossier_createur ON Dossier(id_createur);
-CREATE INDEX idx_document_dossier ON Document(id_dossier);
-CREATE INDEX idx_document_auteur ON Document(id_auteur);
-CREATE INDEX idx_page_auteur ON Page(id_auteur);
-CREATE INDEX idx_journal_utilisateur ON JournalConnexion(id_utilisateur);
-CREATE INDEX idx_journal_ip_date ON JournalConnexion(adresse_ip, date_heure);
+-- Indexes on foreign keys (PostgreSQL does not create them automatically)
+CREATE INDEX idx_user_role ON app_user (id_role);
+CREATE INDEX idx_session_training ON training_session (id_training);
+CREATE INDEX idx_enrollment_session ON enrollment (id_session);
+CREATE INDEX idx_folder_training ON folder (id_training);
+CREATE INDEX idx_folder_parent ON folder (id_parent_folder);
+CREATE INDEX idx_folder_creator ON folder (id_creator);
+CREATE INDEX idx_document_folder ON document (id_folder);
+CREATE INDEX idx_document_author ON document (id_author);
+CREATE INDEX idx_page_author ON page (id_author);
+CREATE INDEX idx_login_log_user ON login_log (id_user);
+CREATE INDEX idx_login_log_ip_date ON login_log (ip_address, logged_at);

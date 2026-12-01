@@ -1,2 +1,2 @@
--- Donnees de reference : les 4 roles du cahier des charges (F9)
-INSERT INTO Role(libelle) VALUES ('SUPER_ADMIN'), ('ADMIN'), ('ENSEIGNANT'), ('ETUDIANT');
+-- Reference data: the 4 roles of the specification (F9)
+INSERT INTO role (label) VALUES ('SUPER_ADMIN'), ('ADMIN'), ('TEACHER'), ('STUDENT');
