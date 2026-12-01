@@ -1,3 +1,3 @@
 #!/bin/sh
-# Recopie le Dockerfile du backend dans Docker/ (la CI echoue si les deux diffèrent)
+# Copies the backend Dockerfile into Docker/ (CI fails if the two differ)
 cd "$(dirname "$0")" && cp ../Back/Dockerfile back/Dockerfile
