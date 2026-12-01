@@ -43,3 +43,14 @@ Thumbs.db
 docker-data/
 *.db
 *.sqlite
+
+# Secrets et donnees de base de donnees (jamais versionnes)
+**/.env
+**/.env.*
+!**/.env.example
+*.zip
+*.pem
+*.key
+*.dump
+pgdata/
+Database/**/data/

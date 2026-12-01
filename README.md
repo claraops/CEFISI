@@ -68,6 +68,17 @@ Voir [CONTRIBUTING.md](./CONTRIBUTING.md) pour le détail.
 
 Voir [ADR-0001](./Docs/adr/0001-frontend-stack.md).
 
+## Démarrage rapide (backend, Docker)
+
+Prérequis : Docker. Le Dockerfile du backend est dans `Back/` (copie dans `Docker/back/` pour le futur compose).
+
+```bash
+docker build -t cefisi-back ./Back
+docker run --rm -p 8080:8080 cefisi-back
+```
+
+L'API écoute sur <http://localhost:8080> (réponse 401 attendue : Spring Security est actif).
+
 ## Démarrage rapide (frontend)
 
 Prérequis : Node.js 22+ et npm 10+ (fichier `Front/.nvmrc`).
@@ -102,6 +113,7 @@ npm run preview      # prévisualiser le build
 | [Architecture](./Docs/04-architecture.md)                      | Flux front/API/base/fichiers, contrat API proposé                       |
 | [Charte graphique](./Docs/05-charte-graphique.md)              | Palette bleu ciel, typographie, responsive, accessibilité               |
 | [Hypothèses & questions](./Docs/06-hypotheses-et-questions.md) | Points à valider par la cliente, registre de décisions                  |
+| [Backend](./Docs/07-backend.md)                                | Architecture n-tier, structure, règles de code, tests, Docker, CI       |
 
 ## Données et confidentialité
 
