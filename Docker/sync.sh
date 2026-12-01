@@ -1,3 +1,3 @@
 #!/bin/sh
-# Copies the backend Dockerfile into Docker/ (CI fails if the two differ)
-cd "$(dirname "$0")" && cp ../Back/Dockerfile back/Dockerfile
+# Copies the Dockerfiles (and nginx.conf) of each brick into Docker/ (CI fails if they differ)
+cd "$(dirname "$0")" && cp ../Back/Dockerfile back/Dockerfile && cp ../Front/Dockerfile ../Front/nginx.conf front/

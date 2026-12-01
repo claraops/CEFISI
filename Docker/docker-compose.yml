@@ -1,0 +1,48 @@
+services:
+  db:
+    image: postgres:16
+    container_name: cefisi-db
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:?set POSTGRES_USER in Docker/.env}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD in Docker/.env}
+      POSTGRES_DB: ${POSTGRES_DB:-CEFISI}
+    ports:
+      - "127.0.0.1:${POSTGRES_PORT:-5432}:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+      - ../Database/init:/docker-entrypoint-initdb.d:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+  back:
+    build: ../Back
+    container_name: cefisi-back
+    restart: unless-stopped
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      SPRING_PROFILES_ACTIVE: dev
+      DB_HOST: db
+      DB_PORT: 5432
+      DB_NAME: ${POSTGRES_DB:-CEFISI}
+      DB_USER: ${POSTGRES_USER}
+      DB_PASSWORD: ${POSTGRES_PASSWORD}
+    ports:
+      - "127.0.0.1:${BACK_PORT:-8080}:8080"
+
+  front:
+    build: ../Front
+    container_name: cefisi-front
+    restart: unless-stopped
+    depends_on:
+      - back
+    ports:
+      - "127.0.0.1:${FRONT_PORT:-8081}:80"
+
+volumes:
+  pgdata:
