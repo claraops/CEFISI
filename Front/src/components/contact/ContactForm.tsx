@@ -1,9 +1,9 @@
 import { useId, useState } from 'react'
 import type { FormEvent } from 'react'
-import { AlertTriangle, CheckCircle2, Send, ShieldCheck } from 'lucide-react'
 import { Link } from 'react-router-dom'
 import { contactDetails } from '@/data/home'
 import { contactFormNote, contactSubjects } from '@/data/contact'
+import { dataStore } from '@/lib/db/store'
 import { Button } from '@/components/ui/Button'
 
 type FormValues = {
@@ -65,8 +65,8 @@ function validate(values: FormValues): FormErrors {
 
 function fieldClassName(hasError: boolean) {
   return [
-    'w-full rounded-[4px] border bg-base-100 px-3 text-base text-base-content placeholder:text-muted',
-    hasError ? 'border-error' : 'border-line',
+    'w-full rounded border bg-white px-3 text-sm text-ink transition placeholder:text-slate-400 focus:border-primary focus:outline-none',
+    hasError ? 'border-error' : 'border-brand-line',
   ].join(' ')
 }
 
@@ -76,9 +76,8 @@ function FieldError({ id, message }: { id: string; message?: string }) {
   }
 
   return (
-    <p id={id} className="flex items-start gap-1.5 text-xs leading-4 text-error">
-      <AlertTriangle className="mt-0.5 size-3.5 shrink-0" aria-hidden="true" />
-      <span>{message}</span>
+    <p id={id} className="text-xs leading-4 text-error">
+      {message}
     </p>
   )
 }
@@ -120,6 +119,14 @@ export function ContactForm() {
       return
     }
 
+    dataStore.addMessage({
+      nom: values.name.trim(),
+      email: values.email.trim(),
+      telephone: values.phone.trim() || undefined,
+      sujet: values.subject,
+      message: values.message.trim(),
+    })
+
     setIsSubmitted(true)
     setValues(initialValues)
   }
@@ -140,29 +147,24 @@ export function ContactForm() {
       </div>
 
       {isSubmitted ? (
-        <div
-          role="status"
-          className="flex gap-3 rounded-[8px] border border-success/30 bg-success/10 p-4"
-        >
-          <CheckCircle2 className="mt-0.5 size-5 shrink-0 text-success" aria-hidden="true" />
-          <div className="flex flex-col gap-1">
-            <p className="text-sm leading-5 font-medium text-success">
-              Merci, votre message a bien été pris en compte.
-            </p>
-            <p className="text-xs leading-4 text-muted">
-              Démonstration : aucun message n’a réellement été envoyé.
-            </p>
-          </div>
+        <div role="status" className="border border-primary/40 bg-sky-soft p-4">
+          <p className="text-sm font-medium text-sky-deep">
+            Merci, votre message a bien été enregistré.
+          </p>
+          <p className="mt-1 text-xs leading-4 text-brand-muted">
+            Il apparaît immédiatement dans la messagerie du secrétariat. Nous répondons sous 48 h
+            ouvrées.
+          </p>
         </div>
       ) : null}
 
-      <p className="text-xs leading-4 text-muted">
+      <p className="text-xs leading-4 text-brand-muted">
         Les champs marqués d’un <span className="text-error">*</span> sont obligatoires.
       </p>
 
       <div className="grid gap-4 sm:grid-cols-2">
-        <div className="flex flex-col gap-2">
-          <label htmlFor={`${formId}-name`} className="text-sm leading-5 font-medium">
+        <div className="flex flex-col gap-1.5">
+          <label htmlFor={`${formId}-name`} className="text-sm font-medium text-ink">
             Nom et prénom <span className="text-error">*</span>
           </label>
           <input
@@ -176,13 +178,13 @@ export function ContactForm() {
             onChange={(event) => update('name', event.target.value)}
             aria-invalid={Boolean(errors.name)}
             aria-describedby={errors.name ? `${formId}-name-error` : undefined}
-            className={`${fieldClassName(Boolean(errors.name))} h-11`}
+            className={`${fieldClassName(Boolean(errors.name))} h-10`}
           />
           <FieldError id={`${formId}-name-error`} message={errors.name} />
         </div>
 
-        <div className="flex flex-col gap-2">
-          <label htmlFor={`${formId}-email`} className="text-sm leading-5 font-medium">
+        <div className="flex flex-col gap-1.5">
+          <label htmlFor={`${formId}-email`} className="text-sm font-medium text-ink">
             Adresse e-mail <span className="text-error">*</span>
           </label>
           <input
@@ -196,16 +198,16 @@ export function ContactForm() {
             onChange={(event) => update('email', event.target.value)}
             aria-invalid={Boolean(errors.email)}
             aria-describedby={errors.email ? `${formId}-email-error` : undefined}
-            className={`${fieldClassName(Boolean(errors.email))} h-11`}
+            className={`${fieldClassName(Boolean(errors.email))} h-10`}
           />
           <FieldError id={`${formId}-email-error`} message={errors.email} />
         </div>
       </div>
 
       <div className="grid gap-4 sm:grid-cols-2">
-        <div className="flex flex-col gap-2">
-          <label htmlFor={`${formId}-phone`} className="text-sm leading-5 font-medium">
-            Téléphone <span className="text-xs font-normal text-muted">(facultatif)</span>
+        <div className="flex flex-col gap-1.5">
+          <label htmlFor={`${formId}-phone`} className="text-sm font-medium text-ink">
+            Téléphone <span className="text-xs font-normal text-brand-muted">(facultatif)</span>
           </label>
           <input
             id={`${formId}-phone`}
@@ -217,13 +219,13 @@ export function ContactForm() {
             onChange={(event) => update('phone', event.target.value)}
             aria-invalid={Boolean(errors.phone)}
             aria-describedby={errors.phone ? `${formId}-phone-error` : undefined}
-            className={`${fieldClassName(Boolean(errors.phone))} h-11`}
+            className={`${fieldClassName(Boolean(errors.phone))} h-10`}
           />
           <FieldError id={`${formId}-phone-error`} message={errors.phone} />
         </div>
 
-        <div className="flex flex-col gap-2">
-          <label htmlFor={`${formId}-subject`} className="text-sm leading-5 font-medium">
+        <div className="flex flex-col gap-1.5">
+          <label htmlFor={`${formId}-subject`} className="text-sm font-medium text-ink">
             Objet <span className="text-error">*</span>
           </label>
           <select
@@ -234,7 +236,7 @@ export function ContactForm() {
             onChange={(event) => update('subject', event.target.value)}
             aria-invalid={Boolean(errors.subject)}
             aria-describedby={errors.subject ? `${formId}-subject-error` : undefined}
-            className={`${fieldClassName(Boolean(errors.subject))} h-11`}
+            className={`${fieldClassName(Boolean(errors.subject))} h-10`}
           >
             <option value="">Choisir un objet</option>
             {contactSubjects.map((subject) => (
@@ -247,8 +249,8 @@ export function ContactForm() {
         </div>
       </div>
 
-      <div className="flex flex-col gap-2">
-        <label htmlFor={`${formId}-message`} className="text-sm leading-5 font-medium">
+      <div className="flex flex-col gap-1.5">
+        <label htmlFor={`${formId}-message`} className="text-sm font-medium text-ink">
           Votre message <span className="text-error">*</span>
         </label>
         <textarea
@@ -261,18 +263,18 @@ export function ContactForm() {
           onChange={(event) => update('message', event.target.value)}
           aria-invalid={Boolean(errors.message)}
           aria-describedby={`${formId}-message-hint${errors.message ? ` ${formId}-message-error` : ''}`}
-          className={`${fieldClassName(Boolean(errors.message))} py-3`}
+          className={`${fieldClassName(Boolean(errors.message))} py-2.5`}
         />
-        <p id={`${formId}-message-hint`} className="text-xs leading-4 text-muted">
+        <p id={`${formId}-message-hint`} className="text-xs leading-4 text-brand-muted">
           20 caractères minimum. {values.message.length}/2000
         </p>
         <FieldError id={`${formId}-message-error`} message={errors.message} />
       </div>
 
-      <div className="flex flex-col gap-2">
+      <div className="flex flex-col gap-1.5">
         <label
           htmlFor={`${formId}-consent`}
-          className="flex items-start gap-3 text-sm leading-5 text-muted"
+          className="flex items-start gap-3 text-sm leading-5 text-brand-muted"
         >
           <input
             id={`${formId}-consent`}
@@ -298,20 +300,10 @@ export function ContactForm() {
         <FieldError id={`${formId}-consent-error`} message={errors.consent} />
       </div>
 
-      <p className="flex gap-2 text-xs leading-4 text-muted">
-        <ShieldCheck className="mt-0.5 size-4 shrink-0 text-primary" aria-hidden="true" />
-        <span>
-          Protection anti-spam : ce formulaire est protégé contre les envois automatisés.
-          <br />
-          {contactFormNote}
-        </span>
-      </p>
+      <p className="text-xs leading-4 text-brand-muted">{contactFormNote}</p>
 
       <div className="flex flex-col gap-3 sm:flex-row sm:items-center">
-        <Button type="submit">
-          Envoyer le message
-          <Send className="size-4" aria-hidden="true" />
-        </Button>
+        <Button type="submit">Envoyer le message</Button>
         <Button type="button" variant="ghost" onClick={resetForm}>
           Réinitialiser
         </Button>

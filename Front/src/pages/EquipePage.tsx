@@ -1,28 +1,13 @@
-import { ArrowRight, Check, Users } from 'lucide-react'
-import { teamCommitments, teamIntro, teamMembers } from '@/data/equipe'
+import { useId, useMemo, useState } from 'react'
+import { ChevronDown } from 'lucide-react'
+import { teamCommitments, teamIntro } from '@/data/equipe'
+import { usePublicTeam } from '@/lib/content'
 import { usePageMeta } from '@/lib/usePageMeta'
-import { Badge } from '@/components/ui/Badge'
 import { ButtonLink } from '@/components/ui/Button'
-import { Card } from '@/components/ui/Card'
 import { Container } from '@/components/ui/Container'
 import { PageHeader } from '@/components/ui/PageHeader'
 
-const avatarAccents = [
-  'from-primary/20 to-primary/5 text-primary',
-  'from-sky-200 to-sky-50 text-sky-700',
-  'from-emerald-200 to-emerald-50 text-emerald-700',
-  'from-violet-200 to-violet-50 text-violet-700',
-]
-
-function initials(name: string) {
-  return name
-    .split(' ')
-    .filter(Boolean)
-    .slice(0, 2)
-    .map((part) => part[0])
-    .join('')
-    .toUpperCase()
-}
+type TeamFilter = 'all' | 'direction' | 'formateurs'
 
 export function EquipePage() {
   usePageMeta({
@@ -31,102 +16,180 @@ export function EquipePage() {
       'L’équipe pédagogique du CEFISI : des enseignants et professionnels du numérique engagés auprès de chaque promotion.',
   })
 
+  const team = usePublicTeam()
+  const [filter, setFilter] = useState<TeamFilter>('all')
+  const [query, setQuery] = useState('')
+  const searchId = useId()
+
+  const directionCount = team.filter((member) => member.leadership).length
+  const formateurCount = team.length - directionCount
+
+  const filters: Array<{ value: TeamFilter; label: string; count: number }> = [
+    { value: 'all', label: 'Tous', count: team.length },
+    { value: 'direction', label: 'Direction', count: directionCount },
+    { value: 'formateurs', label: 'Formateurs', count: formateurCount },
+  ]
+
+  const filteredTeam = useMemo(() => {
+    const normalizedQuery = query.trim().toLowerCase()
+
+    return team.filter((member) => {
+      const matchesFilter =
+        filter === 'all' ||
+        (filter === 'direction' ? Boolean(member.leadership) : !member.leadership)
+
+      const haystack = [member.name, member.role, member.focus, member.bio, member.expertise.join(' ')]
+        .join(' ')
+        .toLowerCase()
+
+      return matchesFilter && (normalizedQuery === '' || haystack.includes(normalizedQuery))
+    })
+  }, [team, filter, query])
+
   return (
-    <Container className="flex flex-col gap-10 py-8 md:gap-14 md:py-12">
+    <div className="flex flex-col gap-12 pb-14">
       <PageHeader
-        eyebrow="Le CEFISI"
-        title="Notre équipe"
+        title="L’équipe pédagogique"
         description={teamIntro}
         breadcrumbs={[{ label: 'Équipe' }]}
-      />
+        actions={<ButtonLink to="/contact">Échanger avec nous</ButtonLink>}
+      >
+        <p className="text-sm text-brand-muted">
+          {team.length} intervenants, issus de l’entreprise et de l’enseignement supérieur.
+        </p>
+      </PageHeader>
 
-      <section className="flex flex-col gap-5" aria-labelledby="equipe-pedagogique">
-        <div className="flex flex-col gap-2">
-          <p className="text-xs font-semibold tracking-[0.18em] text-primary uppercase">
-            Équipe pédagogique
-          </p>
-          <h2
-            id="equipe-pedagogique"
-            className="text-2xl leading-9 font-semibold text-base-content md:text-[28px]"
-          >
-            Des professionnels engagés
-          </h2>
+      <Container className="flex flex-col gap-8">
+        <div className="flex flex-col gap-4 md:flex-row md:items-center md:justify-between">
+          <div className="flex flex-wrap gap-2" aria-label="Filtrer l’équipe">
+            {filters.map((option) => {
+              const isActive = option.value === filter
+
+              return (
+                <button
+                  key={option.value}
+                  type="button"
+                  aria-pressed={isActive}
+                  onClick={() => setFilter(option.value)}
+                  className={[
+                    'rounded border px-3 py-1.5 text-xs font-medium transition-colors',
+                    isActive
+                      ? 'border-primary bg-primary text-white'
+                      : 'border-brand-line bg-white text-ink hover:border-slate-400',
+                  ].join(' ')}
+                >
+                  {option.label} ({option.count})
+                </button>
+              )
+            })}
+          </div>
+
+          <div className="flex flex-col gap-1.5 md:w-72">
+            <label htmlFor={searchId} className="text-sm font-medium text-ink">
+              Rechercher un intervenant
+            </label>
+            <input
+              id={searchId}
+              type="search"
+              value={query}
+              onChange={(event) => setQuery(event.target.value)}
+              placeholder="Nom, rôle, expertise"
+              className="h-10 w-full rounded border border-brand-line bg-white px-3 text-sm text-ink placeholder:text-slate-400 focus:border-primary focus:outline-none"
+            />
+          </div>
         </div>
 
-        <div className="grid gap-5 sm:grid-cols-2 xl:grid-cols-4">
-          {teamMembers.map((member, index) => (
-            <Card
-              key={member.id}
-              className={[
-                'flex h-full flex-col gap-4 p-6',
-                index === 1 ? 'animate-rise animate-rise-delay-1' : '',
-                index === 2 ? 'animate-rise animate-rise-delay-2' : '',
-                index === 3 ? 'animate-rise animate-rise-delay-3' : '',
-              ]
-                .filter(Boolean)
-                .join(' ')}
-            >
-              <span
-                className={`inline-flex size-16 items-center justify-center rounded-full bg-gradient-to-br text-xl font-semibold ${avatarAccents[index % avatarAccents.length]}`}
-                aria-hidden="true"
+        <p aria-live="polite" className="text-sm text-brand-muted">
+          <span className="font-medium text-ink">{filteredTeam.length}</span>{' '}
+          {filteredTeam.length > 1 ? 'intervenants affichés' : 'intervenant affiché'}
+        </p>
+
+        {filteredTeam.length > 0 ? (
+          <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+            {filteredTeam.map((member) => (
+              <article
+                key={member.id}
+                className="flex h-full flex-col border border-brand-line bg-white"
               >
-                {initials(member.name)}
-              </span>
+                <img
+                  src={member.photo}
+                  alt={`${member.name}, ${member.role}`}
+                  className="aspect-[4/5] w-full border-b border-brand-line bg-white object-cover object-top"
+                  loading="lazy"
+                />
+                <div className="flex flex-1 flex-col p-5">
+                  <span className="w-fit rounded bg-brand-surface px-2 py-0.5 text-[11px] font-medium text-brand-ink">
+                    {member.leadership ? 'Direction' : 'Formateur'}
+                  </span>
+                  <h2 className="mt-3 text-lg font-bold text-ink">{member.name}</h2>
+                  <p className="mt-0.5 text-sm text-brand-muted">{member.role}</p>
+                  <p className="mt-3 text-sm font-medium text-ink">{member.focus}</p>
+                  <p className="mt-2 text-xs text-brand-muted">{member.expertise.join(', ')}</p>
 
-              <div className="flex flex-col gap-1">
-                <h3 className="text-lg leading-6 font-semibold text-base-content">{member.name}</h3>
-                <p className="text-sm leading-5 font-medium text-primary">{member.role}</p>
-                <p className="text-xs leading-4 text-muted">{member.focus}</p>
-              </div>
+                  <details className="group mt-auto border-t border-brand-line pt-3">
+                    <summary className="flex cursor-pointer list-none items-center justify-between gap-3 text-sm font-medium text-primary [&::-webkit-details-marker]:hidden">
+                      Présentation
+                      <ChevronDown
+                        className="size-4 shrink-0 transition-transform group-open:rotate-180"
+                        aria-hidden="true"
+                      />
+                    </summary>
+                    <p className="mt-2 text-sm leading-6 text-brand-muted">{member.bio}</p>
+                  </details>
+                </div>
+              </article>
+            ))}
+          </div>
+        ) : (
+          <div className="border border-brand-line bg-white px-6 py-12 text-center">
+            <h2 className="text-lg font-bold text-ink">Aucun intervenant ne correspond</h2>
+            <p className="mx-auto mt-2 max-w-md text-sm leading-6 text-brand-muted">
+              Essayez un autre mot-clé ou affichez l’ensemble de l’équipe.
+            </p>
+            <button
+              type="button"
+              onClick={() => {
+                setFilter('all')
+                setQuery('')
+              }}
+              className="mt-4 rounded border border-brand-line bg-white px-3.5 py-1.5 text-xs font-medium text-ink hover:border-slate-400"
+            >
+              Réinitialiser les filtres
+            </button>
+          </div>
+        )}
+      </Container>
 
-              <p className="text-sm leading-5 text-muted">{member.bio}</p>
+      <Container>
+        <section className="grid gap-8 border border-brand-line bg-brand-surface p-6 md:p-8 lg:grid-cols-[1fr_1fr]">
+          <div className="flex flex-col gap-3">
+            <h2 className="text-xl font-bold text-ink">Notre engagement</h2>
+            <p className="text-sm leading-6 text-brand-muted">
+              « Nous accordons la même importance à l’humain et au professionnalisme. C’est ce qui
+              fait la différence dans un parcours de reconversion. »
+            </p>
+            <p className="text-sm text-brand-muted">L’équipe CEFISI</p>
+          </div>
 
-              <ul className="mt-auto flex flex-wrap gap-1.5 pt-1">
-                {member.expertise.map((skill) => (
-                  <li key={skill}>
-                    <Badge variant="muted">{skill}</Badge>
-                  </li>
-                ))}
-              </ul>
-            </Card>
-          ))}
-        </div>
-      </section>
-
-      <section className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.1fr)]">
-        <Card className="flex flex-col gap-4 bg-base-200 p-6">
-          <span className="inline-flex size-10 items-center justify-center rounded-[8px] bg-base-100 text-primary">
-            <Users className="size-5" aria-hidden="true" />
-          </span>
-          <h2 className="text-[22px] leading-[30px] font-semibold text-base-content">
-            Notre engagement auprès des participants
-          </h2>
-          <ul className="flex flex-col gap-2">
+          <ul className="flex flex-col gap-2 border-t border-brand-line pt-5 text-sm leading-6 text-brand-muted lg:border-t-0 lg:border-l lg:pt-0 lg:pl-8">
             {teamCommitments.map((commitment) => (
-              <li key={commitment} className="flex gap-2 text-sm leading-5 text-muted">
-                <Check className="mt-0.5 size-4 shrink-0 text-primary" aria-hidden="true" />
-                <span>{commitment}</span>
-              </li>
+              <li key={commitment}>{commitment}</li>
             ))}
           </ul>
-        </Card>
+        </section>
+      </Container>
 
-        <Card className="flex flex-col justify-center gap-4 p-6 lg:p-8">
-          <h2 className="text-[22px] leading-[30px] font-semibold text-base-content">
-            Envie d’échanger avec l’équipe ?
-          </h2>
-          <p className="text-base leading-6 text-muted">
-            Posez vos questions sur les parcours, les prérequis ou les financements. Nous vous
-            orientons vers la formation la plus adaptée à votre projet.
-          </p>
+      <Container>
+        <section className="flex flex-col items-start gap-4 border-t border-brand-line pt-8 md:flex-row md:items-center md:justify-between">
           <div>
-            <ButtonLink to="/contact">
-              Contacter l’équipe
-              <ArrowRight className="size-4" aria-hidden="true" />
-            </ButtonLink>
+            <h2 className="text-xl font-bold text-ink">Une question avant de vous lancer ?</h2>
+            <p className="mt-1 text-sm leading-6 text-brand-muted">
+              L’équipe répond aux questions sur les parcours, les prérequis et les financements.
+            </p>
           </div>
-        </Card>
-      </section>
-    </Container>
+          <ButtonLink to="/contact">Contacter l’équipe</ButtonLink>
+        </section>
+      </Container>
+    </div>
   )
 }

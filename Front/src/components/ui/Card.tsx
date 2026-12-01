@@ -8,7 +8,7 @@ export function Card({ className = '', children, ...props }: CardProps) {
   return (
     <div
       {...props}
-      className={['rounded-[8px] border border-line bg-base-100', className]
+      className={['rounded border border-brand-line bg-white', className]
         .filter(Boolean)
         .join(' ')}
     >

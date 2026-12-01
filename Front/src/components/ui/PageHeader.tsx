@@ -2,47 +2,49 @@ import type { ReactNode } from 'react'
 import { Breadcrumbs, type BreadcrumbItem } from '@/components/ui/Breadcrumbs'
 
 type PageHeaderProps = {
-  eyebrow?: string
   title: string
   description?: string
   breadcrumbs?: BreadcrumbItem[]
   children?: ReactNode
+  actions?: ReactNode
   className?: string
 }
 
 export function PageHeader({
-  eyebrow,
   title,
   description,
   breadcrumbs,
   children,
+  actions,
   className = '',
 }: PageHeaderProps) {
   return (
     <header
-      className={['flex flex-col gap-5 border-b border-line pb-6 md:pb-8', className]
+      className={[
+        'border-b border-brand-line bg-brand-surface',
+        className,
+      ]
         .filter(Boolean)
         .join(' ')}
     >
-      {breadcrumbs ? <Breadcrumbs items={breadcrumbs} /> : null}
+      <div className="mx-auto w-full max-w-[1280px] px-4 py-8 sm:px-6 md:px-8 md:py-10 lg:px-10">
+        <div className="flex flex-col gap-4">
+          {breadcrumbs ? <Breadcrumbs items={breadcrumbs} /> : null}
 
-      <div className="flex flex-col gap-3">
-        {eyebrow ? (
-          <p className="text-xs font-semibold tracking-[0.18em] text-primary uppercase">
-            {eyebrow}
-          </p>
-        ) : null}
-        <h1 className="max-w-4xl text-[2rem] leading-[2.5rem] font-semibold tracking-[-0.02em] text-base-content md:text-4xl md:leading-[2.75rem] md:font-bold">
-          {title}
-        </h1>
-        {description ? (
-          <p className="max-w-3xl text-base leading-6 text-muted md:text-lg md:leading-7">
-            {description}
-          </p>
-        ) : null}
+          <div className="flex flex-col gap-4 md:flex-row md:items-end md:justify-between">
+            <div className="flex max-w-3xl flex-col gap-3">
+              <h1 className="text-3xl leading-tight font-bold text-ink md:text-4xl">{title}</h1>
+              {description ? (
+                <p className="text-sm leading-6 text-brand-muted md:text-base md:leading-7">
+                  {description}
+                </p>
+              ) : null}
+              {children}
+            </div>
+            {actions ? <div className="flex flex-wrap gap-2">{actions}</div> : null}
+          </div>
+        </div>
       </div>
-
-      {children}
     </header>
   )
 }

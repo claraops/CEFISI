@@ -1,20 +1,17 @@
-import { Mail, MapPin, MessageCircle, Phone } from 'lucide-react'
 import { Link } from 'react-router-dom'
 import { assets } from '@/config/assets'
-import { certificationLabels, contactDetails, footerColumns, type FooterLink } from '@/data/home'
+import { env } from '@/config/env'
+import { certificationLabels, footerColumns, type FooterLink } from '@/data/home'
+import { useSettings } from '@/lib/content'
+import { ButtonLink } from '@/components/ui/Button'
 import { Container } from '@/components/ui/Container'
 
 function FooterLinkItem({ link }: { link: FooterLink }) {
-  const className =
-    'text-sm leading-5 text-neutral-content/80 transition hover:text-neutral-content'
+  const className = 'text-sm leading-6 text-white/70 hover:text-white'
 
   if (link.disabled) {
     return (
-      <span
-        className={`${className} cursor-not-allowed opacity-50`}
-        aria-disabled="true"
-        title="Bientôt disponible"
-      >
+      <span className={`${className} cursor-not-allowed opacity-50`} aria-disabled="true">
         {link.label}
       </span>
     )
@@ -43,31 +40,61 @@ function FooterLinkItem({ link }: { link: FooterLink }) {
 }
 
 export function Footer() {
+  const settings = useSettings()
+
   return (
-    <footer className="bg-neutral text-neutral-content">
-      <Container className="py-8 lg:py-12">
-        <div className="grid gap-8 md:grid-cols-2 lg:grid-cols-[1.4fr_1fr_1fr_1.15fr_1.35fr]">
+    <footer className="bg-ink text-white">
+      <div className="border-b border-white/15">
+        <Container className="flex flex-col gap-5 py-8 md:flex-row md:items-center md:justify-between">
+          <div>
+            <h2 className="text-xl font-bold text-white md:text-2xl">
+              Un projet de reconversion ou de montée en compétences ?
+            </h2>
+            <p className="mt-1 max-w-2xl text-sm leading-6 text-white/70">
+              L’équipe vous aide à choisir le parcours adapté et à préparer votre candidature ou
+              votre dossier de financement.
+            </p>
+          </div>
+          <div className="flex flex-col gap-2 sm:flex-row md:shrink-0">
+            <ButtonLink href={env.candidatureUrl}>Candidater</ButtonLink>
+            <ButtonLink to="/contact" variant="inverse">
+              Nous contacter
+            </ButtonLink>
+          </div>
+        </Container>
+      </div>
+
+      <Container>
+        <div className="grid gap-10 py-12 md:grid-cols-2 lg:grid-cols-[1.4fr_0.8fr_0.8fr_1fr]">
           <div className="flex flex-col gap-4">
-            <Link to="/" className="w-fit rounded-[4px]" aria-label="CEFISI, accueil">
-              <span className="block w-fit rounded-[4px] bg-base-100 p-3">
+            <Link to="/" className="w-fit" aria-label="CEFISI, accueil">
+              <span className="block w-fit rounded bg-white p-2">
                 <img
                   src={assets.logo}
                   alt="CEFISI"
-                  className="h-12 w-[96px] object-contain lg:h-[60px] lg:w-[120px]"
+                  className="h-9 w-auto object-contain"
                   loading="lazy"
                 />
               </span>
             </Link>
-            <p className="max-w-xs text-sm leading-5 text-neutral-content/80">
-              CFA aux formations courtes et modulaires en informatique d&apos;entreprise. Créteil
-              (94).
+            <p className="max-w-sm text-sm leading-6 text-white/70">
+              CFA aux formations courtes et modulaires en informatique d&apos;entreprise. Les
+              formations sont dispensées à Créteil, en présentiel.
             </p>
+            <a
+              href={settings.linkedinUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="w-fit text-sm text-white/70 hover:text-white"
+            >
+              LinkedIn
+            </a>
           </div>
 
           {footerColumns.map((column) => (
-            <div key={column.title} className="flex flex-col gap-3">
-              <p className="text-sm leading-5 font-medium">{column.title}</p>
-              <div className="flex flex-col gap-2">
+            <div key={column.title} className="flex flex-col gap-2">
+              <p className="text-sm font-semibold text-white">{column.title}</p>
+              <div className="flex flex-col gap-1">
                 {column.links.map((link) => (
                   <FooterLinkItem key={link.label} link={link} />
                 ))}
@@ -75,68 +102,66 @@ export function Footer() {
             </div>
           ))}
 
-          <div className="flex flex-col gap-3">
-            <p className="text-sm leading-5 font-medium">Contact</p>
+          <div className="flex flex-col gap-2">
+            <p className="text-sm font-semibold text-white">Contact</p>
+            <address className="text-sm leading-6 text-white/70 not-italic">
+              {settings.adresse}
+            </address>
             <a
-              href={`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(contactDetails.address)}`}
+              href={`tel:${settings.telephone.replace(/\s/g, '')}`}
+              className="text-sm leading-6 text-white/70 hover:text-white"
+            >
+              {settings.telephone}
+            </a>
+            <a
+              href={`https://wa.me/33${settings.whatsapp.replace(/\D/g, '').replace(/^0/, '')}`}
               target="_blank"
               rel="noopener noreferrer"
-              className="flex gap-2 text-sm leading-5 text-neutral-content/80 transition hover:text-neutral-content"
+              className="text-sm leading-6 text-white/70 hover:text-white"
             >
-              <MapPin className="mt-0.5 size-4 shrink-0" aria-hidden="true" />
-              <span>{contactDetails.address}</span>
+              WhatsApp : {settings.whatsapp}
             </a>
             <a
-              href={contactDetails.phoneHref}
-              className="flex items-center gap-2 text-sm leading-5 text-neutral-content/80 transition hover:text-neutral-content"
+              href={`mailto:${settings.email}`}
+              className="text-sm leading-6 break-all text-white/70 hover:text-white"
             >
-              <Phone className="size-4 shrink-0" aria-hidden="true" />
-              <span>{contactDetails.phone}</span>
+              {settings.email}
             </a>
-            <a
-              href={contactDetails.whatsappHref}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="flex items-center gap-2 text-sm leading-5 text-neutral-content/80 transition hover:text-neutral-content"
-            >
-              <MessageCircle className="size-4 shrink-0" aria-hidden="true" />
-              <span>{contactDetails.whatsapp} · WhatsApp</span>
-            </a>
-            <a
-              href={contactDetails.emailHref}
-              className="flex items-center gap-2 text-sm leading-5 break-all text-neutral-content/80 transition hover:text-neutral-content"
-            >
-              <Mail className="size-4 shrink-0" aria-hidden="true" />
-              <span>{contactDetails.email}</span>
-            </a>
-            <Link
-              to="/contact"
-              className="text-sm leading-5 font-medium text-neutral-content transition hover:text-primary"
-            >
-              Nous écrire via le formulaire
+            <Link to="/contact" className="mt-1 text-sm text-white underline underline-offset-2">
+              Formulaire de contact
             </Link>
           </div>
         </div>
 
-        <div className="my-8 h-px w-full bg-neutral-content/20" />
-
-        <div className="flex flex-col gap-6 md:flex-row md:items-center">
-          <div className="flex flex-wrap items-center gap-5">
+        <div className="flex flex-col gap-6 border-t border-white/15 py-6 lg:flex-row lg:items-center">
+          <div className="flex flex-wrap items-center gap-4">
             {certificationLabels.map((label) => (
-              <img
-                key={label.name}
-                src={label.src}
-                alt={label.name}
-                width={label.width}
-                height={label.height}
-                className="object-contain"
-                loading="lazy"
-              />
+              <span key={label.name} className="rounded bg-white px-2.5 py-1.5">
+                <img
+                  src={label.src}
+                  alt={label.name}
+                  width={label.width}
+                  height={label.height}
+                  className="h-7 w-auto object-contain"
+                  loading="lazy"
+                />
+              </span>
             ))}
           </div>
-          <p className="text-xs leading-4 text-neutral-content/80 md:ml-auto">
-            © 2026 CEFISI. Tous droits réservés.
-          </p>
+          <div className="flex flex-col gap-1 text-xs leading-5 text-white/55 lg:ml-auto lg:items-end">
+            <p>© 2026 CEFISI. Tous droits réservés.</p>
+            <p className="flex flex-wrap gap-3">
+              <Link to="/mentions-legales" className="hover:text-white">
+                Mentions légales
+              </Link>
+              <Link to="/politique-de-confidentialite" className="hover:text-white">
+                Politique de confidentialité
+              </Link>
+              <Link to="/plan-du-site" className="hover:text-white">
+                Plan du site
+              </Link>
+            </p>
+          </div>
         </div>
       </Container>
     </footer>
