@@ -1,7 +1,6 @@
-import { useEffect, useMemo, useState } from 'react'
+﻿import { useEffect, useMemo, useState } from 'react'
 import {
   Archive,
-  ArrowUpRight,
   CheckCheck,
   Clock,
   Inbox,
@@ -34,7 +33,7 @@ const statusLabels: Record<MessageStatus, string> = {
 }
 
 const statusStyles: Record<MessageStatus, string> = {
-  nouveau: 'bg-amber-100 text-amber-800',
+  nouveau: 'bg-slate-100 text-slate-800',
   lu: 'bg-sky-100 text-sky-800',
   archive: 'bg-slate-100 text-slate-600',
 }
@@ -111,7 +110,7 @@ export function MessagesAdminPage() {
     dataStore.addJournal({
       type: 'message',
       action: 'Réponse à un message',
-      cible: `${selected.nom} · ${selected.sujet}`,
+      cible: `${selected.nom}, ${selected.sujet}`,
       acteurId: user?.id,
       acteurNom: actorName,
       statut: 'succes',
@@ -127,7 +126,7 @@ export function MessagesAdminPage() {
     dataStore.addJournal({
       type: 'message',
       action: message.statut === 'archive' ? 'Désarchivage d’un message' : 'Archivage d’un message',
-      cible: `${message.nom} · ${message.sujet}`,
+      cible: `${message.nom}, ${message.sujet}`,
       acteurId: user?.id,
       acteurNom: actorName,
       statut: 'succes',
@@ -147,7 +146,7 @@ export function MessagesAdminPage() {
     dataStore.addJournal({
       type: 'message',
       action: 'Suppression d’un message',
-      cible: `${message.nom} · ${message.sujet}`,
+      cible: `${message.nom}, ${message.sujet}`,
       acteurId: user?.id,
       acteurNom: actorName,
       statut: 'succes',
@@ -162,7 +161,6 @@ export function MessagesAdminPage() {
   return (
     <div className="flex flex-col gap-6">
       <AdminPageHeader
-        eyebrow="Messagerie"
         title="Messages du site"
         description="Traitez les demandes reçues depuis le formulaire de contact et suivez les réponses."
         actions={
@@ -198,12 +196,12 @@ export function MessagesAdminPage() {
       </div>
 
       {notice ? (
-        <div className="flex items-start justify-between gap-3 rounded-xl border border-teal-200 bg-teal-50 px-4 py-3 text-xs leading-5 text-teal-900">
+        <div className="flex items-start justify-between gap-3 rounded border border-sky-200 bg-sky-50 px-4 py-3 text-xs leading-5 text-sky-900">
           <span>{notice}</span>
           <button
             type="button"
             onClick={() => setNotice('')}
-            className="shrink-0 font-bold text-teal-700 hover:text-teal-900"
+            className="shrink-0 font-bold text-sky-700 hover:text-sky-900"
           >
             Fermer
           </button>
@@ -223,11 +221,11 @@ export function MessagesAdminPage() {
                 value={query}
                 onChange={(event) => setQuery(event.target.value)}
                 placeholder="Rechercher un expéditeur, un sujet…"
-                className="h-11 w-full rounded-xl border border-brand-line bg-slate-50 pr-3 pl-10 text-sm text-ink transition placeholder:text-slate-400 focus:border-sky-400 focus:bg-white focus:outline-none"
+                className="h-11 w-full rounded border border-brand-line bg-slate-50 pr-3 pl-10 text-sm text-ink transition placeholder:text-slate-400 focus:border-sky-400 focus:bg-white focus:outline-none"
                 aria-label="Rechercher un message"
               />
             </div>
-            <div className="flex flex-wrap gap-1 rounded-xl border border-brand-line bg-slate-50 p-1">
+            <div className="flex flex-wrap gap-1 rounded border border-brand-line bg-slate-50 p-1">
               {filters.map((item) => (
                 <button
                   key={item.id}
@@ -236,7 +234,7 @@ export function MessagesAdminPage() {
                   className={[
                     'rounded-lg px-3 py-1.5 text-xs font-semibold transition',
                     filter === item.id
-                      ? 'bg-white text-sky-700 shadow-sm'
+                      ? 'bg-white text-sky-700'
                       : 'text-slate-500 hover:text-ink',
                   ].join(' ')}
                 >
@@ -264,14 +262,14 @@ export function MessagesAdminPage() {
                       onClick={() => openMessage(message)}
                       className={[
                         'flex w-full items-start gap-3 px-2 py-3 text-left transition',
-                        isActive ? 'rounded-xl bg-sky-50' : 'hover:bg-slate-50',
+                        isActive ? 'rounded bg-sky-50' : 'hover:bg-slate-50',
                       ].join(' ')}
                     >
-                      <span className="relative inline-flex size-9 shrink-0 items-center justify-center rounded-xl bg-slate-100 text-[11px] font-bold text-slate-600">
+                      <span className="relative inline-flex size-9 shrink-0 items-center justify-center rounded bg-slate-100 text-[11px] font-bold text-slate-600">
                         {initials(message.nom)}
                         {message.statut === 'nouveau' ? (
                           <span
-                            className="absolute -top-0.5 -right-0.5 size-2.5 rounded-full border-2 border-white bg-rose-500"
+                            className="absolute -top-0.5 -right-0.5 size-2.5 rounded-full border-2 border-white bg-primary"
                             aria-label="Non lu"
                           />
                         ) : null}
@@ -326,7 +324,7 @@ export function MessagesAdminPage() {
                 </div>
                 <p className="mt-1 text-xs text-brand-muted">
                   Reçu le {formatDateTime(selected.recuLe)}
-                  {selected.traiteLe ? ` · traité le ${formatDateTime(selected.traiteLe)}` : ''}
+                  {selected.traiteLe ? `, traité le ${formatDateTime(selected.traiteLe)}` : ''}
                 </p>
               </div>
               <div className="flex gap-1">
@@ -351,7 +349,7 @@ export function MessagesAdminPage() {
                 <button
                   type="button"
                   onClick={() => removeMessage(selected)}
-                  className="inline-flex size-8 items-center justify-center rounded-lg text-slate-400 transition hover:bg-rose-50 hover:text-rose-600"
+                  className="inline-flex size-8 items-center justify-center rounded-lg text-slate-400 transition hover:bg-red-50 hover:text-red-600"
                   aria-label="Supprimer le message"
                   title="Supprimer"
                 >
@@ -360,7 +358,7 @@ export function MessagesAdminPage() {
               </div>
             </div>
 
-            <div className="flex flex-wrap gap-3 rounded-xl bg-slate-50 p-3 text-xs text-brand-muted">
+            <div className="flex flex-wrap gap-3 rounded bg-slate-50 p-3 text-xs text-brand-muted">
               <span className="inline-flex items-center gap-1.5 font-semibold text-ink">
                 <Mail className="size-3.5 text-sky-600" aria-hidden="true" />
                 {selected.email}
@@ -370,29 +368,29 @@ export function MessagesAdminPage() {
                   href={`tel:${selected.telephone.replace(/\s/g, '')}`}
                   className="inline-flex items-center gap-1.5 transition hover:text-sky-700"
                 >
-                  <Phone className="size-3.5 text-teal-600" aria-hidden="true" />
+                  <Phone className="size-3.5 text-sky-600" aria-hidden="true" />
                   {selected.telephone}
                 </a>
               ) : null}
               <span className="inline-flex items-center gap-1.5">
-                <CheckCheck className="size-3.5 text-teal-600" aria-hidden="true" />
+                <CheckCheck className="size-3.5 text-sky-600" aria-hidden="true" />
                 Formulaire de contact
               </span>
             </div>
 
-            <div className="rounded-xl border border-brand-line/70 bg-white p-4">
+            <div className="rounded border border-brand-line/70 bg-white p-4">
               <p className="text-sm leading-7 whitespace-pre-line text-brand-muted">
                 {selected.message}
               </p>
             </div>
 
             {selected.reponse ? (
-              <div className="rounded-xl border border-teal-200 bg-teal-50 p-4">
-                <p className="inline-flex items-center gap-1.5 text-[11px] font-bold tracking-wide text-teal-800 uppercase">
+              <div className="rounded border border-sky-200 bg-sky-50 p-4">
+                <p className="inline-flex items-center gap-1.5 text-[11px] font-bold tracking-wide text-sky-800 uppercase">
                   <MessageSquareReply className="size-3.5" aria-hidden="true" />
                   Réponse enregistrée
                 </p>
-                <p className="mt-1.5 text-sm leading-6 whitespace-pre-line text-teal-900/85">
+                <p className="mt-1.5 text-sm leading-6 whitespace-pre-line text-sky-900/85">
                   {selected.reponse}
                 </p>
               </div>
@@ -401,7 +399,7 @@ export function MessagesAdminPage() {
             <div className="flex flex-col gap-2">
               <label
                 htmlFor="message-reply"
-                className="text-xs font-bold tracking-wide text-slate-600 uppercase"
+                className="text-xs font-medium text-brand-muted"
               >
                 Répondre
               </label>
@@ -420,10 +418,9 @@ export function MessagesAdminPage() {
                 {mailtoHref ? (
                   <a
                     href={mailtoHref}
-                    className="inline-flex items-center gap-1.5 rounded-lg px-3 py-2 text-xs font-semibold text-sky-700 transition hover:bg-sky-50"
+                    className="inline-flex items-center gap-1.5 rounded px-3 py-2 text-xs font-medium text-primary transition-colors hover:bg-sky-50"
                   >
                     Ouvrir dans ma messagerie
-                    <ArrowUpRight className="size-3.5" aria-hidden="true" />
                   </a>
                 ) : null}
               </div>
@@ -446,3 +443,6 @@ export function MessagesAdminPage() {
     </div>
   )
 }
+
+
+

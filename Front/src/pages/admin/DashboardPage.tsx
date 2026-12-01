@@ -1,5 +1,4 @@
-import {
-  ArrowRight,
+﻿import {
   CalendarDays,
   Download,
   FileText,
@@ -26,15 +25,15 @@ const categoryOrder: DocumentCategory[] = [
 ]
 
 const messageStatusStyles: Record<string, string> = {
-  nouveau: 'bg-amber-100 text-amber-800',
+  nouveau: 'bg-slate-100 text-slate-800',
   lu: 'bg-sky-100 text-sky-800',
   archive: 'bg-slate-100 text-slate-600',
 }
 
 const sessionStatusStyles: Record<string, { label: string; className: string }> = {
-  ouverte: { label: 'Ouverte', className: 'bg-teal-100 text-teal-800' },
-  complete: { label: 'Complète', className: 'bg-rose-100 text-rose-700' },
-  bientot: { label: 'Bientôt', className: 'bg-amber-100 text-amber-800' },
+  ouverte: { label: 'Ouverte', className: 'bg-sky-100 text-sky-800' },
+  complete: { label: 'Complète', className: 'bg-slate-100 text-slate-700' },
+  bientot: { label: 'Bientôt', className: 'bg-slate-100 text-slate-800' },
 }
 
 export function DashboardPage() {
@@ -65,7 +64,6 @@ export function DashboardPage() {
   return (
     <div className="flex flex-col gap-6">
       <AdminPageHeader
-        eyebrow="Tableau de bord"
         title={`Bonjour ${user?.prenom ?? ''}, voici l’essentiel du CEFISI.`}
         description="Suivez l’activité du site, les documents publiés et les demandes reçues."
         actions={
@@ -85,19 +83,14 @@ export function DashboardPage() {
         }
       />
 
-      <div className="bg-deep relative overflow-hidden rounded-2xl p-5 text-white md:p-6">
-        <div className="bg-grid pointer-events-none absolute inset-0 opacity-25" aria-hidden="true" />
-        <div
-          className="pointer-events-none absolute -top-20 right-10 size-64 rounded-full bg-sky-400/25 blur-3xl"
-          aria-hidden="true"
-        />
-        <div className="relative flex flex-col gap-4 md:flex-row md:items-center">
-          <span className="inline-flex size-12 shrink-0 items-center justify-center rounded-2xl bg-gradient-to-br from-sky-400 to-teal-400 text-lg font-bold text-ink">
+      <div className="rounded bg-ink p-5 text-white md:p-6">
+        <div className="flex flex-col gap-4 md:flex-row md:items-center">
+          <span className="inline-flex size-12 shrink-0 items-center justify-center rounded bg-white/15 text-lg font-semibold text-white">
             {initials(`${user?.prenom ?? ''} ${user?.nom ?? ''}`)}
           </span>
           <div className="flex-1">
             <p className="text-sm font-semibold text-white">
-              {roleLabels[user?.role ?? 'admin']} · {formatDate(new Date().toISOString())}
+              {roleLabels[user?.role ?? 'admin']}, {formatDate(new Date().toISOString())}
             </p>
             <p className="mt-1 text-xs leading-5 text-sky-100/70">
               {unread > 0
@@ -110,7 +103,6 @@ export function DashboardPage() {
             className="inline-flex w-fit items-center gap-1.5 rounded-full border border-white/20 bg-white/10 px-3 py-1.5 text-xs font-semibold text-white transition hover:bg-white/20"
           >
             Configurer le site
-            <ArrowRight className="size-3.5" aria-hidden="true" />
           </Link>
         </div>
       </div>
@@ -156,7 +148,6 @@ export function DashboardPage() {
               className="inline-flex items-center gap-1 text-xs font-semibold text-sky-700 hover:underline"
             >
               Tout voir
-              <ArrowRight className="size-3.5" aria-hidden="true" />
             </Link>
           }
         >
@@ -167,7 +158,7 @@ export function DashboardPage() {
                 to="/admin/messages"
                 className="group flex items-start gap-3 py-3 first:pt-0 last:pb-0"
               >
-                <span className="inline-flex size-9 shrink-0 items-center justify-center rounded-xl bg-slate-100 text-[11px] font-bold text-slate-600">
+                <span className="inline-flex size-9 shrink-0 items-center justify-center rounded bg-slate-100 text-[11px] font-bold text-slate-600">
                   {initials(message.nom)}
                 </span>
                 <div className="min-w-0 flex-1">
@@ -210,7 +201,7 @@ export function DashboardPage() {
                   </div>
                   <div className="h-2 overflow-hidden rounded-full bg-slate-100">
                     <div
-                      className="h-full rounded-full bg-gradient-to-r from-sky-500 to-teal-500"
+                      className="h-full rounded-full bg-primary"
                       style={{ width: `${Math.round((count / maxCategory) * 100)}%` }}
                     />
                   </div>
@@ -219,9 +210,9 @@ export function DashboardPage() {
             })}
           </div>
 
-          <div className="mt-2 rounded-xl bg-slate-50 p-3">
+          <div className="mt-2 rounded bg-slate-50 p-3">
             <p className="flex items-center gap-1.5 text-xs font-bold text-ink">
-              <TrendingUp className="size-4 text-teal-600" aria-hidden="true" />
+              <TrendingUp className="size-4 text-sky-600" aria-hidden="true" />
               {publishedDocuments.length} documents visibles par les apprenants
             </p>
             <p className="mt-1 text-[11px] leading-5 text-brand-muted">
@@ -241,7 +232,6 @@ export function DashboardPage() {
               className="inline-flex items-center gap-1 text-xs font-semibold text-sky-700 hover:underline"
             >
               Gérer
-              <ArrowRight className="size-3.5" aria-hidden="true" />
             </Link>
           }
         >
@@ -255,9 +245,9 @@ export function DashboardPage() {
               return (
                 <div
                   key={session.id}
-                  className="flex flex-wrap items-center gap-3 rounded-xl border border-brand-line/70 p-3"
+                  className="flex flex-wrap items-center gap-3 rounded border border-brand-line/70 p-3"
                 >
-                  <span className="inline-flex size-10 shrink-0 items-center justify-center rounded-xl bg-sky-50 text-sky-700">
+                  <span className="inline-flex size-10 shrink-0 items-center justify-center rounded bg-sky-50 text-sky-700">
                     <CalendarDays className="size-4" aria-hidden="true" />
                   </span>
                   <div className="min-w-0 flex-1">
@@ -265,7 +255,7 @@ export function DashboardPage() {
                       {formation?.shortTitle ?? session.label}
                     </p>
                     <p className="text-[11px] text-brand-muted">
-                      {formatDate(session.date)} · {session.mode} · {session.inscrits}/
+                      {formatDate(session.date)}, {session.mode}, {session.inscrits}/
                       {session.places} inscrits
                     </p>
                   </div>
@@ -289,7 +279,6 @@ export function DashboardPage() {
               className="inline-flex items-center gap-1 text-xs font-semibold text-sky-700 hover:underline"
             >
               Historique
-              <ArrowRight className="size-3.5" aria-hidden="true" />
             </Link>
           }
         >
@@ -299,7 +288,7 @@ export function DashboardPage() {
                 <span
                   className={[
                     'mt-1 size-2 shrink-0 rounded-full',
-                    entry.statut === 'echec' ? 'bg-rose-500' : 'bg-teal-500',
+                    entry.statut === 'echec' ? 'bg-red-500' : 'bg-sky-500',
                   ].join(' ')}
                   aria-hidden="true"
                 />
@@ -307,7 +296,7 @@ export function DashboardPage() {
                   <p className="text-xs font-semibold text-ink">{entry.action}</p>
                   <p className="truncate text-[11px] text-brand-muted">{entry.cible}</p>
                   <p className="text-[10px] text-slate-400">
-                    {entry.acteurNom} · {formatRelative(entry.creeLe)}
+                    {entry.acteurNom}, {formatRelative(entry.creeLe)}
                   </p>
                 </div>
               </li>
@@ -326,3 +315,6 @@ export function DashboardPage() {
     </div>
   )
 }
+
+
+

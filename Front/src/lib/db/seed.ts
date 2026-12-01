@@ -1,4 +1,4 @@
-import { assets, teamPhotos } from '@/config/assets'
+﻿import { assets, teamPhotos } from '@/config/assets'
 import { teamMembers } from '@/data/equipe'
 import { formations } from '@/data/formations'
 import { contactDetails, sessions as sessionHighlights } from '@/data/home'
@@ -41,7 +41,7 @@ const utilisateurs: Utilisateur[] = [
     role: 'super_admin',
     statut: 'actif',
     telephone: '01 48 98 94 82',
-    poste: 'Cofondatrice · Directrice',
+    poste: 'Cofondatrice, Directrice',
     creeLe: '2024-01-08T09:00:00.000Z',
     derniereConnexion: '2026-11-28T08:42:00.000Z',
   },
@@ -493,7 +493,7 @@ const journal: JournalEntry[] = [
     id: 'log-4',
     type: 'utilisateur',
     action: 'Création d’un compte',
-    cible: 'Clara Djobe · Étudiant',
+    cible: 'Clara Djobe, Étudiant',
     acteurId: 'user-super-admin',
     acteurNom: 'Manon Oubekkou',
     creeLe: '2026-09-01T08:00:00.000Z',
@@ -512,7 +512,7 @@ const journal: JournalEntry[] = [
     id: 'log-6',
     type: 'message',
     action: 'Réponse à un message',
-    cible: 'Thomas Roux · Demande d’information',
+    cible: 'Thomas Roux, Demande d’information',
     acteurId: 'user-admin',
     acteurNom: 'Christophe Gnaho',
     creeLe: '2026-11-27T15:00:00.000Z',
@@ -544,7 +544,7 @@ export function createSeedDatabase(): Database {
       linkedinUrl: 'https://www.linkedin.com/company/cefisi/',
       annonceActive: true,
       annonceTexte:
-        'Rentrées 2026 ouvertes · Réunion d’information le 12 décembre à 14 h · Places limitées',
+        'Rentrées 2026 ouvertes, Réunion d’information le 12 décembre à 14 h, Places limitées',
       maintenance: false,
       updatedAt: now,
     },
@@ -553,3 +553,4 @@ export function createSeedDatabase(): Database {
 }
 
 export { now as seedTimestamp }
+

@@ -66,10 +66,10 @@ function buildNavItems(variant: 'admin' | 'intranet', isSuperAdmin: boolean, unr
 
 function navClassName({ isActive }: { isActive: boolean }) {
   return [
-    'group flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-medium transition',
+    'group flex items-center gap-3 rounded px-3 py-2 text-sm transition-colors',
     isActive
-      ? 'bg-white/10 text-white shadow-[inset_0_0_0_1px_rgb(255_255_255/0.08)]'
-      : 'text-white/60 hover:bg-white/5 hover:text-white',
+      ? 'bg-white/10 font-medium text-white'
+      : 'text-white/65 hover:bg-white/5 hover:text-white',
   ].join(' ')
 }
 
@@ -96,24 +96,22 @@ function SidebarContent({
       <Link
         to={landingForRole(user.role)}
         onClick={onNavigate}
-        className="flex items-center gap-3 rounded-xl"
+        className="flex items-center gap-3"
         aria-label={isIntranet ? 'Intranet CEFISI, accueil' : 'Administration CEFISI, accueil'}
       >
-        <span className="rounded-xl bg-white p-1.5 shadow">
+        <span className="rounded bg-white p-1.5">
           <img src={assets.logo} alt="CEFISI" className="h-7 w-auto object-contain" />
         </span>
         <span>
-          <span className="block text-sm font-bold text-white">
+          <span className="block text-sm font-semibold text-white">
             {isIntranet ? 'Intranet' : 'Administration'}
           </span>
-          <span className="block text-[10px] font-semibold tracking-[0.18em] text-sky-300 uppercase">
-            CEFISI
-          </span>
+          <span className="block text-xs text-white/55">CEFISI</span>
         </span>
       </Link>
 
       <nav className="flex flex-1 flex-col gap-1" aria-label="Navigation de l’espace sécurisé">
-        <p className="px-3 pb-2 text-[10px] font-bold tracking-[0.18em] text-white/35 uppercase">
+        <p className="px-3 pb-2 text-xs text-white/40">
           {isIntranet ? 'Mon parcours' : 'Pilotage'}
         </p>
         {navItems.map((item) => (
@@ -124,10 +122,10 @@ function SidebarContent({
             className={navClassName}
             onClick={onNavigate}
           >
-            <span className="text-white/45 transition group-hover:text-sky-300">{item.icon}</span>
+            <span className="text-white/50">{item.icon}</span>
             <span className="flex-1">{item.label}</span>
             {item.badge ? (
-              <span className="inline-flex min-w-5 items-center justify-center rounded-full bg-rose-500 px-1.5 py-0.5 text-[10px] font-bold text-white">
+              <span className="inline-flex min-w-5 items-center justify-center rounded bg-white/15 px-1.5 py-0.5 text-[10px] font-semibold text-white">
                 {item.badge}
               </span>
             ) : null}
@@ -136,15 +134,15 @@ function SidebarContent({
       </nav>
 
       <div className="flex flex-col gap-3 border-t border-white/10 pt-4">
-        <div className="flex items-center gap-3 rounded-xl bg-white/5 p-3">
-          <span className="inline-flex size-9 shrink-0 items-center justify-center rounded-full bg-gradient-to-br from-sky-400 to-teal-400 text-xs font-bold text-ink">
+        <div className="flex items-center gap-3 rounded bg-white/5 p-3">
+          <span className="inline-flex size-9 shrink-0 items-center justify-center rounded bg-white/15 text-xs font-semibold text-white">
             {initials(`${user.prenom} ${user.nom}`)}
           </span>
           <div className="min-w-0">
-            <p className="truncate text-xs font-bold text-white">
+            <p className="truncate text-xs font-medium text-white">
               {user.prenom} {user.nom}
             </p>
-            <p className="truncate text-[10px] text-sky-200/70">{roleLabels[user.role]}</p>
+            <p className="truncate text-[11px] text-white/55">{roleLabels[user.role]}</p>
           </div>
         </div>
 
@@ -152,7 +150,7 @@ function SidebarContent({
           <Link
             to="/"
             onClick={onNavigate}
-            className="inline-flex flex-1 items-center justify-center gap-1.5 rounded-lg px-2 py-2 text-[11px] font-semibold text-white/55 transition hover:bg-white/5 hover:text-white"
+            className="inline-flex flex-1 items-center justify-center gap-1.5 rounded px-2 py-2 text-[11px] font-medium text-white/60 transition-colors hover:bg-white/5 hover:text-white"
           >
             <ExternalLink className="size-3.5" aria-hidden="true" />
             Voir le site
@@ -160,7 +158,7 @@ function SidebarContent({
           <button
             type="button"
             onClick={logout}
-            className="inline-flex flex-1 items-center justify-center gap-1.5 rounded-lg px-2 py-2 text-[11px] font-semibold text-white/55 transition hover:bg-rose-500/15 hover:text-rose-200"
+            className="inline-flex flex-1 items-center justify-center gap-1.5 rounded px-2 py-2 text-[11px] font-medium text-white/60 transition-colors hover:bg-white/5 hover:text-white"
           >
             <LogOut className="size-3.5" aria-hidden="true" />
             Déconnexion
@@ -187,8 +185,7 @@ export function AdminLayout({ variant }: { variant: 'admin' | 'intranet' }) {
       <ScrollToTop />
 
       <aside className="fixed inset-y-0 left-0 z-40 hidden w-72 flex-col bg-ink lg:flex">
-        <div className="bg-grid pointer-events-none absolute inset-0 opacity-20" aria-hidden="true" />
-        <div className="relative flex h-full flex-col">
+        <div className="flex h-full flex-col">
           <SidebarContent variant={variant} />
         </div>
       </aside>
@@ -197,15 +194,15 @@ export function AdminLayout({ variant }: { variant: 'admin' | 'intranet' }) {
         <div className="fixed inset-0 z-[70] lg:hidden">
           <button
             type="button"
-            className="absolute inset-0 bg-ink/60 backdrop-blur-sm"
+            className="absolute inset-0 bg-ink/60"
             aria-label="Fermer le menu"
             onClick={() => setIsOpen(false)}
           />
-          <div className="absolute inset-y-0 left-0 w-72 max-w-[85vw] bg-ink shadow-2xl">
+          <div className="absolute inset-y-0 left-0 w-72 max-w-[85vw] bg-ink">
             <button
               type="button"
               onClick={() => setIsOpen(false)}
-              className="absolute top-4 right-4 z-10 inline-flex size-8 items-center justify-center rounded-lg text-white/60 transition hover:bg-white/10 hover:text-white"
+              className="absolute top-4 right-4 z-10 inline-flex size-8 items-center justify-center rounded text-white/60 transition-colors hover:bg-white/10 hover:text-white"
               aria-label="Fermer le menu"
             >
               <X className="size-4" aria-hidden="true" />
@@ -216,20 +213,20 @@ export function AdminLayout({ variant }: { variant: 'admin' | 'intranet' }) {
       ) : null}
 
       <div className="flex min-h-screen flex-1 flex-col lg:pl-72">
-        <header className="sticky top-0 z-30 border-b border-brand-line bg-white/90 backdrop-blur-xl">
+        <header className="sticky top-0 z-30 border-b border-brand-line bg-white">
           <Container className="flex max-w-none items-center gap-3 py-3">
             <button
               type="button"
               onClick={() => setIsOpen(true)}
-              className="inline-flex size-10 items-center justify-center rounded-xl border border-brand-line text-ink transition hover:bg-slate-100 lg:hidden"
+              className="inline-flex size-10 items-center justify-center rounded border border-brand-line text-ink transition-colors hover:bg-slate-100 lg:hidden"
               aria-label="Ouvrir le menu"
             >
               <Menu className="size-5" aria-hidden="true" />
             </button>
 
             <div className="hidden items-center gap-2 text-xs text-brand-muted sm:flex">
-              <BookOpen className="size-4 text-sky-600" aria-hidden="true" />
-              <span className="font-semibold text-ink">
+              <BookOpen className="size-4 text-primary" aria-hidden="true" />
+              <span className="font-medium text-ink">
                 {variant === 'intranet' ? 'Espace apprenant' : 'Back-office'}
               </span>
               <span className="text-slate-300">/</span>
@@ -239,20 +236,20 @@ export function AdminLayout({ variant }: { variant: 'admin' | 'intranet' }) {
             <div className="ml-auto flex items-center gap-2">
               <Link
                 to="/"
-                className="hidden items-center gap-1.5 rounded-lg px-3 py-2 text-xs font-semibold text-brand-muted transition hover:bg-slate-100 hover:text-ink sm:inline-flex"
+                className="hidden items-center gap-1.5 rounded px-3 py-2 text-xs font-medium text-brand-muted transition-colors hover:bg-slate-100 hover:text-ink sm:inline-flex"
               >
                 <ExternalLink className="size-3.5" aria-hidden="true" />
                 Site public
               </Link>
 
-              <div className="flex items-center gap-2 rounded-xl border border-brand-line bg-white py-1 pr-1 pl-3">
+              <div className="flex items-center gap-2 rounded border border-brand-line bg-white py-1 pr-1 pl-3">
                 <span className="hidden text-right sm:block">
-                  <span className="block text-xs font-bold text-ink">{displayName}</span>
-                  <span className="block text-[10px] text-brand-muted">
+                  <span className="block text-xs font-medium text-ink">{displayName}</span>
+                  <span className="block text-[11px] text-brand-muted">
                     {user ? roleLabels[user.role] : ''}
                   </span>
                 </span>
-                <span className="inline-flex size-8 items-center justify-center rounded-lg bg-gradient-to-br from-sky-500 to-teal-500 text-[11px] font-bold text-white">
+                <span className="inline-flex size-8 items-center justify-center rounded bg-primary text-[11px] font-semibold text-white">
                   {initials(displayName)}
                 </span>
               </div>
@@ -260,7 +257,7 @@ export function AdminLayout({ variant }: { variant: 'admin' | 'intranet' }) {
               <button
                 type="button"
                 onClick={logout}
-                className="inline-flex size-10 items-center justify-center rounded-xl border border-brand-line text-slate-400 transition hover:border-rose-200 hover:bg-rose-50 hover:text-rose-600"
+                className="inline-flex size-10 items-center justify-center rounded border border-brand-line text-brand-muted transition-colors hover:bg-slate-100 hover:text-ink"
                 aria-label="Se déconnecter"
                 title="Se déconnecter"
               >
@@ -277,8 +274,8 @@ export function AdminLayout({ variant }: { variant: 'admin' | 'intranet' }) {
         </main>
 
         <footer className="border-t border-brand-line bg-white px-4 py-4 text-center text-[11px] text-slate-400 md:px-8">
-          CEFISI · {variant === 'intranet' ? 'Intranet' : 'Administration'} — données de
-          démonstration persistées localement, prêtes à être connectées à l’API.
+          CEFISI, {variant === 'intranet' ? 'intranet' : 'administration'}. Données de démonstration
+          enregistrées localement, prêtes à être connectées à l’API.
         </footer>
       </div>
     </div>

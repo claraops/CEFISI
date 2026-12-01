@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react'
+﻿import { useMemo, useState } from 'react'
 import {
   Activity,
   Download,
@@ -30,10 +30,10 @@ const typeLabels: Record<JournalType, string> = {
 
 const typeStyles: Record<JournalType, string> = {
   connexion: 'bg-sky-100 text-sky-800',
-  contenu: 'bg-violet-100 text-violet-800',
-  document: 'bg-teal-100 text-teal-800',
-  utilisateur: 'bg-amber-100 text-amber-800',
-  message: 'bg-cyan-100 text-cyan-800',
+  contenu: 'bg-slate-100 text-slate-800',
+  document: 'bg-sky-100 text-sky-800',
+  utilisateur: 'bg-slate-100 text-slate-800',
+  message: 'bg-sky-100 text-sky-800',
   systeme: 'bg-slate-100 text-slate-700',
 }
 
@@ -109,7 +109,6 @@ export function JournalAdminPage() {
   return (
     <div className="flex flex-col gap-6">
       <AdminPageHeader
-        eyebrow="Historique"
         title="Journal d’activité"
         description="Tracez les connexions, publications et modifications réalisées dans le back-office."
         actions={
@@ -122,7 +121,7 @@ export function JournalAdminPage() {
               variant="secondary"
               size="sm"
               onClick={clearJournal}
-              className="border-rose-200 text-rose-700"
+              className="border-red-200 text-red-700"
             >
               <Trash2 className="size-4" aria-hidden="true" />
               Purger
@@ -132,7 +131,7 @@ export function JournalAdminPage() {
       />
 
       {notice ? (
-        <div className="flex items-start justify-between gap-3 rounded-xl border border-sky-200 bg-sky-50 px-4 py-3 text-xs leading-5 text-sky-900">
+        <div className="flex items-start justify-between gap-3 rounded border border-sky-200 bg-sky-50 px-4 py-3 text-xs leading-5 text-sky-900">
           <span>{notice}</span>
           <button
             type="button"
@@ -191,7 +190,7 @@ export function JournalAdminPage() {
               value={query}
               onChange={(event) => setQuery(event.target.value)}
               placeholder="Rechercher une action, une cible ou un acteur…"
-              className="h-11 w-full rounded-xl border border-brand-line bg-slate-50 pr-3 pl-10 text-sm text-ink transition placeholder:text-slate-400 focus:border-sky-400 focus:bg-white focus:outline-none"
+              className="h-11 w-full rounded border border-brand-line bg-slate-50 pr-3 pl-10 text-sm text-ink transition placeholder:text-slate-400 focus:border-sky-400 focus:bg-white focus:outline-none"
               aria-label="Rechercher dans le journal"
             />
           </div>
@@ -202,7 +201,7 @@ export function JournalAdminPage() {
                 event.target.value === 'tous' ? 'tous' : (event.target.value as JournalType),
               )
             }
-            className="h-11 rounded-xl border border-brand-line bg-slate-50 px-3 text-sm font-medium text-ink focus:border-sky-400 focus:bg-white focus:outline-none"
+            className="h-11 rounded border border-brand-line bg-slate-50 px-3 text-sm font-medium text-ink focus:border-sky-400 focus:bg-white focus:outline-none"
             aria-label="Filtrer par type"
           >
             <option value="tous">Tous les types</option>
@@ -224,7 +223,7 @@ export function JournalAdminPage() {
           <div className="overflow-x-auto">
             <table className="w-full min-w-[820px] border-collapse text-left text-sm">
               <thead>
-                <tr className="border-b border-brand-line text-[10px] font-bold tracking-[0.1em] text-slate-400 uppercase">
+                <tr className="border-b border-brand-line text-xs font-medium text-brand-muted">
                   <th className="py-2.5 pr-3 font-bold">Action</th>
                   <th className="px-3 py-2.5 font-bold">Type</th>
                   <th className="px-3 py-2.5 font-bold">Acteur</th>
@@ -254,8 +253,8 @@ export function JournalAdminPage() {
                         className={[
                           'inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[10px] font-bold',
                           entry.statut === 'echec'
-                            ? 'bg-rose-100 text-rose-700'
-                            : 'bg-teal-100 text-teal-800',
+                            ? 'bg-red-100 text-red-700'
+                            : 'bg-sky-100 text-sky-800',
                         ].join(' ')}
                       >
                         {entry.statut === 'echec' ? 'Échec' : 'Succès'}
@@ -275,10 +274,13 @@ export function JournalAdminPage() {
       <div className="flex flex-wrap gap-2">
         <Badge variant="muted">
           <Server className="size-3" aria-hidden="true" />
-          Journal conservé localement · 250 entrées max
+          Journal conservé localement, 250 entrées max
         </Badge>
         <Badge variant="outline">{entries.length} entrées affichées</Badge>
       </div>
     </div>
   )
 }
+
+
+

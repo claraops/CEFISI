@@ -1,4 +1,4 @@
-import { useState } from 'react'
+﻿import { useState } from 'react'
 import {
   ArrowDown,
   ArrowUp,
@@ -182,7 +182,6 @@ export function TeamAdminPage() {
   return (
     <div className="flex flex-col gap-6">
       <AdminPageHeader
-        eyebrow="Équipe"
         title="Équipe pédagogique"
         description="Mettez à jour les portraits, les fonctions et les expertises affichés sur la page Équipe."
         actions={
@@ -194,7 +193,7 @@ export function TeamAdminPage() {
       />
 
       {notice ? (
-        <p className="rounded-xl border border-amber-200 bg-amber-50 px-4 py-3 text-xs leading-5 text-amber-900">
+        <p className="rounded border border-slate-200 bg-slate-50 px-4 py-3 text-xs leading-5 text-slate-900">
           {notice}
         </p>
       ) : null}
@@ -226,7 +225,7 @@ export function TeamAdminPage() {
             {equipe.map((member) => (
               <article
                 key={member.id}
-                className="flex flex-col overflow-hidden rounded-2xl border border-brand-line/80 bg-white shadow-sm"
+                className="flex flex-col overflow-hidden rounded border border-brand-line/80 bg-white"
               >
                 <div className="relative">
                   {member.photo ? (
@@ -240,16 +239,16 @@ export function TeamAdminPage() {
                       <ImageIcon className="size-8" aria-hidden="true" />
                     </div>
                   )}
-                  <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-ink/85 to-transparent p-3">
+                  <div className="absolute inset-x-0 bottom-0 bg-ink/70 p-3">
                     <p className="flex items-center gap-1 text-sm font-bold text-white">
                       {member.name}
                       {member.leadership ? (
-                        <BadgeCheck className="size-3.5 text-amber-300" aria-hidden="true" />
+                        <BadgeCheck className="size-3.5 text-slate-300" aria-hidden="true" />
                       ) : null}
                     </p>
                     <p className="text-[11px] font-medium text-sky-100/85">{member.role}</p>
                   </div>
-                  <span className="absolute top-2 left-2 rounded-full bg-white/90 px-2 py-0.5 text-[10px] font-bold text-ink backdrop-blur">
+                  <span className="absolute top-2 left-2 rounded-full bg-white/90 px-2 py-0.5 text-[10px] font-bold text-ink">
                     #{member.ordre}
                   </span>
                   {!member.publie ? (
@@ -307,7 +306,7 @@ export function TeamAdminPage() {
                     <button
                       type="button"
                       onClick={() => remove(member)}
-                      className="inline-flex size-8 items-center justify-center rounded-lg text-slate-400 transition hover:bg-rose-50 hover:text-rose-600"
+                      className="inline-flex size-8 items-center justify-center rounded-lg text-slate-400 transition hover:bg-red-50 hover:text-red-600"
                       aria-label={`Supprimer ${member.name}`}
                     >
                       <Trash2 className="size-4" aria-hidden="true" />
@@ -336,7 +335,7 @@ export function TeamAdminPage() {
         }
       >
         {notice ? (
-          <p className="rounded-xl border border-rose-200 bg-rose-50 px-3 py-2 text-xs text-rose-700">
+          <p className="rounded border border-red-200 bg-red-50 px-3 py-2 text-xs text-red-700">
             {notice}
           </p>
         ) : null}
@@ -357,7 +356,7 @@ export function TeamAdminPage() {
               value={draft.role}
               onChange={(event) => setDraft({ ...draft, role: event.target.value })}
               className={fieldClassName}
-              placeholder="Cofondatrice · Directrice"
+              placeholder="Cofondatrice, Directrice"
             />
           </Field>
           <Field label="Axe d’expertise" htmlFor="team-focus" className="sm:col-span-2">
@@ -422,9 +421,9 @@ export function TeamAdminPage() {
               placeholder="/assets/equipe/…png"
             />
           </Field>
-          <div className="flex items-center justify-between rounded-xl border border-brand-line bg-white px-3 py-2.5">
+          <div className="flex items-center justify-between rounded border border-brand-line bg-white px-3 py-2.5">
             <div>
-              <p className="text-xs font-bold text-ink">Cofondateur·rice</p>
+              <p className="text-xs font-bold text-ink">Cofondateur ou cofondatrice</p>
               <p className="text-[11px] text-brand-muted">Affiche un badge sur le portrait</p>
             </div>
             <Toggle
@@ -433,7 +432,7 @@ export function TeamAdminPage() {
               label="Marquer comme cofondateur"
             />
           </div>
-          <div className="flex items-center justify-between rounded-xl border border-brand-line bg-white px-3 py-2.5">
+          <div className="flex items-center justify-between rounded border border-brand-line bg-white px-3 py-2.5">
             <div>
               <p className="text-xs font-bold text-ink">Publier</p>
               <p className="text-[11px] text-brand-muted">Visible sur la page Équipe</p>
@@ -449,3 +448,6 @@ export function TeamAdminPage() {
     </div>
   )
 }
+
+
+

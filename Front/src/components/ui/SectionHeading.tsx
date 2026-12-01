@@ -2,7 +2,6 @@ import type { ReactNode } from 'react'
 
 type SectionHeadingProps = {
   id?: string
-  eyebrow?: string
   title: string
   description?: string
   className?: string
@@ -12,7 +11,6 @@ type SectionHeadingProps = {
 
 export function SectionHeading({
   id,
-  eyebrow,
   title,
   description,
   className = '',
@@ -22,34 +20,18 @@ export function SectionHeading({
   return (
     <div
       className={[
-        'flex flex-col gap-4 md:flex-row md:items-end md:justify-between',
+        'flex flex-col gap-4 border-b pb-5 md:flex-row md:items-end md:justify-between',
+        inverted ? 'border-white/20' : 'border-brand-line',
         className,
       ]
         .filter(Boolean)
         .join(' ')}
     >
-      <div className="flex max-w-3xl flex-col gap-3">
-        {eyebrow ? (
-          <p
-            className={[
-              'inline-flex w-fit items-center gap-2 text-[11px] font-bold tracking-[0.2em] uppercase',
-              inverted ? 'text-sky-300' : 'text-sky-700',
-            ].join(' ')}
-          >
-            <span
-              className={[
-                'h-px w-7',
-                inverted ? 'bg-sky-300/70' : 'bg-sky-500/60',
-              ].join(' ')}
-              aria-hidden="true"
-            />
-            {eyebrow}
-          </p>
-        ) : null}
+      <div className="flex max-w-3xl flex-col gap-2">
         <h2
           id={id}
           className={[
-            'text-3xl leading-[1.15] font-bold tracking-[-0.03em] md:text-[2.35rem]',
+            'text-2xl leading-tight font-bold md:text-3xl',
             inverted ? 'text-white' : 'text-ink',
           ].join(' ')}
         >
@@ -58,8 +40,8 @@ export function SectionHeading({
         {description ? (
           <p
             className={[
-              'text-base leading-7',
-              inverted ? 'text-sky-100/75' : 'text-brand-muted',
+              'text-sm leading-6 md:text-base md:leading-7',
+              inverted ? 'text-white/75' : 'text-brand-muted',
             ].join(' ')}
           >
             {description}

@@ -1,4 +1,4 @@
-import { teamPhotos, type TeamPhotoId } from '@/config/assets'
+﻿import { teamPhotos, type TeamPhotoId } from '@/config/assets'
 
 export type TeamMember = {
   id: TeamPhotoId
@@ -18,7 +18,7 @@ export const teamMembers: TeamMember[] = [
   {
     id: 'manon-oubekkou',
     name: 'Manon Oubekkou',
-    role: 'Cofondatrice · Directrice',
+    role: 'Cofondatrice, Directrice',
     focus: 'Stratégie, qualité et développement des parcours',
     bio: 'Titulaire d’un master MIAGE, elle a dirigé pendant cinq ans les études du master MIAGE de Paris Descartes, puis une école privée où elle pilotait plus de trente formations. Elle met neuf ans d’expérience en projets informatiques au service de la qualité des parcours CEFISI.',
     expertise: ['Pilotage', 'Qualité', 'Ingénierie de formation'],
@@ -28,7 +28,7 @@ export const teamMembers: TeamMember[] = [
   {
     id: 'michel-plasse',
     name: 'Michel Plasse',
-    role: 'Cofondateur · Formateur et coach',
+    role: 'Cofondateur, Formateur et coach',
     focus: 'Reconversion, pédagogie et accompagnement',
     bio: 'Formateur et coach, il a accompagné des centaines de personnes dans leur reconversion vers l’informatique d’entreprise. Titulaire d’un master en mathématiques et d’un mastère en génie logiciel, il enseigne en écoles d’ingénieurs et à l’université.',
     expertise: ['Coaching', 'Génie logiciel', 'Pédagogie'],
@@ -87,3 +87,4 @@ export const teamCommitments = [
   'Un accompagnement individualisé tout au long du parcours',
   'Une pédagogie par projets, au plus près des besoins du terrain',
 ]
+

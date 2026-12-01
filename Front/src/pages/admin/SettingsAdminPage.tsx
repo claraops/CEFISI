@@ -1,4 +1,4 @@
-import { useState } from 'react'
+﻿import { useState } from 'react'
 import {
   AlertOctagon,
   CheckCircle2,
@@ -87,7 +87,6 @@ export function SettingsAdminPage() {
   return (
     <div className="flex flex-col gap-6">
       <AdminPageHeader
-        eyebrow="Paramètres"
         title="Configuration du site"
         description="Coordonnées, annonces et paramètres généraux utilisés par le site public."
         actions={
@@ -99,7 +98,7 @@ export function SettingsAdminPage() {
       />
 
       {notice ? (
-        <div className="flex items-start gap-2 rounded-xl border border-teal-200 bg-teal-50 px-4 py-3 text-xs leading-5 text-teal-900">
+        <div className="flex items-start gap-2 rounded border border-sky-200 bg-sky-50 px-4 py-3 text-xs leading-5 text-sky-900">
           <CheckCircle2 className="mt-0.5 size-4 shrink-0" aria-hidden="true" />
           <span>{notice}</span>
         </div>
@@ -158,7 +157,7 @@ export function SettingsAdminPage() {
         <Panel
           title="Coordonnées"
           description="Utilisées sur la page Contact, l’en-tête et le pied de page."
-          actions={<Share2 className="size-4 text-teal-600" aria-hidden="true" />}
+          actions={<Share2 className="size-4 text-sky-600" aria-hidden="true" />}
         >
           <div className="grid gap-4 sm:grid-cols-2">
             <Field label="Adresse e-mail" htmlFor="settings-email" className="sm:col-span-2">
@@ -224,7 +223,7 @@ export function SettingsAdminPage() {
               />
             </Field>
           </div>
-          <p className="rounded-xl bg-slate-50 p-3 text-[11px] leading-5 text-brand-muted">
+          <p className="rounded bg-slate-50 p-3 text-[11px] leading-5 text-brand-muted">
             La carte OpenStreetMap et les liens d’itinéraire sont générés automatiquement à partir de
             ces coordonnées et de l’adresse postale.
           </p>
@@ -233,9 +232,9 @@ export function SettingsAdminPage() {
         <Panel
           title="Bandeau d’annonce"
           description="Message affiché en haut du site public."
-          actions={<Megaphone className="size-4 text-amber-600" aria-hidden="true" />}
+          actions={<Megaphone className="size-4 text-slate-600" aria-hidden="true" />}
         >
-          <div className="flex items-center justify-between rounded-xl border border-brand-line bg-white px-3 py-2.5">
+          <div className="flex items-center justify-between rounded border border-brand-line bg-white px-3 py-2.5">
             <div>
               <p className="text-xs font-bold text-ink">Afficher le bandeau</p>
               <p className="text-[11px] text-brand-muted">Visible sur toutes les pages publiques</p>
@@ -252,7 +251,7 @@ export function SettingsAdminPage() {
               value={draft.annonceTexte}
               onChange={(event) => update('annonceTexte', event.target.value)}
               className={textareaClassName}
-              placeholder="Rentrées 2026 ouvertes · Réunion d’information…"
+              placeholder="Rentrées 2026 ouvertes, Réunion d’information…"
             />
           </Field>
         </Panel>
@@ -260,9 +259,9 @@ export function SettingsAdminPage() {
         <Panel
           title="Maintenance"
           description="Prépare le mode maintenance du site public."
-          actions={<Wrench className="size-4 text-violet-600" aria-hidden="true" />}
+          actions={<Wrench className="size-4 text-slate-600" aria-hidden="true" />}
         >
-          <div className="flex items-center justify-between rounded-xl border border-brand-line bg-white px-3 py-2.5">
+          <div className="flex items-center justify-between rounded border border-brand-line bg-white px-3 py-2.5">
             <div>
               <p className="text-xs font-bold text-ink">Mode maintenance</p>
               <p className="text-[11px] text-brand-muted">
@@ -283,14 +282,14 @@ export function SettingsAdminPage() {
         <Panel
           title="Zone sensible"
           description="Réinitialisation complète des données de démonstration."
-          className="border-rose-200"
-          actions={<AlertOctagon className="size-4 text-rose-600" aria-hidden="true" />}
+          className="border-red-200"
+          actions={<AlertOctagon className="size-4 text-red-600" aria-hidden="true" />}
         >
           <p className="text-sm leading-6 text-brand-muted">
             Cette action restaure les contenus, documents, messages et comptes d’origine. Toutes les
             modifications locales seront perdues.
           </p>
-          <Button variant="secondary" size="sm" className="w-fit border-rose-200 text-rose-700" onClick={resetDatabase}>
+          <Button variant="secondary" size="sm" className="w-fit border-red-200 text-red-700" onClick={resetDatabase}>
             <RotateCcw className="size-4" aria-hidden="true" />
             Réinitialiser les données de démonstration
           </Button>
@@ -306,3 +305,6 @@ export function SettingsAdminPage() {
     </div>
   )
 }
+
+
+

@@ -1,9 +1,7 @@
-import { ArrowRight } from 'lucide-react'
 import { Link } from 'react-router-dom'
 import { navigation } from '@/data/home'
 import { usePublishedFormations } from '@/lib/content'
 import { usePageMeta } from '@/lib/usePageMeta'
-import { Card } from '@/components/ui/Card'
 import { Container } from '@/components/ui/Container'
 import { PageHeader } from '@/components/ui/PageHeader'
 
@@ -30,57 +28,49 @@ export function SiteMapPage() {
   ]
 
   return (
-    <Container className="flex flex-col gap-8 py-6 md:py-10">
+    <div className="flex flex-col gap-10 pb-14">
       <PageHeader
-        eyebrow="Navigation"
         title="Plan du site"
-        description="Toutes les pages du site CEFISI, en un seul endroit."
+        description="Toutes les pages du site CEFISI, réunies sur cette page."
         breadcrumbs={[{ label: 'Plan du site' }]}
       />
 
-      <div className="grid gap-5 md:grid-cols-2">
+      <Container className="grid gap-10 md:grid-cols-2">
         {sections.map((section) => (
-          <Card key={section.title} className="flex flex-col gap-4 p-6">
-            <h2 className="text-lg font-bold text-ink">{section.title}</h2>
+          <section key={section.title} className="flex flex-col gap-3">
+            <h2 className="border-b border-brand-line pb-2 text-base font-bold text-ink">
+              {section.title}
+            </h2>
             <ul className="flex flex-col gap-1">
               {section.links.map((link) => (
                 <li key={link.to}>
-                  <Link
-                    to={link.to}
-                    className="group flex items-center justify-between gap-3 rounded-xl px-3 py-2.5 text-sm font-medium text-brand-muted transition hover:bg-sky-50 hover:text-sky-700"
-                  >
+                  <Link to={link.to} className="text-sm text-brand-muted hover:text-primary">
                     {link.label}
-                    <ArrowRight
-                      className="size-4 opacity-0 transition group-hover:translate-x-0.5 group-hover:opacity-100"
-                      aria-hidden="true"
-                    />
                   </Link>
                 </li>
               ))}
             </ul>
-          </Card>
+          </section>
         ))}
 
-        <Card className="flex flex-col gap-4 p-6 md:col-span-2">
-          <h2 className="text-lg font-bold text-ink">Nos formations</h2>
+        <section className="flex flex-col gap-3 md:col-span-2">
+          <h2 className="border-b border-brand-line pb-2 text-base font-bold text-ink">
+            Nos formations
+          </h2>
           <ul className="grid gap-1 sm:grid-cols-2">
             {formations.map((formation) => (
               <li key={formation.slug}>
                 <Link
                   to={`/formations/${formation.slug}`}
-                  className="group flex items-center justify-between gap-3 rounded-xl px-3 py-2.5 text-sm font-medium text-brand-muted transition hover:bg-sky-50 hover:text-sky-700"
+                  className="text-sm text-brand-muted hover:text-primary"
                 >
                   {formation.shortTitle}
-                  <ArrowRight
-                    className="size-4 opacity-0 transition group-hover:translate-x-0.5 group-hover:opacity-100"
-                    aria-hidden="true"
-                  />
                 </Link>
               </li>
             ))}
           </ul>
-        </Card>
-      </div>
-    </Container>
+        </section>
+      </Container>
+    </div>
   )
 }

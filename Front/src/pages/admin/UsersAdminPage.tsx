@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react'
+﻿import { useMemo, useState } from 'react'
 import {
   AlertTriangle,
   Mail,
@@ -45,9 +45,9 @@ const statusLabels: Record<UserStatus, string> = {
 }
 
 const statusStyles: Record<UserStatus, string> = {
-  actif: 'bg-teal-100 text-teal-800',
+  actif: 'bg-sky-100 text-sky-800',
   inactif: 'bg-slate-100 text-slate-600',
-  bloque: 'bg-rose-100 text-rose-700',
+  bloque: 'bg-slate-100 text-slate-700',
 }
 
 type UserDraft = {
@@ -187,7 +187,7 @@ export function UsersAdminPage() {
       dataStore.addJournal({
         type: 'utilisateur',
         action: 'Mise à jour d’un compte',
-        cible: `${fullName(draft.prenom, draft.nom)} · ${roleLabels[draft.role]}`,
+        cible: `${fullName(draft.prenom, draft.nom)}, ${roleLabels[draft.role]}`,
         acteurId: currentUser?.id,
         acteurNom: actorName,
         statut: 'succes',
@@ -207,7 +207,7 @@ export function UsersAdminPage() {
       dataStore.addJournal({
         type: 'utilisateur',
         action: 'Création d’un compte',
-        cible: `${fullName(draft.prenom, draft.nom)} · ${roleLabels[draft.role]}`,
+        cible: `${fullName(draft.prenom, draft.nom)}, ${roleLabels[draft.role]}`,
         acteurId: currentUser?.id,
         acteurNom: actorName,
         statut: 'succes',
@@ -275,7 +275,6 @@ export function UsersAdminPage() {
   return (
     <div className="flex flex-col gap-6">
       <AdminPageHeader
-        eyebrow="Utilisateurs"
         title="Comptes et accès"
         description="Gérez les rôles, les statuts et les accès à l’administration et à l’intranet."
         actions={
@@ -287,7 +286,7 @@ export function UsersAdminPage() {
       />
 
       {notice ? (
-        <div className="flex items-start justify-between gap-3 rounded-xl border border-amber-200 bg-amber-50 px-4 py-3 text-xs leading-5 text-amber-900">
+        <div className="flex items-start justify-between gap-3 rounded border border-slate-200 bg-slate-50 px-4 py-3 text-xs leading-5 text-slate-900">
           <span className="flex items-start gap-2">
             <AlertTriangle className="mt-0.5 size-4 shrink-0" aria-hidden="true" />
             {notice}
@@ -295,7 +294,7 @@ export function UsersAdminPage() {
           <button
             type="button"
             onClick={() => setNotice('')}
-            className="shrink-0 font-bold text-amber-700 hover:text-amber-900"
+            className="shrink-0 font-bold text-slate-700 hover:text-slate-900"
           >
             Fermer
           </button>
@@ -345,7 +344,7 @@ export function UsersAdminPage() {
               value={query}
               onChange={(event) => setQuery(event.target.value)}
               placeholder="Rechercher un nom, un e-mail ou un poste…"
-              className="h-11 w-full rounded-xl border border-brand-line bg-slate-50 pr-3 pl-10 text-sm text-ink transition placeholder:text-slate-400 focus:border-sky-400 focus:bg-white focus:outline-none"
+              className="h-11 w-full rounded border border-brand-line bg-slate-50 pr-3 pl-10 text-sm text-ink transition placeholder:text-slate-400 focus:border-sky-400 focus:bg-white focus:outline-none"
               aria-label="Rechercher un compte"
             />
           </div>
@@ -354,7 +353,7 @@ export function UsersAdminPage() {
             onChange={(event) =>
               setRoleFilter(event.target.value === 'tous' ? 'tous' : (event.target.value as Role))
             }
-            className="h-11 rounded-xl border border-brand-line bg-slate-50 px-3 text-sm font-medium text-ink focus:border-sky-400 focus:bg-white focus:outline-none"
+            className="h-11 rounded border border-brand-line bg-slate-50 px-3 text-sm font-medium text-ink focus:border-sky-400 focus:bg-white focus:outline-none"
             aria-label="Filtrer par rôle"
           >
             <option value="tous">Tous les rôles</option>
@@ -371,7 +370,7 @@ export function UsersAdminPage() {
                 event.target.value === 'tous' ? 'tous' : (event.target.value as UserStatus),
               )
             }
-            className="h-11 rounded-xl border border-brand-line bg-slate-50 px-3 text-sm font-medium text-ink focus:border-sky-400 focus:bg-white focus:outline-none"
+            className="h-11 rounded border border-brand-line bg-slate-50 px-3 text-sm font-medium text-ink focus:border-sky-400 focus:bg-white focus:outline-none"
             aria-label="Filtrer par statut"
           >
             <option value="tous">Tous les statuts</option>
@@ -399,7 +398,7 @@ export function UsersAdminPage() {
           <div className="overflow-x-auto">
             <table className="w-full min-w-[860px] border-collapse text-left text-sm">
               <thead>
-                <tr className="border-b border-brand-line text-[10px] font-bold tracking-[0.1em] text-slate-400 uppercase">
+                <tr className="border-b border-brand-line text-xs font-medium text-brand-muted">
                   <th className="py-2.5 pr-3 font-bold">Compte</th>
                   <th className="px-3 py-2.5 font-bold">Rôle</th>
                   <th className="px-3 py-2.5 font-bold">Statut</th>
@@ -415,7 +414,7 @@ export function UsersAdminPage() {
                     <tr key={compte.id} className="align-top">
                       <td className="py-3 pr-3">
                         <div className="flex items-center gap-3">
-                          <span className="inline-flex size-10 shrink-0 items-center justify-center rounded-full bg-gradient-to-br from-sky-500 to-teal-500 text-xs font-bold text-white">
+                          <span className="inline-flex size-10 shrink-0 items-center justify-center rounded-full bg-primary text-xs font-semibold text-white">
                             {initials(fullName(compte.prenom, compte.nom))}
                           </span>
                           <div className="min-w-0">
@@ -462,7 +461,7 @@ export function UsersAdminPage() {
                           <button
                             type="button"
                             onClick={() => toggleStatus(compte)}
-                            className="inline-flex size-8 items-center justify-center rounded-lg text-slate-400 transition hover:bg-amber-50 hover:text-amber-700"
+                            className="inline-flex size-8 items-center justify-center rounded-lg text-slate-400 transition hover:bg-slate-50 hover:text-slate-700"
                             aria-label={`${compte.statut === 'actif' ? 'Désactiver' : 'Activer'} ${fullName(compte.prenom, compte.nom)}`}
                             title={compte.statut === 'actif' ? 'Désactiver' : 'Activer'}
                           >
@@ -483,7 +482,7 @@ export function UsersAdminPage() {
                           <button
                             type="button"
                             onClick={() => remove(compte)}
-                            className="inline-flex size-8 items-center justify-center rounded-lg text-slate-400 transition hover:bg-rose-50 hover:text-rose-600"
+                            className="inline-flex size-8 items-center justify-center rounded-lg text-slate-400 transition hover:bg-red-50 hover:text-red-600"
                             aria-label={`Supprimer ${fullName(compte.prenom, compte.nom)}`}
                           >
                             <Trash2 className="size-4" aria-hidden="true" />
@@ -499,7 +498,7 @@ export function UsersAdminPage() {
         )}
       </Panel>
 
-      <div className="rounded-2xl border border-sky-200 bg-sky-50 p-4 text-xs leading-5 text-sky-900">
+      <div className="rounded border border-sky-200 bg-sky-50 p-4 text-xs leading-5 text-sky-900">
         <p className="flex items-center gap-2 font-bold">
           <ShieldAlert className="size-4" aria-hidden="true" />
           Garde-fous appliqués
@@ -526,7 +525,7 @@ export function UsersAdminPage() {
         }
       >
         {notice ? (
-          <p className="rounded-xl border border-rose-200 bg-rose-50 px-3 py-2 text-xs text-rose-700">
+          <p className="rounded border border-red-200 bg-red-50 px-3 py-2 text-xs text-red-700">
             {notice}
           </p>
         ) : null}
@@ -622,7 +621,7 @@ export function UsersAdminPage() {
         </div>
 
         {editing ? (
-          <div className="flex flex-wrap gap-4 rounded-xl bg-slate-50 p-3 text-[11px] text-brand-muted">
+          <div className="flex flex-wrap gap-4 rounded bg-slate-50 p-3 text-[11px] text-brand-muted">
             <span className="inline-flex items-center gap-1.5">
               <Mail className="size-3.5" aria-hidden="true" />
               {editing.email}
@@ -646,10 +645,13 @@ export function UsersAdminPage() {
       <div className="flex flex-wrap gap-2">
         {roleCounts.map((item) => (
           <Badge key={item.role} variant="muted">
-            {roleLabels[item.role]} · {item.count}
+            {roleLabels[item.role]}, {item.count}
           </Badge>
         ))}
       </div>
     </div>
   )
 }
+
+
+

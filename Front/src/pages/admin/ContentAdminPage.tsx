@@ -1,4 +1,4 @@
-import { useState } from 'react'
+﻿import { useState } from 'react'
 import {
   CalendarDays,
   ExternalLink,
@@ -33,16 +33,16 @@ import { Badge } from '@/components/ui/Badge'
 import { Button } from '@/components/ui/Button'
 
 const accents: Record<FormationRecord['coverAccent'], string> = {
-  sky: 'from-sky-500 to-cyan-500',
-  teal: 'from-teal-500 to-emerald-500',
-  amber: 'from-amber-400 to-orange-500',
-  violet: 'from-violet-500 to-purple-600',
+  sky: 'bg-primary',
+  teal: 'bg-sky-deep',
+  amber: 'bg-slate-500',
+  violet: 'bg-slate-700',
 }
 
 const sessionStatusStyles: Record<SessionStatus, { label: string; className: string }> = {
-  ouverte: { label: 'Ouverte', className: 'bg-teal-100 text-teal-800' },
-  complete: { label: 'Complète', className: 'bg-rose-100 text-rose-700' },
-  bientot: { label: 'Bientôt', className: 'bg-amber-100 text-amber-800' },
+  ouverte: { label: 'Ouverte', className: 'bg-sky-100 text-sky-800' },
+  complete: { label: 'Complète', className: 'bg-slate-100 text-slate-700' },
+  bientot: { label: 'Bientôt', className: 'bg-slate-100 text-slate-800' },
 }
 
 const sessionModes: SessionMode[] = ['Présentiel', 'Hybride', 'Distanciel']
@@ -317,7 +317,6 @@ export function ContentAdminPage() {
   return (
     <div className="flex flex-col gap-6">
       <AdminPageHeader
-        eyebrow="Contenus"
         title="Formations et rentrées"
         description="Publiez les parcours, mettez-les en avant et tenez à jour le calendrier des sessions."
         actions={
@@ -331,7 +330,7 @@ export function ContentAdminPage() {
         }
       />
 
-      <div className="flex w-fit gap-1 rounded-xl border border-brand-line bg-white p-1">
+      <div className="flex w-fit gap-1 rounded border border-brand-line bg-white p-1">
         {(
           [
             { id: 'formations', label: 'Formations', count: database.formations.length },
@@ -344,7 +343,7 @@ export function ContentAdminPage() {
             onClick={() => setTab(item.id)}
             className={[
               'inline-flex items-center gap-2 rounded-lg px-4 py-2 text-sm font-semibold transition',
-              tab === item.id ? 'bg-sky-600 text-white shadow-sm' : 'text-slate-500 hover:text-ink',
+              tab === item.id ? 'bg-sky-600 text-white' : 'text-slate-500 hover:text-ink',
             ].join(' ')}
           >
             {item.label}
@@ -374,19 +373,13 @@ export function ContentAdminPage() {
               {database.formations.map((formation) => (
                 <article
                   key={formation.slug}
-                  className="flex flex-col gap-3 overflow-hidden rounded-2xl border border-brand-line/80 bg-white shadow-sm"
+                  className="flex flex-col gap-3 overflow-hidden rounded border border-brand-line/80 bg-white"
                 >
-                  <div
-                    className={`relative h-20 bg-gradient-to-br ${accents[formation.coverAccent]}`}
-                  >
-                    <div
-                      className="absolute inset-0 opacity-25 [background-image:radial-gradient(rgb(255_255_255/0.6)_1px,transparent_1px)] [background-size:14px_14px]"
-                      aria-hidden="true"
-                    />
+                  <div className={`relative h-20 ${accents[formation.coverAccent]}`}>
                     <div className="relative flex h-full items-start justify-between p-3">
                       <Badge
                         variant="inverse"
-                        className="bg-white/90 text-ink backdrop-blur"
+                        className="bg-white/90 text-ink"
                       >
                         {formation.levelBadge}
                       </Badge>
@@ -394,10 +387,10 @@ export function ContentAdminPage() {
                         type="button"
                         onClick={() => toggleFormationFlag(formation, 'featured')}
                         className={[
-                          'inline-flex size-8 items-center justify-center rounded-lg border backdrop-blur transition',
+                          'inline-flex size-8 items-center justify-center rounded-lg border transition',
                           formation.featured
-                            ? 'border-amber-200 bg-amber-300 text-amber-950'
-                            : 'border-white/30 bg-white/15 text-white hover:bg-white/25',
+                            ? 'border-white bg-white text-primary'
+                            : 'border-white/40 bg-white/10 text-white hover:bg-white/20',
                         ].join(' ')}
                         aria-label={
                           formation.featured
@@ -417,7 +410,7 @@ export function ContentAdminPage() {
                         className={[
                           'shrink-0 rounded-full px-2 py-0.5 text-[10px] font-bold',
                           formation.published
-                            ? 'bg-teal-100 text-teal-800'
+                            ? 'bg-sky-100 text-sky-800'
                             : 'bg-slate-100 text-slate-600',
                         ].join(' ')}
                       >
@@ -428,7 +421,7 @@ export function ContentAdminPage() {
                       {formation.tagline}
                     </p>
                     <p className="text-[11px] text-slate-400">
-                      {formation.duration} · {formation.nextSessionShort} · {formation.price}
+                      {formation.duration}, {formation.nextSessionShort}, {formation.price}
                     </p>
 
                     <div className="mt-auto flex items-center gap-2 border-t border-brand-line pt-3">
@@ -455,7 +448,7 @@ export function ContentAdminPage() {
                       <button
                         type="button"
                         onClick={() => removeFormation(formation)}
-                        className="inline-flex size-8 items-center justify-center rounded-lg text-slate-400 transition hover:bg-rose-50 hover:text-rose-600"
+                        className="inline-flex size-8 items-center justify-center rounded-lg text-slate-400 transition hover:bg-red-50 hover:text-red-600"
                         aria-label={`Supprimer ${formation.shortTitle}`}
                       >
                         <Trash2 className="size-4" aria-hidden="true" />
@@ -480,7 +473,7 @@ export function ContentAdminPage() {
             <div className="overflow-x-auto">
               <table className="w-full min-w-[760px] border-collapse text-left text-sm">
                 <thead>
-                  <tr className="border-b border-brand-line text-[10px] font-bold tracking-[0.1em] text-slate-400 uppercase">
+                  <tr className="border-b border-brand-line text-xs font-medium text-brand-muted">
                     <th className="py-2.5 pr-3 font-bold">Rentrée</th>
                     <th className="px-3 py-2.5 font-bold">Date</th>
                     <th className="px-3 py-2.5 font-bold">Mode</th>
@@ -545,7 +538,7 @@ export function ContentAdminPage() {
                               <button
                                 type="button"
                                 onClick={() => removeSession(session)}
-                                className="inline-flex size-8 items-center justify-center rounded-lg text-slate-400 transition hover:bg-rose-50 hover:text-rose-600"
+                                className="inline-flex size-8 items-center justify-center rounded-lg text-slate-400 transition hover:bg-red-50 hover:text-red-600"
                                 aria-label={`Supprimer ${session.label}`}
                               >
                                 <Trash2 className="size-4" aria-hidden="true" />
@@ -580,7 +573,7 @@ export function ContentAdminPage() {
         }
       >
         {formationNotice ? (
-          <p className="rounded-xl border border-rose-200 bg-rose-50 px-3 py-2 text-xs text-rose-700">
+          <p className="rounded border border-red-200 bg-red-50 px-3 py-2 text-xs text-red-700">
             {formationNotice}
           </p>
         ) : null}
@@ -729,7 +722,7 @@ export function ContentAdminPage() {
               <option value="violet">Violet</option>
             </select>
           </Field>
-          <div className="flex items-center justify-between rounded-xl border border-brand-line bg-white px-3 py-2.5">
+          <div className="flex items-center justify-between rounded border border-brand-line bg-white px-3 py-2.5">
             <div>
               <p className="text-xs font-bold text-ink">Publier</p>
               <p className="text-[11px] text-brand-muted">Visible sur le site public</p>
@@ -740,7 +733,7 @@ export function ContentAdminPage() {
               label="Publier la formation"
             />
           </div>
-          <div className="flex items-center justify-between rounded-xl border border-brand-line bg-white px-3 py-2.5">
+          <div className="flex items-center justify-between rounded border border-brand-line bg-white px-3 py-2.5">
             <div>
               <p className="text-xs font-bold text-ink">Mettre en avant</p>
               <p className="text-[11px] text-brand-muted">Affichée sur l’accueil</p>
@@ -771,7 +764,7 @@ export function ContentAdminPage() {
         }
       >
         {sessionNotice ? (
-          <p className="rounded-xl border border-rose-200 bg-rose-50 px-3 py-2 text-xs text-rose-700">
+          <p className="rounded border border-red-200 bg-red-50 px-3 py-2 text-xs text-red-700">
             {sessionNotice}
           </p>
         ) : null}
@@ -874,7 +867,7 @@ export function ContentAdminPage() {
               placeholder="Information complémentaire"
             />
           </Field>
-          <div className="flex items-center justify-between rounded-xl border border-brand-line bg-white px-3 py-2.5 sm:col-span-2">
+          <div className="flex items-center justify-between rounded border border-brand-line bg-white px-3 py-2.5 sm:col-span-2">
             <div>
               <p className="text-xs font-bold text-ink">Publier la rentrée</p>
               <p className="text-[11px] text-brand-muted">Visible dans le calendrier public</p>
@@ -890,3 +883,6 @@ export function ContentAdminPage() {
     </div>
   )
 }
+
+
+

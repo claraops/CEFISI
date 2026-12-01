@@ -12,23 +12,20 @@ type VisualProps = {
 }
 
 const baseClassName =
-  'inline-flex items-center justify-center gap-2 rounded-xl font-semibold leading-5 transition duration-200 disabled:pointer-events-none disabled:opacity-50 active:scale-[0.98]'
+  'inline-flex items-center justify-center gap-2 rounded font-medium leading-5 transition-colors disabled:pointer-events-none disabled:opacity-50'
 
 const variantClassNames: Record<ButtonVariant, string> = {
-  primary:
-    'bg-gradient-to-r from-sky-600 via-sky-500 to-cyan-500 text-white shadow-[0_14px_34px_-16px_rgba(2,132,199,0.9)] hover:brightness-[1.06] hover:shadow-[0_18px_40px_-14px_rgba(2,132,199,0.85)]',
-  secondary:
-    'border border-brand-line bg-white text-brand-ink shadow-sm hover:border-sky-300 hover:bg-sky-50 hover:text-sky-800',
-  ghost: 'text-brand-ink hover:bg-sky-50 hover:text-sky-800',
-  inverse:
-    'border border-white/25 bg-white/10 text-white backdrop-blur hover:border-white/40 hover:bg-white/20',
-  sun: 'bg-gradient-to-r from-amber-400 to-orange-400 text-[#3b2405] shadow-[0_14px_34px_-16px_rgba(245,158,11,0.9)] hover:brightness-[1.04]',
+  primary: 'bg-primary text-white hover:bg-sky-deep',
+  secondary: 'border border-brand-line bg-white text-brand-ink hover:border-slate-400',
+  ghost: 'text-brand-ink hover:bg-slate-100',
+  inverse: 'border border-white/40 text-white hover:bg-white/10',
+  sun: 'bg-primary text-white hover:bg-sky-deep',
 }
 
 const sizeClassNames: Record<ButtonSize, string> = {
-  md: 'min-h-11 px-6 py-3 text-sm',
-  sm: 'min-h-9 px-4 py-2 text-xs',
-  lg: 'min-h-13 px-8 py-4 text-base',
+  md: 'min-h-10 px-5 py-2.5 text-sm',
+  sm: 'min-h-8 px-3.5 py-1.5 text-xs',
+  lg: 'min-h-12 px-6 py-3 text-base',
 }
 
 function buttonClassName({

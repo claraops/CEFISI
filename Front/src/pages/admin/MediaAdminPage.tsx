@@ -1,4 +1,4 @@
-import { useMemo, useRef, useState } from 'react'
+﻿import { useMemo, useRef, useState } from 'react'
 import type { ChangeEvent } from 'react'
 import {
   Copy,
@@ -175,7 +175,6 @@ export function MediaAdminPage() {
   return (
     <div className="flex flex-col gap-6">
       <AdminPageHeader
-        eyebrow="Médias"
         title="Bibliothèque de médias"
         description="Centralisez les images et fichiers utilisés sur le site et dans les contenus."
         actions={
@@ -187,7 +186,7 @@ export function MediaAdminPage() {
       />
 
       {notice ? (
-        <div className="flex items-start justify-between gap-3 rounded-xl border border-sky-200 bg-sky-50 px-4 py-3 text-xs leading-5 text-sky-900">
+        <div className="flex items-start justify-between gap-3 rounded border border-sky-200 bg-sky-50 px-4 py-3 text-xs leading-5 text-sky-900">
           <span className="break-all">{notice}</span>
           <button
             type="button"
@@ -235,14 +234,14 @@ export function MediaAdminPage() {
               value={query}
               onChange={(event) => setQuery(event.target.value)}
               placeholder="Rechercher un média…"
-              className="h-11 w-full rounded-xl border border-brand-line bg-slate-50 pr-3 pl-10 text-sm text-ink transition placeholder:text-slate-400 focus:border-sky-400 focus:bg-white focus:outline-none"
+              className="h-11 w-full rounded border border-brand-line bg-slate-50 pr-3 pl-10 text-sm text-ink transition placeholder:text-slate-400 focus:border-sky-400 focus:bg-white focus:outline-none"
               aria-label="Rechercher un média"
             />
           </div>
           <select
             value={category}
             onChange={(event) => setCategory(event.target.value)}
-            className="h-11 rounded-xl border border-brand-line bg-slate-50 px-3 text-sm font-medium text-ink focus:border-sky-400 focus:bg-white focus:outline-none"
+            className="h-11 rounded border border-brand-line bg-slate-50 px-3 text-sm font-medium text-ink focus:border-sky-400 focus:bg-white focus:outline-none"
             aria-label="Filtrer par catégorie"
           >
             <option value="toutes">Toutes les catégories</option>
@@ -266,14 +265,14 @@ export function MediaAdminPage() {
             {medias.map((media) => (
               <article
                 key={media.id}
-                className="group flex flex-col overflow-hidden rounded-2xl border border-brand-line/80 bg-white shadow-sm"
+                className="group flex flex-col overflow-hidden rounded border border-brand-line/80 bg-white"
               >
                 <div className="relative aspect-[4/3] w-full overflow-hidden bg-slate-100">
                   {media.type === 'image' ? (
                     <img
                       src={media.url}
                       alt={media.nom}
-                      className="size-full object-cover transition duration-500 group-hover:scale-105"
+                      className="size-full object-cover transition"
                       loading="lazy"
                     />
                   ) : (
@@ -281,11 +280,11 @@ export function MediaAdminPage() {
                       <FileText className="size-10" aria-hidden="true" />
                     </div>
                   )}
-                  <span className="absolute top-2 left-2 rounded-full bg-white/90 px-2 py-0.5 text-[10px] font-bold text-ink backdrop-blur">
+                  <span className="absolute top-2 left-2 rounded-full bg-white/90 px-2 py-0.5 text-[10px] font-bold text-ink">
                     {media.categorie}
                   </span>
                   {media.url.startsWith('data:') ? (
-                    <span className="absolute top-2 right-2 rounded-full bg-teal-600/90 px-2 py-0.5 text-[10px] font-bold text-white">
+                    <span className="absolute top-2 right-2 rounded-full bg-sky-600/90 px-2 py-0.5 text-[10px] font-bold text-white">
                       Local
                     </span>
                   ) : null}
@@ -294,7 +293,7 @@ export function MediaAdminPage() {
                 <div className="flex flex-1 flex-col gap-2 p-4">
                   <h3 className="line-clamp-2 text-sm font-bold text-ink">{media.nom}</h3>
                   <p className="text-[11px] text-slate-400">
-                    {media.taille} · {formatDate(media.creeLe)}
+                    {media.taille}, {formatDate(media.creeLe)}
                   </p>
                   <div className="mt-auto flex items-center gap-1 border-t border-brand-line pt-3">
                     <button
@@ -319,7 +318,7 @@ export function MediaAdminPage() {
                     <button
                       type="button"
                       onClick={() => remove(media)}
-                      className="ml-auto inline-flex size-8 items-center justify-center rounded-lg text-slate-400 transition hover:bg-rose-50 hover:text-rose-600"
+                      className="ml-auto inline-flex size-8 items-center justify-center rounded-lg text-slate-400 transition hover:bg-red-50 hover:text-red-600"
                       aria-label={`Supprimer ${media.nom}`}
                       title="Supprimer"
                     >
@@ -353,22 +352,22 @@ export function MediaAdminPage() {
         }
       >
         {notice ? (
-          <p className="rounded-xl border border-rose-200 bg-rose-50 px-3 py-2 text-xs text-rose-700">
+          <p className="rounded border border-red-200 bg-red-50 px-3 py-2 text-xs text-red-700">
             {notice}
           </p>
         ) : null}
 
         <div className="flex flex-col gap-2">
-          <span className="text-xs font-bold tracking-wide text-slate-600 uppercase">Fichier</span>
-          <div className="flex flex-col gap-2 rounded-xl border border-dashed border-brand-line bg-slate-50 p-3 sm:flex-row sm:items-center">
-            <span className="inline-flex size-9 items-center justify-center rounded-xl bg-white text-sky-600 shadow-sm">
+          <span className="text-xs font-medium text-brand-muted">Fichier</span>
+          <div className="flex flex-col gap-2 rounded border border-dashed border-brand-line bg-slate-50 p-3 sm:flex-row sm:items-center">
+            <span className="inline-flex size-9 items-center justify-center rounded bg-white text-sky-600">
               <Upload className="size-4" aria-hidden="true" />
             </span>
             <div className="min-w-0 flex-1">
               <p className="truncate text-xs font-semibold text-ink">
                 {draft.taille || 'Aucun fichier importé'}
               </p>
-              <p className="text-[11px] text-brand-muted">Image ou document · 1,2 Mo max</p>
+              <p className="text-[11px] text-brand-muted">Image ou document, 1,2 Mo max</p>
             </div>
             <input
               ref={fileInputRef}
@@ -429,3 +428,6 @@ export function MediaAdminPage() {
     </div>
   )
 }
+
+
+
