@@ -84,7 +84,28 @@ Une réponse 401 sur <http://localhost:8080> est normale : Spring Security prot�
 
 Le job `back` de `.github/workflows/ci.yml` s'exécute à chaque push et pull request : vérification de la copie du Dockerfile, puis `./mvnw -B verify` sur Java 21. Le rapport JaCoCo est publié en artefact.
 
-## 7. Décisions encore ouvertes
+## 7. Base de données
+
+Le docker PostgreSQL est dans `Database/`. Les scripts de `Database/init/` s'exécutent dans l'ordre à la création du volume : `01-schema.sql` (12 tables, clés auto-générées, valeurs par défaut), `02-indexes.sql` (index des clés étrangères), `03-seed.sql` (les 4 rôles).
+
+```bash
+cd Database
+cp .env.example .env        # puis renseigner POSTGRES_USER et POSTGRES_PASSWORD
+docker compose up -d
+```
+
+Le port de l'hôte se règle avec `POSTGRES_PORT` (5432 par défaut) si un PostgreSQL local l'occupe. Pour repartir d'une base vide : `docker compose down -v`.
+
+Lancer le back sur cette base avec le profil `dev` (identifiants par variables d'environnement, jamais dans le dépôt) :
+
+```bash
+export SPRING_PROFILES_ACTIVE=dev DB_USER=... DB_PASSWORD=... DB_PORT=5432
+cd Back && ./mvnw spring-boot:run
+```
+
+Sans profil, le back utilise H2 en mémoire : c'est le cas des tests et de la CI. Le schéma appartient à `Database/init/` : Hibernate ne fait que le vérifier (`ddl-auto=validate`).
+
+## 8. Décisions encore ouvertes
 
 - Session avec cookie HttpOnly et CSRF, ou JWT (voir [Architecture](./04-architecture.md)) : à trancher avec l'équipe.
 - Seuil de couverture de tests.
