@@ -77,26 +77,79 @@ erDiagram
 
 ## 5. Contrat API proposé (à confirmer avec le lot 3)
 
-| Méthode | Route                             | Rôle minimal                          | Usage front                      |
-| ------- | --------------------------------- | ------------------------------------- | -------------------------------- |
-| `POST`  | `/api/auth/login`                 | public                                | F8                               |
-| `POST`  | `/api/auth/logout`                | authentifié                           | F8                               |
-| `POST`  | `/api/auth/forgot-password`       | public                                | F8                               |
-| `GET`   | `/api/me`                         | authentifié                           | Profil (F8)                      |
-| `GET`   | `/api/formations`                 | public                                | F2 (recherche + filtre en query) |
-| `GET`   | `/api/formations/{slug}`          | public                                | F3                               |
-| `GET`   | `/api/equipe`                     | public                                | F4                               |
-| `POST`  | `/api/contact`                    | public                                | F5                               |
-| `GET`   | `/api/parametres/candidature-url` | public                                | F6                               |
-| `GET`   | `/api/sessions/next`              | public                                | F1                               |
-| `GET`   | `/api/dossiers?formationId=`      | étudiant / enseignant / admin         | F12–F14                          |
-| `POST`  | `/api/documents`                  | enseignant / admin                    | F12                              |
-| `GET`   | `/api/documents/{id}/download`    | étudiant inscrit / enseignant / admin | F13, F14                         |
-| `GET`   | `/api/admin/pages`                | admin                                 | F16                              |
-| `PUT`   | `/api/admin/pages/{id}`           | admin                                 | F16                              |
-| `GET`   | `/api/admin/messages`             | admin                                 | F18                              |
-| `GET`   | `/api/admin/audit`                | admin                                 | F19                              |
-| `PUT`   | `/api/admin/parametres/{key}`     | super admin                           | F6, H5                           |
+### Conventions
+
+- **Langue** : routes, champs JSON, tables et code en anglais ; la documentation et les textes de l'interface restent en français.
+- **Forme des routes** : préfixe `/api`, noms de ressources au pluriel en minuscules avec tirets (`/api/contact-messages`), identifiants dans le chemin, filtres et pagination en query (`?q=&level=&page=&size=`). Le préfixe `/api/admin` regroupe le back-office.
+- **Données** : l'API renvoie des DTO (records Java), jamais des entités JPA. Dates au format ISO 8601.
+- **Erreurs** : un format JSON unique pour toutes les erreurs (code HTTP, message, détail par champ pour les 400), sans trace technique. 401 si non connecté, 403 si le rôle ne suffit pas, 404 si la ressource n'existe pas ou n'est pas visible, 409 en cas de doublon, 429 si trop de tentatives.
+- **Accès** : chaque route déclare son rôle minimal (`@PreAuthorize`) ; le front n'est jamais la source de sécurité. Les routes non listées comme publiques exigent une connexion.
+- **Comment on avance** : un endpoint et son écran sont développés ensemble (un ticket Back et un ticket Front liés). On met d'abord cette table à jour, puis le Back publie l'endpoint avec ses tests, puis le Front le branche. Le Front peut utiliser des données de test en attendant.
+
+### Routes
+
+| Méthode  | Route                                  | Rôle minimal                          | Usage                              |
+| -------- | -------------------------------------- | ------------------------------------- | ---------------------------------- |
+| `POST`   | `/api/auth/login`                      | public                                | F8, F10                            |
+| `POST`   | `/api/auth/logout`                     | authentifié                           | F8                                 |
+| `POST`   | `/api/auth/forgot-password`            | public                                | F8                                 |
+| `POST`   | `/api/auth/reset-password`             | public (jeton)                        | F8                                 |
+| `GET`    | `/api/me`                              | authentifié                           | Profil                             |
+| `PUT`    | `/api/me/password`                     | authentifié                           | Profil                             |
+| `GET`    | `/api/trainings`                       | public                                | F2 (recherche `q`, filtre `level`) |
+| `GET`    | `/api/trainings/{slug}`                | public                                | F3                                 |
+| `GET`    | `/api/trainings/{slug}/brochure`       | public                                | F3 (plaquette PDF)                 |
+| `GET`    | `/api/team-members`                    | public                                | F4                                 |
+| `GET`    | `/api/pages/{slug}`                    | public                                | F4, pages légales                  |
+| `POST`   | `/api/contact-messages`                | public                                | F5                                 |
+| `GET`    | `/api/settings/public`                 | public                                | F1, F6, F7 (liens, chiffres clés)  |
+| `GET`    | `/api/sessions/next`                   | public                                | F1                                 |
+| `GET`    | `/api/folders/mine`                    | étudiant / enseignant / admin         | F12 à F14                          |
+| `GET`    | `/api/folders/{id}`                    | étudiant inscrit / enseignant / admin | F13                                |
+| `POST`   | `/api/folders`                         | enseignant / admin                    | F12                                |
+| `DELETE` | `/api/folders/{id}`                    | admin                                 | F12                                |
+| `POST`   | `/api/documents`                       | enseignant / admin                    | F12                                |
+| `PUT`    | `/api/documents/{id}`                  | enseignant (les siens) / admin        | F12                                |
+| `DELETE` | `/api/documents/{id}`                  | enseignant (les siens) / admin        | F12                                |
+| `GET`    | `/api/documents/{id}/download`         | étudiant inscrit / enseignant / admin | F13, F14                           |
+| `GET`    | `/api/admin/dashboard`                 | admin                                 | F15                                |
+| `GET`    | `/api/admin/users` (liste, création)   | admin                                 | F11                                |
+| `PATCH`  | `/api/admin/users/{id}` (activer, désactiver) | admin                          | F11                                |
+| `POST`   | `/api/admin/users/{id}/unlock`         | admin                                 | F10                                |
+| `GET`    | `/api/admin/enrollments` (CRUD)        | admin                                 | F11                                |
+| `GET`    | `/api/admin/pages` (CRUD)              | admin                                 | F16                                |
+| `GET`    | `/api/admin/trainings` (CRUD)          | admin                                 | F16                                |
+| `GET`    | `/api/admin/sessions` (CRUD)           | admin                                 | F1, F16                            |
+| `GET`    | `/api/admin/team-members` (CRUD)       | admin                                 | F16                                |
+| `GET`    | `/api/admin/media` (liste, dépôt, suppression) | admin                         | F17                                |
+| `GET`    | `/api/admin/contact-messages`          | admin                                 | F18                                |
+| `PATCH`  | `/api/admin/contact-messages/{id}`     | admin                                 | F18                                |
+| `DELETE` | `/api/admin/contact-messages/{id}`     | admin                                 | F18, N4                            |
+| `GET`    | `/api/admin/audit`                     | admin                                 | F19                                |
+| `GET`    | `/api/admin/roles`                     | admin (lecture) / super admin         | F9                                 |
+| `PUT`    | `/api/admin/roles/{id}/permissions`    | super admin                           | F9                                 |
+| `GET`    | `/api/admin/settings`                  | super admin                           | F6, N2                             |
+| `PUT`    | `/api/admin/settings/{key}`            | super admin                           | F6, N2                             |
+
+### Droits de l'enseignant (hypothèse du cahier des charges, à confirmer par la cliente)
+
+- Documents : voir, télécharger, créer, modifier et supprimer **les siens** uniquement.
+- Dossiers : voir, créer et modifier **les siens** ; la suppression d'un dossier est réservée à l'admin.
+- Pas d'accès aux messages de contact, aux utilisateurs, aux inscriptions, aux rôles ni aux paramètres. Profil personnel : voir et modifier.
+- L'admin a les mêmes droits sur tout le contenu et voit les rôles en lecture seule ; le super admin gère en plus les rôles, les paramètres et la sécurité (dont les IP bloquées).
+
+### Réglages modifiables sans redéploiement
+
+Ces valeurs ont un défaut dans `application.properties` et sont surchargées par la table `setting`, modifiable par le super admin (`PUT /api/admin/settings/{key}`, validation par clé) :
+
+| Clé                            | Défaut | Rôle                                                           |
+| ------------------------------ | ------ | -------------------------------------------------------------- |
+| `login.max-failures`           | 5      | Échecs de connexion avant blocage                              |
+| `login.failure-window-minutes` | 15     | Fenêtre dans laquelle les échecs sont comptés                  |
+| `login.lockout-minutes`        | 15     | Durée du blocage (un admin peut débloquer avant)               |
+| `upload.max-file-size-mb`      | 20     | Taille maximale d'un PDF déposé (valeur provisoire, à valider) |
+
+La limite Spring (`spring.servlet.multipart.max-file-size`) est un plafond technique fixe, supérieur à `upload.max-file-size-mb` ; la valeur modifiable est contrôlée par l'API et ne peut pas dépasser ce plafond.
 
 ## 6. Configuration (variables d'environnement)
 
