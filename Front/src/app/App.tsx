@@ -1,19 +1,39 @@
+import { BrowserRouter, Route, Routes } from 'react-router-dom'
+import { Layout } from '@/components/layout/Layout'
+import { ApprochePage } from '@/pages/ApprochePage'
+import { ComingSoonPage } from '@/pages/ComingSoonPage'
+import { ContactPage } from '@/pages/ContactPage'
+import { EquipePage } from '@/pages/EquipePage'
+import { FormationDetailPage } from '@/pages/FormationDetailPage'
+import { FormationsPage } from '@/pages/FormationsPage'
+import { HomePage } from '@/pages/HomePage'
+import { NotFoundPage } from '@/pages/NotFoundPage'
+import { SiteMapPage } from '@/pages/SiteMapPage'
+
 /**
- * Point d'entrée minimal du frontend CEFISI.
- * Ce dépôt est une initialisation : les écrans et la logique métier seront
- * ajoutés par l'équipe selon le cahier des charges et le WBS (docs/).
+ * Point d'entrée du frontend public CEFISI.
+ * Les pages partagent un layout unique (en-tête, contenu, pied de page).
  */
 export function App() {
   return (
-    <main className="grid min-h-screen place-items-center bg-base-200 px-6 text-center">
-      <div>
-        <span className="badge badge-primary">Socle initial</span>
-        <h1 className="mt-4 text-4xl font-extrabold tracking-tight text-brand-ink">CEFISI</h1>
-        <p className="mx-auto mt-4 max-w-md leading-relaxed text-slate-600">
-          Le projet est initialisé et prêt à être utilisé en équipe. Le site sera implémenté
-          conformément au cahier des charges et au WBS disponibles dans <code>docs/</code>.
-        </p>
-      </div>
-    </main>
+    <BrowserRouter>
+      <Routes>
+        <Route element={<Layout />}>
+          <Route index element={<HomePage />} />
+          <Route path="formations" element={<FormationsPage />} />
+          <Route path="formations/:slug" element={<FormationDetailPage />} />
+          <Route path="approche" element={<ApprochePage />} />
+          <Route path="equipe" element={<EquipePage />} />
+          <Route path="contact" element={<ContactPage />} />
+          <Route path="mentions-legales" element={<ComingSoonPage title="Mentions légales" />} />
+          <Route
+            path="politique-de-confidentialite"
+            element={<ComingSoonPage title="Politique de confidentialité" />}
+          />
+          <Route path="plan-du-site" element={<SiteMapPage />} />
+          <Route path="*" element={<NotFoundPage />} />
+        </Route>
+      </Routes>
+    </BrowserRouter>
   )
 }
