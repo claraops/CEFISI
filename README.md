@@ -1,4 +1,4 @@
-# CEFISI — Refonte du site web
+# CEFISI Refonte du site web
 
 [![CI](https://github.com/claraops/CEFISI/actions/workflows/ci.yml/badge.svg)](https://github.com/claraops/CEFISI/actions/workflows/ci.yml)
 [![React](https://img.shields.io/badge/React-19-61DAFB?logo=react&logoColor=white)](https://react.dev/)
@@ -34,7 +34,6 @@
 ├── Docker/                # Compose et déploiement — branche docker
 ├── Database/              # Scripts SQL et migrations — branche database
 ├── .github/               # CI, templates d'issues et de PR, CODEOWNERS
-├── CONTRIBUTING.md        # Règles de travail en équipe
 ├── LICENSE.md             # Licence d'utilisation pédagogique
 └── README.md
 ```
@@ -52,8 +51,6 @@
 | `docker`   | Dossier `Docker/`                    | Responsable déploiement        |
 
 Régime actuel : **pas de pull request pour l'instant**. Chacun pousse sur sa branche avec des commits commentés, la CI teste automatiquement, puis le groupe teste et valide. Les PR vers `dev` puis `main` seront utilisées plus tard, une fois les bases en place. Ne pas pousser directement sur `main`.
-
-Voir [CONTRIBUTING.md](./CONTRIBUTING.md) pour le détail.
 
 ## Stack (proposition de l'équipe, à valider par la cliente)
 
@@ -131,6 +128,6 @@ npm run preview      # prévisualiser le build
 
 Le code est destiné au projet de cours. Les documents réels de CEFISI, les comptes et les données personnelles ne doivent jamais être commités. Le formulaire de contact et l'intranet seront implémentés avec un consentement RGPD et des PDF servis exclusivement par l'API protégée.
 
----
 
-Maintenu par l'équipe CEFISI — [@claraops](https://github.com/claraops), [@Gaspard4i](https://github.com/Gaspard4i), [@edmilson9](https://github.com/edmilson9)
+
+Maintenu par l'équipe CEFISI :  [@claraops](https://github.com/claraops), [@Gaspard4i](https://github.com/Gaspard4i), [@edmilson9](https://github.com/edmilson9)
