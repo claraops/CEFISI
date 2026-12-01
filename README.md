@@ -79,6 +79,18 @@ docker run --rm -p 8080:8080 cefisi-back
 
 L'API écoute sur <http://localhost:8080> (réponse 401 attendue : Spring Security est actif).
 
+## Démarrage rapide (tout lancer avec Docker Compose)
+
+Prérequis : Docker. Le compose lance la base PostgreSQL, le backend et le frontend.
+
+```bash
+cd Docker
+cp .env.example .env     # puis renseigner POSTGRES_USER et POSTGRES_PASSWORD
+docker compose up -d --build
+```
+
+Le site est sur <http://localhost:8081>, l'API sur <http://localhost:8080> (401 attendu tant que l'authentification n'est pas configurée). Les ports se changent dans `Docker/.env`. Pour arrêter : `docker compose down` (ajouter `-v` pour effacer la base). Après une modification d'un Dockerfile ou de `nginx.conf`, lancer `Docker/sync.sh`.
+
 ## Démarrage rapide (frontend)
 
 Prérequis : Node.js 22+ et npm 10+ (fichier `Front/.nvmrc`).

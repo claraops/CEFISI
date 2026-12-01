@@ -51,6 +51,9 @@ jobs:
       - name: Verifier la copie du Dockerfile dans Docker/
         run: diff Dockerfile ../Docker/back/Dockerfile || (echo "Lancer Docker/sync.sh puis commiter" && exit 1)
 
+      - name: Verifier la copie des fichiers Docker du Front
+        run: diff ../Front/Dockerfile ../Docker/front/Dockerfile && diff ../Front/nginx.conf ../Docker/front/nginx.conf || (echo "Lancer Docker/sync.sh puis commiter" && exit 1)
+
       - name: Setup Java
         uses: actions/setup-java@v4
         with:
