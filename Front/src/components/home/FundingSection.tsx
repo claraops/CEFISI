@@ -6,7 +6,7 @@ import { SectionHeading } from '@/components/ui/SectionHeading'
 
 export function FundingSection() {
   return (
-    <section id="financement" className="scroll-mt-24 py-14 md:py-20">
+    <section id="financement" className="scroll-mt-24 bg-brand-surface py-14 md:py-20">
       <Container className="flex flex-col gap-8">
         <SectionHeading
           title="Financement de la formation"

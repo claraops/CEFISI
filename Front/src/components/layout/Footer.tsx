@@ -1,7 +1,9 @@
 import { Link } from 'react-router-dom'
 import { assets } from '@/config/assets'
+import { env } from '@/config/env'
 import { certificationLabels, footerColumns, type FooterLink } from '@/data/home'
 import { useSettings } from '@/lib/content'
+import { ButtonLink } from '@/components/ui/Button'
 import { Container } from '@/components/ui/Container'
 
 function FooterLinkItem({ link }: { link: FooterLink }) {
@@ -42,6 +44,26 @@ export function Footer() {
 
   return (
     <footer className="bg-ink text-white">
+      <div className="border-b border-white/15">
+        <Container className="flex flex-col gap-5 py-8 md:flex-row md:items-center md:justify-between">
+          <div>
+            <h2 className="text-xl font-bold text-white md:text-2xl">
+              Un projet de reconversion ou de montée en compétences ?
+            </h2>
+            <p className="mt-1 max-w-2xl text-sm leading-6 text-white/70">
+              L’équipe vous aide à choisir le parcours adapté et à préparer votre candidature ou
+              votre dossier de financement.
+            </p>
+          </div>
+          <div className="flex flex-col gap-2 sm:flex-row md:shrink-0">
+            <ButtonLink href={env.candidatureUrl}>Candidater</ButtonLink>
+            <ButtonLink to="/contact" variant="inverse">
+              Nous contacter
+            </ButtonLink>
+          </div>
+        </Container>
+      </div>
+
       <Container>
         <div className="grid gap-10 py-12 md:grid-cols-2 lg:grid-cols-[1.4fr_0.8fr_0.8fr_1fr]">
           <div className="flex flex-col gap-4">

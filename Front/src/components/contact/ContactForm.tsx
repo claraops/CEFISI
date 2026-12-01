@@ -300,10 +300,7 @@ export function ContactForm() {
         <FieldError id={`${formId}-consent-error`} message={errors.consent} />
       </div>
 
-      <p className="text-xs leading-4 text-brand-muted">
-        Protection anti-spam : ce formulaire est protégé contre les envois automatisés.{' '}
-        {contactFormNote}
-      </p>
+      <p className="text-xs leading-4 text-brand-muted">{contactFormNote}</p>
 
       <div className="flex flex-col gap-3 sm:flex-row sm:items-center">
         <Button type="submit">Envoyer le message</Button>

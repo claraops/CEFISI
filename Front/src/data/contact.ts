@@ -31,4 +31,4 @@ export const contactMeeting = {
 }
 
 export const contactFormNote =
-  'Formulaire de démonstration : les informations saisies ne sont pas envoyées. Le formulaire définitif sera connecté au service de messagerie du CEFISI.'
+  'Votre message est enregistré dans la messagerie du secrétariat. Les informations transmises servent uniquement à traiter votre demande.'

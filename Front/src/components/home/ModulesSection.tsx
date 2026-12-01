@@ -5,7 +5,7 @@ import { SectionHeading } from '@/components/ui/SectionHeading'
 
 export function ModulesSection() {
   return (
-    <section id="modules" className="scroll-mt-24 bg-brand-surface py-14 md:py-20">
+    <section id="modules" className="scroll-mt-24 py-14 md:py-20">
       <Container className="flex flex-col gap-8">
         <SectionHeading
           title="Blocs de compétences"

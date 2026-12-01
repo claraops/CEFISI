@@ -1,13 +1,16 @@
 ﻿import { ChevronDown } from 'lucide-react'
 import { Link, useParams } from 'react-router-dom'
 import { env } from '@/config/env'
-import { useFormationBySlug } from '@/lib/content'
+import { getFaqItems } from '@/data/faq'
+import { useFormationBySlug, usePublishedSessions } from '@/lib/content'
+import { formatDate } from '@/lib/format'
 import { usePageMeta } from '@/lib/usePageMeta'
 import { ButtonLink } from '@/components/ui/Button'
 import { Card } from '@/components/ui/Card'
 import { Container } from '@/components/ui/Container'
 import { PageHeader } from '@/components/ui/PageHeader'
 import { Tabs, type TabItem } from '@/components/ui/Tabs'
+import { FaqAccordion } from '@/components/site/FaqAccordion'
 import { NotFoundPage } from '@/pages/NotFoundPage'
 
 export function FormationDetailPage() {
@@ -32,6 +35,9 @@ type FormationDetailContentProps = {
 
 function FormationDetailContent({ formation }: FormationDetailContentProps) {
   const isSoon = formation.status === 'soon'
+  const sessions = usePublishedSessions().filter(
+    (session) => session.formationSlug === formation.slug,
+  )
 
   const keyInfo = [
     { label: 'Durée', value: formation.duration },
@@ -39,6 +45,13 @@ function FormationDetailContent({ formation }: FormationDetailContentProps) {
     { label: 'Prochaine session', value: formation.nextSession },
     { label: 'Coût', value: formation.price },
     { label: 'Financement', value: formation.funding },
+  ]
+
+  const facts = [
+    { label: 'Niveau', value: formation.levelBadge },
+    { label: 'Durée', value: formation.durationBadge },
+    { label: 'Prochaine rentrée', value: formation.nextSession },
+    { label: 'Statut', value: formation.statusLabel },
   ]
 
   const tabs: TabItem[] = [
@@ -223,6 +236,19 @@ function FormationDetailContent({ formation }: FormationDetailContentProps) {
         </p>
       </PageHeader>
 
+      <div className="bg-white">
+        <Container>
+          <dl className="grid grid-cols-2 gap-px border border-brand-line bg-brand-line sm:grid-cols-4">
+            {facts.map((fact) => (
+              <div key={fact.label} className="bg-white px-4 py-4">
+                <dt className="text-xs text-brand-muted">{fact.label}</dt>
+                <dd className="mt-1 text-sm font-medium text-ink">{fact.value}</dd>
+              </div>
+            ))}
+          </dl>
+        </Container>
+      </div>
+
       <Container className="grid gap-10 lg:grid-cols-[minmax(0,1fr)_320px] lg:items-start">
         <div className="min-w-0">
           <Tabs items={tabs} ariaLabel={`Informations sur la formation ${formation.shortTitle}`} />
@@ -240,6 +266,20 @@ function FormationDetailContent({ formation }: FormationDetailContentProps) {
             </ButtonLink>
           </div>
 
+          <section className="mt-10 flex flex-col gap-4">
+            <div>
+              <h2 className="text-xl font-bold text-ink">Questions sur ce parcours</h2>
+              <p className="mt-1 text-sm leading-6 text-brand-muted">
+                Prérequis, rythme, financement : les réponses aux questions les plus fréquentes
+                avant de candidater.
+              </p>
+            </div>
+            <FaqAccordion
+              items={getFaqItems(['prerequis', 'rythme', 'cpf', 'candidature'])}
+              defaultOpenId="prerequis"
+            />
+          </section>
+
           <div className="mt-8">
             <Link
               to="/formations"
@@ -256,12 +296,41 @@ function FormationDetailContent({ formation }: FormationDetailContentProps) {
 
             <dl className="flex flex-col gap-3">
               {keyInfo.map((info) => (
-                <div key={info.label} className="border-b border-brand-line pb-3 last:border-b-0 last:pb-0">
+                <div
+                  key={info.label}
+                  className="border-b border-brand-line pb-3 last:border-b-0 last:pb-0"
+                >
                   <dt className="text-xs text-brand-muted">{info.label}</dt>
                   <dd className="mt-0.5 text-sm leading-5 font-medium text-ink">{info.value}</dd>
                 </div>
               ))}
             </dl>
+
+            {sessions.length > 0 ? (
+              <div className="border-t border-brand-line pt-4">
+                <h3 className="text-sm font-bold text-ink">Rentrées programmées</h3>
+                <ul className="mt-2 flex flex-col divide-y divide-brand-line">
+                  {sessions.map((session) => {
+                    const remaining = Math.max(0, session.places - session.inscrits)
+                    const availability =
+                      session.statut === 'ouverte'
+                        ? `${remaining} ${remaining > 1 ? 'places restantes' : 'place restante'}`
+                        : session.statut === 'complete'
+                          ? 'Complet'
+                          : 'Liste d’attente'
+
+                    return (
+                      <li key={session.id} className="py-2.5">
+                        <p className="text-sm font-medium text-ink">{formatDate(session.date)}</p>
+                        <p className="mt-0.5 text-xs text-brand-muted">
+                          {session.mode}, {availability}
+                        </p>
+                      </li>
+                    )
+                  })}
+                </ul>
+              </div>
+            ) : null}
 
             <div className="flex flex-col gap-2 border-t border-brand-line pt-4">
               {isSoon ? (
@@ -288,4 +357,3 @@ function FormationDetailContent({ formation }: FormationDetailContentProps) {
     </div>
   )
 }
-

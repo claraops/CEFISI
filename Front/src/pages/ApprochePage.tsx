@@ -10,6 +10,13 @@ import { ButtonLink } from '@/components/ui/Button'
 import { Container } from '@/components/ui/Container'
 import { PageHeader } from '@/components/ui/PageHeader'
 import { SectionHeading } from '@/components/ui/SectionHeading'
+import { ProcessSteps } from '@/components/site/ProcessSteps'
+
+const rhythm = [
+  { label: 'En centre', value: '3 mois' },
+  { label: 'En entreprise', value: '6 mois' },
+  { label: 'Méthode', value: 'Projet agile' },
+]
 
 export function ApprochePage() {
   usePageMeta({
@@ -31,35 +38,44 @@ export function ApprochePage() {
         </p>
       </PageHeader>
 
-      <Container className="grid items-start gap-10 lg:grid-cols-[1fr_1fr] lg:gap-14">
-        <div className="flex flex-col gap-5">
-          <SectionHeading title={approachMethod.title} description={approachMethod.paragraphs[0]} />
-          <p className="text-sm leading-6 text-brand-muted">{approachMethod.paragraphs[1]}</p>
+      <Container className="flex flex-col gap-10">
+        <dl className="grid gap-px border border-brand-line bg-brand-line sm:grid-cols-3">
+          {rhythm.map((item) => (
+            <div key={item.label} className="bg-white px-4 py-4">
+              <dt className="text-xs text-brand-muted">{item.label}</dt>
+              <dd className="mt-1 text-base font-bold text-ink">{item.value}</dd>
+            </div>
+          ))}
+        </dl>
 
-          <ol className="flex flex-col divide-y divide-brand-line border-y border-brand-line">
-            {approachMethod.steps.map((step, index) => (
-              <li key={step.title} className="flex gap-4 py-3">
-                <span className="w-5 shrink-0 text-sm font-medium text-primary">{index + 1}.</span>
-                <div>
-                  <p className="text-sm font-bold text-ink">{step.title}</p>
-                  <p className="mt-0.5 text-sm leading-6 text-brand-muted">{step.description}</p>
-                </div>
-              </li>
-            ))}
-          </ol>
+        <div className="grid items-start gap-10 lg:grid-cols-[1fr_1fr] lg:gap-14">
+          <div className="flex flex-col gap-5">
+            <SectionHeading title={approachMethod.title} description={approachMethod.paragraphs[0]} />
+            <p className="text-sm leading-6 text-brand-muted">{approachMethod.paragraphs[1]}</p>
+
+            <div className="border-t border-brand-line pt-5">
+              <h2 className="text-lg font-bold text-ink">Le déroulé d’un projet</h2>
+              <p className="mt-1 text-sm leading-6 text-brand-muted">
+                Chaque module suit le même cycle court, du besoin exprimé à la réalisation
+                présentée à l’équipe.
+              </p>
+              <ProcessSteps steps={approachMethod.steps} columns={2} className="mt-5" />
+            </div>
+          </div>
+
+          <figure className="border border-brand-line bg-brand-surface p-4">
+            <img
+              src={assets.schema3Axes}
+              alt="Schéma des trois axes pédagogiques du CEFISI"
+              className="w-full bg-white p-3"
+              loading="lazy"
+            />
+            <figcaption className="mt-3 text-xs leading-5 text-brand-muted">
+              Les fondamentaux, la simplicité et l’humain structurent chaque module et chaque
+              projet.
+            </figcaption>
+          </figure>
         </div>
-
-        <figure className="border border-brand-line bg-brand-surface p-4">
-          <img
-            src={assets.schema3Axes}
-            alt="Schéma des trois axes pédagogiques du CEFISI"
-            className="w-full bg-white p-3"
-            loading="lazy"
-          />
-          <figcaption className="mt-3 text-xs leading-5 text-brand-muted">
-            Les fondamentaux, la simplicité et l’humain structurent chaque module et chaque projet.
-          </figcaption>
-        </figure>
       </Container>
 
       <Container>

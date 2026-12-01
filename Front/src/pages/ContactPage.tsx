@@ -1,10 +1,13 @@
+import { Mail, MessageCircle, Phone } from 'lucide-react'
 import { contactAccess, contactIntro, contactMeeting } from '@/data/contact'
+import { getFaqItems } from '@/data/faq'
 import { useSettings } from '@/lib/content'
 import { usePageMeta } from '@/lib/usePageMeta'
 import { ContactForm } from '@/components/contact/ContactForm'
 import { ButtonLink } from '@/components/ui/Button'
 import { Container } from '@/components/ui/Container'
 import { PageHeader } from '@/components/ui/PageHeader'
+import { FaqAccordion } from '@/components/site/FaqAccordion'
 
 function mapEmbedUrl(latitude: number, longitude: number) {
   const deltaLat = 0.004
@@ -34,6 +37,33 @@ export function ContactPage() {
   const phoneHref = `tel:${settings.telephone.replace(/\s/g, '')}`
   const whatsappHref = `https://wa.me/33${settings.whatsapp.replace(/\D/g, '').replace(/^0/, '')}`
 
+  const quickAccess = [
+    {
+      label: 'Téléphone',
+      value: settings.telephone,
+      hint: 'Du lundi au vendredi',
+      href: phoneHref,
+      icon: Phone,
+      external: false,
+    },
+    {
+      label: 'E-mail',
+      value: settings.email,
+      hint: 'Réponse sous 48 h ouvrées',
+      href: `mailto:${settings.email}`,
+      icon: Mail,
+      external: false,
+    },
+    {
+      label: 'WhatsApp',
+      value: settings.whatsapp,
+      hint: 'Message écrit',
+      href: whatsappHref,
+      icon: MessageCircle,
+      external: true,
+    },
+  ]
+
   return (
     <div className="flex flex-col gap-10 pb-14">
       <PageHeader
@@ -46,6 +76,35 @@ export function ContactPage() {
           </ButtonLink>
         }
       />
+
+      <Container>
+        <div className="grid gap-4 sm:grid-cols-3">
+          {quickAccess.map((item) => {
+            const Icon = item.icon
+
+            return (
+              <a
+                key={item.label}
+                href={item.href}
+                target={item.external ? '_blank' : undefined}
+                rel={item.external ? 'noopener noreferrer' : undefined}
+                className="flex items-start gap-3 border border-brand-line bg-white p-4 transition-colors hover:border-slate-400"
+              >
+                <span className="mt-0.5 inline-flex size-9 shrink-0 items-center justify-center rounded bg-sky-soft text-primary">
+                  <Icon className="size-4" aria-hidden="true" />
+                </span>
+                <span className="min-w-0">
+                  <span className="block text-xs text-brand-muted">{item.label}</span>
+                  <span className="mt-0.5 block text-sm font-medium break-words text-ink">
+                    {item.value}
+                  </span>
+                  <span className="mt-0.5 block text-xs text-brand-muted">{item.hint}</span>
+                </span>
+              </a>
+            )
+          })}
+        </div>
+      </Container>
 
       <Container className="grid gap-10 lg:grid-cols-[minmax(0,1.1fr)_minmax(0,0.9fr)] lg:items-start">
         <section className="border border-brand-line p-5 md:p-7">
@@ -80,8 +139,9 @@ export function ContactPage() {
               <p className="text-sm leading-6 text-brand-muted">{contactAccess.description}</p>
 
               <ul className="flex flex-col gap-1 text-sm leading-6 text-brand-muted">
-                <li>Métro : Créteil — L’Échat (ligne 8)</li>
-                <li>Au pied de l’A4 et de l’A86, parking à proximité</li>
+                {contactAccess.transport.map((item) => (
+                  <li key={item}>{item}</li>
+                ))}
               </ul>
 
               <div className="flex flex-col gap-2 sm:flex-row">
@@ -113,42 +173,26 @@ export function ContactPage() {
               S’inscrire à la réunion
             </ButtonLink>
           </section>
-
-          <section className="border border-brand-line p-5">
-            <h2 className="text-base font-bold text-ink">Nous joindre</h2>
-            <dl className="mt-3 flex flex-col gap-3 text-sm">
-              <div>
-                <dt className="text-brand-muted">Téléphone</dt>
-                <dd>
-                  <a href={phoneHref} className="text-ink hover:text-primary">
-                    {settings.telephone}
-                  </a>
-                </dd>
-              </div>
-              <div>
-                <dt className="text-brand-muted">WhatsApp</dt>
-                <dd>
-                  <a
-                    href={whatsappHref}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="text-ink hover:text-primary"
-                  >
-                    {settings.whatsapp}
-                  </a>
-                </dd>
-              </div>
-              <div>
-                <dt className="text-brand-muted">E-mail</dt>
-                <dd>
-                  <a href={`mailto:${settings.email}`} className="break-all text-ink hover:text-primary">
-                    {settings.email}
-                  </a>
-                </dd>
-              </div>
-            </dl>
-          </section>
         </div>
+      </Container>
+
+      <Container>
+        <section className="flex flex-col gap-6">
+          <div className="flex flex-col gap-3 border-b border-brand-line pb-5 md:flex-row md:items-end md:justify-between">
+            <div className="max-w-3xl">
+              <h2 className="text-2xl font-bold text-ink md:text-3xl">Questions fréquentes</h2>
+              <p className="mt-2 text-sm leading-6 text-brand-muted">
+                Une réponse rapide aux questions les plus courantes avant de nous écrire.
+              </p>
+            </div>
+            <p className="text-sm text-brand-muted">Téléphone du lundi au vendredi</p>
+          </div>
+
+          <FaqAccordion
+            items={getFaqItems(['prerequis', 'candidature', 'cpf', 'blocs', 'employeur'])}
+            defaultOpenId="candidature"
+          />
+        </section>
       </Container>
     </div>
   )

@@ -9,7 +9,7 @@ export function TeamPreviewSection() {
   const featured = team.slice(0, 4)
 
   return (
-    <section id="equipe" className="scroll-mt-24 bg-brand-surface py-14 md:py-20">
+    <section id="equipe" className="scroll-mt-24 py-14 md:py-20">
       <Container className="flex flex-col gap-8">
         <SectionHeading
           title="L’équipe pédagogique"
@@ -32,9 +32,7 @@ export function TeamPreviewSection() {
               />
               <h3 className="mt-3 text-base font-bold text-ink">{member.name}</h3>
               <p className="mt-0.5 text-sm text-brand-muted">{member.role}</p>
-              {member.leadership ? (
-                <p className="mt-1 text-xs text-brand-muted">Cofondateur de CEFISI</p>
-              ) : null}
+              <p className="mt-2 text-sm leading-6 text-ink">{member.focus}</p>
             </article>
           ))}
         </div>
