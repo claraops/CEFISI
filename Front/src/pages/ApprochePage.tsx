@@ -26,89 +26,91 @@ export function ApprochePage() {
   })
 
   return (
-    <div className="flex flex-col gap-12 pb-14">
+    <div className="flex flex-col pb-16">
       <PageHeader
         title="Notre approche pédagogique"
         description={approachIntro}
         breadcrumbs={[{ label: 'Approche' }]}
         actions={<ButtonLink to="/formations">Voir les formations</ButtonLink>}
       >
-        <p className="text-sm text-brand-muted">
-          Trois mois en centre, six mois en entreprise.
-        </p>
+        <p className="text-sm text-brand-muted">Trois mois en centre, six mois en entreprise.</p>
       </PageHeader>
 
-      <Container className="flex flex-col gap-10">
-        <dl className="grid gap-px border border-brand-line bg-brand-line sm:grid-cols-3">
-          {rhythm.map((item) => (
-            <div key={item.label} className="bg-white px-4 py-4">
-              <dt className="text-xs text-brand-muted">{item.label}</dt>
-              <dd className="mt-1 text-base font-bold text-ink">{item.value}</dd>
-            </div>
-          ))}
-        </dl>
-
-        <div className="grid items-start gap-10 lg:grid-cols-[1fr_1fr] lg:gap-14">
-          <div className="flex flex-col gap-5">
-            <SectionHeading title={approachMethod.title} description={approachMethod.paragraphs[0]} />
-            <p className="text-sm leading-6 text-brand-muted">{approachMethod.paragraphs[1]}</p>
-
-            <div className="border-t border-brand-line pt-5">
-              <h2 className="text-lg font-bold text-ink">Le déroulé d’un projet</h2>
-              <p className="mt-1 text-sm leading-6 text-brand-muted">
-                Chaque module suit le même cycle court, du besoin exprimé à la réalisation
-                présentée à l’équipe.
-              </p>
-              <ProcessSteps steps={approachMethod.steps} columns={2} className="mt-5" />
-            </div>
-          </div>
-
-          <figure className="border border-brand-line bg-brand-surface p-4">
-            <img
-              src={assets.schema3Axes}
-              alt="Schéma des trois axes pédagogiques du CEFISI"
-              className="w-full bg-white p-3"
-              loading="lazy"
-            />
-            <figcaption className="mt-3 text-xs leading-5 text-brand-muted">
-              Les fondamentaux, la simplicité et l’humain structurent chaque module et chaque
-              projet.
-            </figcaption>
-          </figure>
-        </div>
-      </Container>
-
-      <Container>
-        <section className="flex flex-col gap-6">
-          <SectionHeading
-            title="Ce qui guide notre pédagogie"
-            description="Ces principes sont appliqués à chaque promotion et à chaque projet mené pendant la formation."
-          />
-
-          <div className="flex flex-col divide-y divide-brand-line">
-            {approachValues.map((value) => (
-              <article key={value.id} className="flex flex-col gap-1 py-5 first:pt-0 last:pb-0">
-                <h3 className="text-base font-bold text-ink">{value.title}</h3>
-                <p className="max-w-3xl text-sm leading-6 text-brand-muted">{value.description}</p>
-              </article>
+      <div className="bg-brand-surface py-12 md:py-16">
+        <Container className="flex flex-col gap-12">
+          <dl className="grid gap-px overflow-hidden rounded-md border border-brand-line bg-brand-line shadow-card sm:grid-cols-3">
+            {rhythm.map((item) => (
+              <div key={item.label} className="bg-white px-6 py-5">
+                <dt className="text-xs text-brand-muted">{item.label}</dt>
+                <dd className="mt-1.5 text-xl font-bold text-ink">{item.value}</dd>
+              </div>
             ))}
-          </div>
-        </section>
-      </Container>
+          </dl>
 
-      <Container>
-        <section className="flex flex-col gap-4 border border-brand-line bg-brand-surface p-6 md:flex-row md:items-center md:justify-between md:p-8">
-          <div>
-            <h2 className="text-xl font-bold text-ink">{approachCta.title}</h2>
-            <p className="mt-1 max-w-2xl text-sm leading-6 text-brand-muted">
-              {approachCta.description}
-            </p>
+          <div className="grid items-start gap-10 lg:grid-cols-[1fr_1fr] lg:gap-14">
+            <div className="flex flex-col gap-5">
+              <SectionHeading
+                title={approachMethod.title}
+                description={approachMethod.paragraphs[0]}
+              />
+              <p className="text-sm leading-7 text-brand-muted">{approachMethod.paragraphs[1]}</p>
+
+              <div className="rounded-md border border-brand-line bg-white p-5 shadow-card">
+                <h2 className="text-lg font-bold text-ink">Le déroulé d’un projet</h2>
+                <p className="mt-1.5 text-sm leading-6 text-brand-muted">
+                  Chaque module suit le même cycle court, du besoin exprimé à la réalisation
+                  présentée à l’équipe.
+                </p>
+                <ProcessSteps steps={approachMethod.steps} columns={2} className="mt-6" />
+              </div>
+            </div>
+
+            <figure className="overflow-hidden rounded-md border border-brand-line bg-white shadow-card">
+              <div className="p-4">
+                <img
+                  src={assets.schema3Axes}
+                  alt="Schéma des trois axes pédagogiques du CEFISI"
+                  className="w-full"
+                  loading="lazy"
+                />
+              </div>
+              <figcaption className="border-t border-brand-line px-5 py-4 text-sm leading-6 text-brand-muted">
+                Les fondamentaux, la simplicité et l’humain structurent chaque module et chaque
+                projet.
+              </figcaption>
+            </figure>
           </div>
-          <ButtonLink to="/formations" className="md:shrink-0">
-            Voir les formations
-          </ButtonLink>
-        </section>
-      </Container>
+
+          <section className="flex flex-col gap-6">
+            <SectionHeading
+              title="Ce qui guide notre pédagogie"
+              description="Ces principes sont appliqués à chaque promotion et à chaque projet mené pendant la formation."
+            />
+
+            <div className="grid gap-5 md:grid-cols-3">
+              {approachValues.map((value) => (
+                <article
+                  key={value.id}
+                  className="flex flex-col gap-2 rounded-md border border-brand-line bg-white p-6 shadow-soft"
+                >
+                  <h3 className="text-base font-bold text-ink">{value.title}</h3>
+                  <p className="text-sm leading-6 text-brand-muted">{value.description}</p>
+                </article>
+              ))}
+            </div>
+          </section>
+
+          <section className="flex flex-col gap-5 rounded-md bg-ink p-6 text-white shadow-lift md:flex-row md:items-center md:justify-between md:p-8">
+            <div className="max-w-2xl">
+              <h2 className="text-xl font-bold text-white md:text-2xl">{approachCta.title}</h2>
+              <p className="mt-1.5 text-sm leading-6 text-white/70">{approachCta.description}</p>
+            </div>
+            <ButtonLink to="/formations" variant="light" className="md:shrink-0">
+              Voir les formations
+            </ButtonLink>
+          </section>
+        </Container>
+      </div>
     </div>
   )
 }

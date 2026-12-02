@@ -7,7 +7,7 @@ import { ButtonLink } from '@/components/ui/Button'
 import { Container } from '@/components/ui/Container'
 
 function FooterLinkItem({ link }: { link: FooterLink }) {
-  const className = 'text-sm leading-6 text-white/70 hover:text-white'
+  const className = 'text-sm leading-6 text-white/65 transition-colors hover:text-white'
 
   if (link.disabled) {
     return (
@@ -44,19 +44,21 @@ export function Footer() {
 
   return (
     <footer className="bg-ink text-white">
-      <div className="border-b border-white/15">
-        <Container className="flex flex-col gap-5 py-8 md:flex-row md:items-center md:justify-between">
-          <div>
-            <h2 className="text-xl font-bold text-white md:text-2xl">
+      <div className="bg-primary">
+        <Container className="flex flex-col gap-6 py-10 md:flex-row md:items-center md:justify-between">
+          <div className="max-w-2xl">
+            <h2 className="text-xl leading-tight font-bold text-white md:text-2xl">
               Un projet de reconversion ou de montée en compétences ?
             </h2>
-            <p className="mt-1 max-w-2xl text-sm leading-6 text-white/70">
+            <p className="mt-2 text-sm leading-6 text-white/80">
               L’équipe vous aide à choisir le parcours adapté et à préparer votre candidature ou
               votre dossier de financement.
             </p>
           </div>
-          <div className="flex flex-col gap-2 sm:flex-row md:shrink-0">
-            <ButtonLink href={env.candidatureUrl}>Candidater</ButtonLink>
+          <div className="flex flex-col gap-2.5 sm:flex-row md:shrink-0">
+            <ButtonLink href={env.candidatureUrl} variant="light">
+              Candidater
+            </ButtonLink>
             <ButtonLink to="/contact" variant="inverse">
               Nous contacter
             </ButtonLink>
@@ -65,7 +67,7 @@ export function Footer() {
       </div>
 
       <Container>
-        <div className="grid gap-10 py-12 md:grid-cols-2 lg:grid-cols-[1.4fr_0.8fr_0.8fr_1fr]">
+        <div className="grid gap-10 py-12 md:grid-cols-2 lg:grid-cols-[1.4fr_0.7fr_0.7fr_1fr]">
           <div className="flex flex-col gap-4">
             <Link to="/" className="w-fit" aria-label="CEFISI, accueil">
               <span className="block w-fit rounded bg-white p-2">
@@ -77,7 +79,7 @@ export function Footer() {
                 />
               </span>
             </Link>
-            <p className="max-w-sm text-sm leading-6 text-white/70">
+            <p className="max-w-sm text-sm leading-6 text-white/65">
               CFA aux formations courtes et modulaires en informatique d&apos;entreprise. Les
               formations sont dispensées à Créteil, en présentiel.
             </p>
@@ -85,16 +87,16 @@ export function Footer() {
               href={settings.linkedinUrl}
               target="_blank"
               rel="noopener noreferrer"
-              className="w-fit text-sm text-white/70 hover:text-white"
+              className="w-fit text-sm font-medium text-white/80 transition-colors hover:text-white"
             >
               LinkedIn
             </a>
           </div>
 
           {footerColumns.map((column) => (
-            <div key={column.title} className="flex flex-col gap-2">
+            <div key={column.title} className="flex flex-col gap-3">
               <p className="text-sm font-semibold text-white">{column.title}</p>
-              <div className="flex flex-col gap-1">
+              <div className="flex flex-col gap-1.5">
                 {column.links.map((link) => (
                   <FooterLinkItem key={link.label} link={link} />
                 ))}
@@ -102,14 +104,14 @@ export function Footer() {
             </div>
           ))}
 
-          <div className="flex flex-col gap-2">
+          <div className="flex flex-col gap-3">
             <p className="text-sm font-semibold text-white">Contact</p>
-            <address className="text-sm leading-6 text-white/70 not-italic">
+            <address className="text-sm leading-6 text-white/65 not-italic">
               {settings.adresse}
             </address>
             <a
               href={`tel:${settings.telephone.replace(/\s/g, '')}`}
-              className="text-sm leading-6 text-white/70 hover:text-white"
+              className="text-sm leading-6 text-white/65 transition-colors hover:text-white"
             >
               {settings.telephone}
             </a>
@@ -117,24 +119,27 @@ export function Footer() {
               href={`https://wa.me/33${settings.whatsapp.replace(/\D/g, '').replace(/^0/, '')}`}
               target="_blank"
               rel="noopener noreferrer"
-              className="text-sm leading-6 text-white/70 hover:text-white"
+              className="text-sm leading-6 text-white/65 transition-colors hover:text-white"
             >
               WhatsApp : {settings.whatsapp}
             </a>
             <a
               href={`mailto:${settings.email}`}
-              className="text-sm leading-6 break-all text-white/70 hover:text-white"
+              className="text-sm leading-6 break-all text-white/65 transition-colors hover:text-white"
             >
               {settings.email}
             </a>
-            <Link to="/contact" className="mt-1 text-sm text-white underline underline-offset-2">
+            <Link
+              to="/contact"
+              className="mt-1 w-fit text-sm font-medium text-white underline underline-offset-4"
+            >
               Formulaire de contact
             </Link>
           </div>
         </div>
 
         <div className="flex flex-col gap-6 border-t border-white/15 py-6 lg:flex-row lg:items-center">
-          <div className="flex flex-wrap items-center gap-4">
+          <div className="flex flex-wrap items-center gap-3">
             {certificationLabels.map((label) => (
               <span key={label.name} className="rounded bg-white px-2.5 py-1.5">
                 <img
@@ -148,16 +153,19 @@ export function Footer() {
               </span>
             ))}
           </div>
-          <div className="flex flex-col gap-1 text-xs leading-5 text-white/55 lg:ml-auto lg:items-end">
+          <div className="flex flex-col gap-1 text-xs leading-5 text-white/50 lg:ml-auto lg:items-end">
             <p>© 2026 CEFISI. Tous droits réservés.</p>
-            <p className="flex flex-wrap gap-3">
-              <Link to="/mentions-legales" className="hover:text-white">
+            <p className="flex flex-wrap gap-4">
+              <Link to="/mentions-legales" className="transition-colors hover:text-white">
                 Mentions légales
               </Link>
-              <Link to="/politique-de-confidentialite" className="hover:text-white">
+              <Link
+                to="/politique-de-confidentialite"
+                className="transition-colors hover:text-white"
+              >
                 Politique de confidentialité
               </Link>
-              <Link to="/plan-du-site" className="hover:text-white">
+              <Link to="/plan-du-site" className="transition-colors hover:text-white">
                 Plan du site
               </Link>
             </p>

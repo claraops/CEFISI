@@ -6,39 +6,57 @@ export function InfoMeetingSection() {
   const settings = useSettings()
 
   return (
-    <section className="py-14 md:py-20">
+    <section className="py-16 md:py-24">
       <Container>
-        <div className="grid gap-8 border border-brand-line bg-brand-surface p-6 md:p-8 lg:grid-cols-[1.2fr_0.8fr] lg:items-center">
-          <div className="flex flex-col gap-4">
-            <h2 className="text-2xl font-bold text-ink md:text-3xl">
-              Rencontrer l’équipe avant de candidater
-            </h2>
-            <p className="max-w-2xl text-sm leading-6 text-brand-muted">
-              Des réunions d’information sont organisées régulièrement dans nos locaux, avec une
-              présentation des parcours et un temps d’échange avec l’équipe pédagogique.
-            </p>
-            <div className="flex flex-col gap-3 sm:flex-row">
-              <ButtonLink href={settings.infoMeetingUrl}>S’inscrire à une réunion</ButtonLink>
-              <ButtonLink to="/contact" variant="secondary">
-                Nous écrire
-              </ButtonLink>
+        <div className="overflow-hidden rounded-md bg-ink text-white shadow-lift">
+          <div className="grid lg:grid-cols-[1.15fr_0.85fr]">
+            <div className="flex flex-col gap-5 p-8 md:p-10">
+              <h2 className="text-2xl leading-tight font-bold text-white md:text-3xl">
+                Rencontrer l’équipe avant de candidater
+              </h2>
+              <p className="max-w-xl text-sm leading-7 text-white/75">
+                Des réunions d’information sont organisées régulièrement dans nos locaux, avec une
+                présentation des parcours et un temps d’échange avec l’équipe pédagogique.
+              </p>
+              <div className="mt-1 flex flex-col gap-3 sm:flex-row">
+                <ButtonLink href={settings.infoMeetingUrl} variant="light">
+                  S’inscrire à une réunion
+                </ButtonLink>
+                <ButtonLink to="/contact" variant="inverse">
+                  Nous écrire
+                </ButtonLink>
+              </div>
+            </div>
+
+            <div className="border-t border-white/15 bg-white/5 p-8 md:p-10 lg:border-t-0 lg:border-l">
+              <dl className="flex flex-col gap-5 text-sm">
+                <div>
+                  <dt className="text-white/55">Adresse</dt>
+                  <dd className="mt-1 leading-6 font-medium text-white">{settings.adresse}</dd>
+                </div>
+                <div>
+                  <dt className="text-white/55">Téléphone</dt>
+                  <dd className="mt-1 font-medium text-white">
+                    <a href={`tel:${settings.telephone.replace(/\s/g, '')}`} className="hover:underline">
+                      {settings.telephone}
+                    </a>
+                  </dd>
+                </div>
+                <div>
+                  <dt className="text-white/55">WhatsApp</dt>
+                  <dd className="mt-1 font-medium text-white">{settings.whatsapp}</dd>
+                </div>
+                <div>
+                  <dt className="text-white/55">E-mail</dt>
+                  <dd className="mt-1 font-medium break-all text-white">
+                    <a href={`mailto:${settings.email}`} className="hover:underline">
+                      {settings.email}
+                    </a>
+                  </dd>
+                </div>
+              </dl>
             </div>
           </div>
-
-          <dl className="flex flex-col gap-4 border-t border-brand-line pt-6 text-sm lg:border-t-0 lg:border-l lg:pt-0 lg:pl-8">
-            <div>
-              <dt className="text-brand-muted">Adresse</dt>
-              <dd className="mt-0.5 leading-6 text-ink">{settings.adresse}</dd>
-            </div>
-            <div>
-              <dt className="text-brand-muted">Téléphone</dt>
-              <dd className="mt-0.5 text-ink">{settings.telephone}</dd>
-            </div>
-            <div>
-              <dt className="text-brand-muted">WhatsApp</dt>
-              <dd className="mt-0.5 text-ink">{settings.whatsapp}</dd>
-            </div>
-          </dl>
         </div>
       </Container>
     </section>

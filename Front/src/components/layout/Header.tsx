@@ -12,10 +12,8 @@ import { SiteSearch } from '@/components/layout/SiteSearch'
 
 function navLinkClassName({ isActive }: { isActive: boolean }) {
   return [
-    'border-b-2 px-1 py-5 text-sm font-medium transition-colors',
-    isActive
-      ? 'border-primary text-primary'
-      : 'border-transparent text-brand-ink hover:text-primary',
+    'relative py-6 text-sm font-semibold transition-colors',
+    isActive ? 'text-primary' : 'text-brand-ink hover:text-primary',
   ].join(' ')
 }
 
@@ -81,18 +79,16 @@ export function Header() {
     <>
       <header
         className={[
-          'sticky top-0 z-50 border-b border-brand-line bg-white transition-shadow',
-          isScrolled ? 'shadow-soft' : '',
-        ]
-          .filter(Boolean)
-          .join(' ')}
+          'sticky top-0 z-50 border-b bg-white transition-shadow',
+          isScrolled ? 'border-brand-line shadow-card' : 'border-transparent',
+        ].join(' ')}
       >
         <div className="border-b border-brand-line bg-brand-surface">
           <Container className="flex min-h-9 flex-wrap items-center justify-between gap-x-6 gap-y-1 py-1.5 text-xs text-brand-muted">
             <div className="flex flex-wrap items-center gap-x-5 gap-y-1">
               <a
                 href={`tel:${settings.telephone.replace(/\s/g, '')}`}
-                className="hover:text-primary"
+                className="font-medium text-brand-ink hover:text-primary"
               >
                 {settings.telephone}
               </a>
@@ -100,22 +96,27 @@ export function Header() {
                 {settings.email}
               </a>
             </div>
-            <span>{settings.adresse}</span>
+            <div className="flex items-center gap-4">
+              <span className="hidden md:inline">{settings.adresse}</span>
+              <Link to="/contact" className="font-medium text-primary hover:underline">
+                Réunions d’information
+              </Link>
+            </div>
           </Container>
         </div>
 
-        <Container className="flex items-center gap-6">
+        <Container className="flex items-center gap-8">
           <Link
             to="/"
-            className="shrink-0 py-3"
+            className="shrink-0 py-3.5"
             aria-label="CEFISI, revenir à l'accueil"
             onClick={closeMenu}
           >
-            <img src={assets.logo} alt="CEFISI" className="h-10 w-auto object-contain md:h-11" />
+            <img src={assets.logo} alt="CEFISI" className="h-10 w-auto object-contain md:h-12" />
           </Link>
 
           <nav
-            className="hidden flex-1 items-center gap-6 lg:flex"
+            className="hidden flex-1 items-center gap-7 lg:flex"
             aria-label="Navigation principale"
           >
             {navigation.map((item) => {
@@ -128,16 +129,16 @@ export function Header() {
                       aria-controls="formations-menu"
                       onClick={() => setIsFormationsOpen((current) => !current)}
                       className={[
-                        'flex items-center gap-1 border-b-2 px-1 py-5 text-sm font-medium transition-colors',
+                        'flex items-center gap-1.5 py-6 text-sm font-semibold transition-colors',
                         isFormationsActive
-                          ? 'border-primary text-primary'
-                          : 'border-transparent text-brand-ink hover:text-primary',
+                          ? 'text-primary'
+                          : 'text-brand-ink hover:text-primary',
                       ].join(' ')}
                     >
                       {item.label}
                       <ChevronDown
                         className={[
-                          'size-3.5 transition-transform',
+                          'size-4 transition-transform duration-150',
                           isFormationsOpen ? 'rotate-180' : '',
                         ].join(' ')}
                         aria-hidden="true"
@@ -147,36 +148,66 @@ export function Header() {
                     {isFormationsOpen ? (
                       <div
                         id="formations-menu"
-                        className="absolute top-full left-0 w-[340px] border border-brand-line bg-white shadow-soft"
+                        className="absolute top-full left-0 z-50 w-[min(680px,calc(100vw-2rem))] overflow-hidden rounded-md border border-brand-line bg-white shadow-lift"
                       >
-                        <p className="px-4 pt-3 pb-1 text-xs font-medium text-brand-muted">
-                          Parcours
-                        </p>
-                        <ul className="pb-2">
-                          {formations.map((formation) => (
-                            <li key={formation.slug}>
+                        <div className="grid grid-cols-1 sm:grid-cols-[1.5fr_1fr]">
+                          <ul className="flex flex-col p-2">
+                            {formations.map((formation) => (
+                              <li key={formation.slug}>
+                                <Link
+                                  to={`/formations/${formation.slug}`}
+                                  onClick={closeFormations}
+                                  className="flex items-start justify-between gap-3 rounded px-3 py-2.5 transition-colors hover:bg-brand-surface"
+                                >
+                                  <span className="min-w-0">
+                                    <span className="block text-sm font-semibold text-ink">
+                                      {formation.shortTitle}
+                                    </span>
+                                    <span className="mt-0.5 block text-xs text-brand-muted">
+                                      {formation.levelBadge}, {formation.durationBadge}
+                                    </span>
+                                  </span>
+                                  <span className="mt-0.5 shrink-0 rounded bg-brand-surface px-2 py-0.5 text-[11px] font-medium text-brand-ink">
+                                    {formation.status === 'soon' ? 'Bientôt' : 'Ouverte'}
+                                  </span>
+                                </Link>
+                              </li>
+                            ))}
+                          </ul>
+
+                          <div className="flex flex-col justify-between gap-5 bg-ink p-5 text-white">
+                            <div>
+                              <p className="text-sm font-semibold">Rentrées 2026</p>
+                              <p className="mt-1.5 text-sm leading-6 text-white/70">
+                                Les candidatures sont ouvertes. Un entretien permet de valider votre
+                                projet et votre financement.
+                              </p>
+                            </div>
+                            <div className="flex flex-col gap-2.5">
+                              <ButtonLink href={env.candidatureUrl} variant="light" size="sm" fullWidth>
+                                Candidater
+                              </ButtonLink>
                               <Link
-                                to={`/formations/${formation.slug}`}
+                                to="/formations"
                                 onClick={closeFormations}
-                                className="block px-4 py-2 hover:bg-brand-surface"
+                                className="rounded border border-white/30 px-3 py-2 text-center text-xs font-semibold text-white transition-colors hover:bg-white/10"
                               >
-                                <span className="block text-sm font-medium text-ink">
-                                  {formation.shortTitle}
-                                </span>
-                                <span className="block text-xs text-brand-muted">
-                                  {formation.levelBadge}, {formation.durationBadge}
-                                </span>
+                                Tout le catalogue
                               </Link>
-                            </li>
-                          ))}
-                        </ul>
-                        <Link
-                          to="/formations"
-                          onClick={closeFormations}
-                          className="block border-t border-brand-line px-4 py-3 text-sm font-medium text-primary hover:bg-brand-surface"
-                        >
-                          Tout le catalogue
-                        </Link>
+                            </div>
+                          </div>
+                        </div>
+
+                        <div className="flex items-center justify-between gap-4 border-t border-brand-line px-4 py-2.5 text-xs text-brand-muted">
+                          <span>{formations.length} parcours certifiants</span>
+                          <Link
+                            to="/contact"
+                            onClick={closeFormations}
+                            className="font-semibold text-primary hover:underline"
+                          >
+                            Poser une question
+                          </Link>
+                        </div>
                       </div>
                     ) : null}
                   </div>
@@ -195,14 +226,14 @@ export function Header() {
             <button
               type="button"
               onClick={() => setIsSearchOpen(true)}
-              className="inline-flex size-9 items-center justify-center rounded border border-transparent text-brand-ink hover:border-brand-line hover:text-primary"
+              className="inline-flex size-10 items-center justify-center rounded-md border border-transparent text-brand-ink transition-colors hover:border-brand-line hover:bg-brand-surface hover:text-primary"
               aria-label="Rechercher sur le site"
             >
               <Search className="size-4" aria-hidden="true" />
             </button>
             <Link
               to={accountHref}
-              className="text-sm font-medium text-brand-ink hover:text-primary"
+              className="text-sm font-semibold text-brand-ink transition-colors hover:text-primary"
               title={user ? 'Accéder à mon espace' : 'Accéder à l’espace sécurisé'}
             >
               {accountLabel}
@@ -216,14 +247,14 @@ export function Header() {
             <button
               type="button"
               onClick={() => setIsSearchOpen(true)}
-              className="inline-flex size-10 items-center justify-center rounded border border-brand-line text-brand-ink"
+              className="inline-flex size-10 items-center justify-center rounded-md border border-brand-line text-brand-ink"
               aria-label="Rechercher sur le site"
             >
               <Search className="size-4" aria-hidden="true" />
             </button>
             <button
               type="button"
-              className="inline-flex size-10 items-center justify-center rounded border border-brand-line text-brand-ink"
+              className="inline-flex size-10 items-center justify-center rounded-md border border-brand-line text-brand-ink"
               aria-label={isOpen ? 'Fermer le menu de navigation' : 'Ouvrir le menu de navigation'}
               aria-expanded={isOpen}
               aria-controls="mobile-navigation"
@@ -241,7 +272,7 @@ export function Header() {
         {settings.annonceActive && settings.annonceTexte ? (
           <div className="border-t border-brand-line bg-sky-soft">
             <Container className="py-2 text-center text-xs text-sky-deep">
-              <Link to="/contact" className="hover:underline">
+              <Link to="/contact" className="font-medium hover:underline">
                 {settings.annonceTexte}
               </Link>
             </Container>
@@ -253,7 +284,7 @@ export function Header() {
             id="mobile-navigation"
             className="max-h-[calc(100vh-7rem)] overflow-y-auto border-t border-brand-line bg-white lg:hidden"
           >
-            <Container className="flex flex-col gap-5 py-5">
+            <Container className="flex flex-col gap-6 py-6">
               <nav className="flex flex-col" aria-label="Navigation mobile">
                 {navigation
                   .filter((item) => item.to !== '/formations')
@@ -264,7 +295,7 @@ export function Header() {
                       end={item.to === '/'}
                       className={({ isActive }) =>
                         [
-                          'border-b border-brand-line py-3 text-base font-medium',
+                          'border-b border-brand-line py-3.5 text-base font-semibold',
                           isActive ? 'text-primary' : 'text-brand-ink',
                         ].join(' ')
                       }
@@ -276,35 +307,33 @@ export function Header() {
               </nav>
 
               <div>
-                <p className="text-xs font-medium text-brand-muted">Formations</p>
+                <p className="text-sm font-semibold text-ink">Formations</p>
                 <div className="mt-2 flex flex-col">
                   {formations.map((formation) => (
                     <Link
                       key={formation.slug}
                       to={`/formations/${formation.slug}`}
                       onClick={closeMenu}
-                      className="border-b border-brand-line py-2 text-sm font-medium text-brand-ink"
+                      className="flex items-center justify-between gap-3 border-b border-brand-line py-2.5 text-sm text-brand-ink"
                     >
-                      {formation.shortTitle}
+                      <span className="font-medium">{formation.shortTitle}</span>
+                      <span className="shrink-0 text-xs text-brand-muted">
+                        {formation.levelBadge}
+                      </span>
                     </Link>
                   ))}
                   <Link
                     to="/formations"
                     onClick={closeMenu}
-                    className="py-2 text-sm font-medium text-primary"
+                    className="py-2.5 text-sm font-semibold text-primary"
                   >
                     Tout le catalogue
                   </Link>
                 </div>
               </div>
 
-              <div className="flex flex-col gap-2">
-                <ButtonLink
-                  to={accountHref}
-                  variant="secondary"
-                  fullWidth
-                  onClick={closeMenu}
-                >
+              <div className="flex flex-col gap-2.5">
+                <ButtonLink to={accountHref} variant="secondary" fullWidth onClick={closeMenu}>
                   {accountLabel}
                 </ButtonLink>
                 <ButtonLink href={env.candidatureUrl} fullWidth onClick={closeMenu}>
