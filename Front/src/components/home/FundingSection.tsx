@@ -1,4 +1,4 @@
-import { assets } from '@/config/assets'
+﻿import { assets } from '@/config/assets'
 import { certificationLabels, funding } from '@/data/home'
 import { ButtonLink } from '@/components/ui/Button'
 import { Container } from '@/components/ui/Container'
@@ -6,8 +6,8 @@ import { SectionHeading } from '@/components/ui/SectionHeading'
 
 export function FundingSection() {
   return (
-    <section id="financement" className="scroll-mt-24 bg-brand-surface py-16 md:py-24">
-      <Container className="flex flex-col gap-8">
+    <section id="financement" className="scroll-mt-24 bg-brand-surface py-10 md:py-12">
+      <Container className="flex flex-col gap-6">
         <SectionHeading
           title="Financement de la formation"
           description="Plusieurs dispositifs peuvent prendre en charge tout ou partie du parcours. L’équipe vous aide à identifier le montage adapté et à constituer votre dossier."

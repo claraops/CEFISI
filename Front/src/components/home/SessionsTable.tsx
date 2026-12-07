@@ -1,4 +1,4 @@
-import { useState } from 'react'
+﻿import { useState } from 'react'
 import { Link } from 'react-router-dom'
 import { usePublishedFormations, usePublishedSessions } from '@/lib/content'
 import { formatDate } from '@/lib/format'
@@ -24,8 +24,8 @@ export function SessionsTable() {
     mode === allModes ? sessions : sessions.filter((session) => session.mode === mode)
 
   return (
-    <section id="rentrees" className="scroll-mt-24 py-16 md:py-24">
-      <Container className="flex flex-col gap-8">
+    <section id="rentrees" className="scroll-mt-24 py-10 md:py-12">
+      <Container className="flex flex-col gap-6">
         <SectionHeading
           title="Prochaines rentrées"
           description="Les dates et modalités des prochaines sessions. Les places indiquées sont mises à jour au fil des inscriptions."

@@ -57,9 +57,9 @@ const fileTypeLabels: Record<DocumentFileType, string> = {
 }
 
 const categoryTone: Record<DocumentCategory, string> = {
-  pedagogique: 'bg-sky-100 text-sky-800',
+  pedagogique: 'bg-sky-soft text-sky-deep',
   administratif: 'bg-slate-100 text-slate-700',
-  qualite: 'bg-sky-100 text-sky-800',
+  qualite: 'bg-sky-soft text-sky-deep',
   entreprise: 'bg-slate-100 text-slate-800',
   orientation: 'bg-slate-100 text-slate-800',
 }
@@ -319,7 +319,7 @@ export function DocumentsAdminPage({ variant = 'admin' }: { variant?: 'admin' | 
       ) : null}
 
       {!isAdmin ? (
-        <div className="rounded border border-sky-200 bg-sky-50 p-4 text-sm leading-6 text-sky-900">
+        <div className="rounded border border-primary/20 bg-sky-soft p-4 text-sm leading-6 text-sky-deep">
           <strong className="font-bold">Votre espace documentaire</strong> regroupe les ressources
           autorisées pour le rôle « {user ? roleLabels[user.role] : '—'} ». Contactez
           l’administration si un document vous manque.
@@ -338,7 +338,7 @@ export function DocumentsAdminPage({ variant = 'admin' }: { variant?: 'admin' | 
               value={query}
               onChange={(event) => setQuery(event.target.value)}
               placeholder="Rechercher un document…"
-              className="h-11 w-full rounded border border-brand-line bg-slate-50 pr-3 pl-10 text-sm text-ink transition placeholder:text-slate-400 focus:border-sky-400 focus:bg-white focus:outline-none"
+              className="h-11 w-full rounded border border-brand-line bg-slate-50 pr-3 pl-10 text-sm text-ink transition placeholder:text-slate-400 focus:border-primary focus:bg-white focus:outline-none"
               aria-label="Rechercher un document"
             />
           </div>
@@ -347,7 +347,7 @@ export function DocumentsAdminPage({ variant = 'admin' }: { variant?: 'admin' | 
             onChange={(event) =>
               setCategory(event.target.value === 'toutes' ? 'toutes' : (event.target.value as DocumentCategory))
             }
-            className="h-11 rounded border border-brand-line bg-slate-50 px-3 text-sm font-medium text-ink focus:border-sky-400 focus:bg-white focus:outline-none"
+            className="h-11 rounded border border-brand-line bg-slate-50 px-3 text-sm font-medium text-ink focus:border-primary focus:bg-white focus:outline-none"
             aria-label="Filtrer par catégorie"
           >
             <option value="toutes">Toutes les catégories</option>
@@ -448,7 +448,7 @@ export function DocumentsAdminPage({ variant = 'admin' }: { variant?: 'admin' | 
                         <button
                           type="button"
                           onClick={() => handleDownload(document)}
-                          className="inline-flex size-8 items-center justify-center rounded-lg text-slate-400 transition hover:bg-sky-50 hover:text-sky-700"
+                          className="inline-flex size-8 items-center justify-center rounded-lg text-slate-400 transition hover:bg-sky-soft hover:text-primary"
                           aria-label={`Télécharger ${document.titre}`}
                         >
                           <Download className="size-4" aria-hidden="true" />
@@ -484,7 +484,7 @@ export function DocumentsAdminPage({ variant = 'admin' }: { variant?: 'admin' | 
                 className="flex flex-col gap-3 rounded border border-brand-line/80 bg-white p-4"
               >
                 <div className="flex items-start justify-between gap-2">
-                  <span className="inline-flex size-10 items-center justify-center rounded bg-brand-surface text-sky-700">
+                  <span className="inline-flex size-10 items-center justify-center rounded bg-brand-surface text-primary">
                     <FileText className="size-5" aria-hidden="true" />
                   </span>
                   <span
@@ -594,7 +594,7 @@ export function DocumentsAdminPage({ variant = 'admin' }: { variant?: 'admin' | 
               Fichier
             </span>
             <div className="flex flex-col gap-2 rounded border border-dashed border-brand-line bg-slate-50 p-3 sm:flex-row sm:items-center">
-              <span className="inline-flex size-9 items-center justify-center rounded bg-white text-sky-600">
+              <span className="inline-flex size-9 items-center justify-center rounded bg-white text-primary">
                 <Upload className="size-4" aria-hidden="true" />
               </span>
               <div className="min-w-0 flex-1">

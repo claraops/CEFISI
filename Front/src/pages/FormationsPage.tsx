@@ -105,38 +105,40 @@ export function FormationsPage() {
   }
 
   return (
-    <div className="flex flex-col pb-16">
+    <div className="flex flex-col pb-12">
       <PageHeader
         title="Nos formations"
         description="Des parcours courts et certifiants, conçus pour les personnes en reconversion et les salariés qui souhaitent faire évoluer leurs compétences."
         breadcrumbs={[{ label: 'Formations' }]}
         actions={
           <>
-            <ButtonLink href={env.candidatureUrl}>Candidater</ButtonLink>
-            <ButtonLink to="/contact" variant="secondary">
+            <ButtonLink href={env.candidatureUrl} variant="light">
+              Candidater
+            </ButtonLink>
+            <ButtonLink to="/contact" variant="inverse">
               Poser une question
             </ButtonLink>
           </>
         }
       >
-        <dl className="flex flex-wrap gap-x-8 gap-y-3">
+        <dl className="flex flex-wrap gap-x-8 gap-y-3 border-t border-white/15 pt-4">
           <div className="flex items-baseline gap-2">
-            <dt className="text-sm text-brand-muted">Parcours</dt>
-            <dd className="text-sm font-semibold text-ink">{formations.length}</dd>
+            <dt className="text-sm text-white/55">Parcours</dt>
+            <dd className="text-sm font-semibold text-white">{formations.length}</dd>
           </div>
           <div className="flex items-baseline gap-2">
-            <dt className="text-sm text-brand-muted">Certification</dt>
-            <dd className="text-sm font-semibold text-ink">RNCP 6 et 7</dd>
+            <dt className="text-sm text-white/55">Certification</dt>
+            <dd className="text-sm font-semibold text-white">RNCP 6 et 7</dd>
           </div>
           <div className="flex items-baseline gap-2">
-            <dt className="text-sm text-brand-muted">Lieu</dt>
-            <dd className="text-sm font-semibold text-ink">Créteil</dd>
+            <dt className="text-sm text-white/55">Lieu</dt>
+            <dd className="text-sm font-semibold text-white">Créteil</dd>
           </div>
         </dl>
       </PageHeader>
 
-      <div className="bg-brand-surface py-12 md:py-16">
-        <Container className="grid gap-8 lg:grid-cols-[280px_minmax(0,1fr)] lg:items-start lg:gap-10">
+      <div className="bg-brand-surface py-8 md:py-12">
+        <Container className="grid gap-6 lg:grid-cols-[280px_minmax(0,1fr)] lg:items-start lg:gap-8">
           <aside className="lg:sticky lg:top-28">
             <div className="overflow-hidden rounded-md border border-brand-line bg-white shadow-card">
               <div className="flex items-center justify-between gap-3 border-b border-brand-line px-5 py-4">

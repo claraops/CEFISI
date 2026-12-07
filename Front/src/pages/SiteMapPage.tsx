@@ -28,7 +28,7 @@ export function SiteMapPage() {
   ]
 
   return (
-    <div className="flex flex-col gap-10 pb-14">
+    <div className="flex flex-col gap-8 pb-12">
       <PageHeader
         title="Plan du site"
         description="Toutes les pages du site CEFISI, réunies sur cette page."

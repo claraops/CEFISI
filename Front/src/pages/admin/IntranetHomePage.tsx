@@ -24,9 +24,9 @@ import { Badge } from '@/components/ui/Badge'
 import { Button, ButtonLink } from '@/components/ui/Button'
 
 const categoryTone: Record<DocumentRecord['categorie'], string> = {
-  pedagogique: 'bg-sky-100 text-sky-800',
+  pedagogique: 'bg-sky-soft text-sky-deep',
   administratif: 'bg-slate-100 text-slate-700',
-  qualite: 'bg-sky-100 text-sky-800',
+  qualite: 'bg-sky-soft text-sky-deep',
   entreprise: 'bg-slate-100 text-slate-800',
   orientation: 'bg-slate-100 text-slate-800',
 }
@@ -121,7 +121,7 @@ export function IntranetHomePage() {
           actions={
             <Link
               to="/intranet/documents"
-              className="inline-flex items-center gap-1 text-xs font-semibold text-sky-700 hover:underline"
+              className="inline-flex items-center gap-1 text-xs font-semibold text-primary hover:underline"
             >
               Tout voir
             </Link>
@@ -137,7 +137,7 @@ export function IntranetHomePage() {
             <ul className="flex flex-col divide-y divide-brand-line">
               {latestDocuments.map((document) => (
                 <li key={document.id} className="flex items-start gap-3 py-3 first:pt-0 last:pb-0">
-                  <span className="inline-flex size-10 shrink-0 items-center justify-center rounded bg-brand-surface text-sky-700">
+                  <span className="inline-flex size-10 shrink-0 items-center justify-center rounded bg-brand-surface text-primary">
                     <FileText className="size-5" aria-hidden="true" />
                   </span>
                   <div className="min-w-0 flex-1">
@@ -184,7 +184,7 @@ export function IntranetHomePage() {
                     key={session.id}
                     className="flex items-center gap-3 rounded border border-brand-line/70 p-3"
                   >
-                    <span className="inline-flex size-10 shrink-0 items-center justify-center rounded bg-sky-50 text-sky-700">
+                    <span className="inline-flex size-10 shrink-0 items-center justify-center rounded bg-sky-soft text-primary">
                       <CalendarDays className="size-4" aria-hidden="true" />
                     </span>
                     <div className="min-w-0">
@@ -204,12 +204,12 @@ export function IntranetHomePage() {
           <Panel title="Besoin d’aide ?" description="L’équipe CEFISI reste disponible.">
             <ul className="flex flex-col gap-2 text-sm text-brand-muted">
               <li className="flex gap-2.5">
-                <LifeBuoy className="mt-0.5 size-4 shrink-0 text-sky-600" aria-hidden="true" />
+                <LifeBuoy className="mt-0.5 size-4 shrink-0 text-primary" aria-hidden="true" />
                 <span>
                   Une question sur un document ou votre parcours ? Écrivez à{' '}
                   <a
                     href={`mailto:${database.parametres.email}`}
-                    className="font-semibold text-sky-700 hover:underline"
+                    className="font-semibold text-primary hover:underline"
                   >
                     {database.parametres.email}
                   </a>
@@ -217,7 +217,7 @@ export function IntranetHomePage() {
                 </span>
               </li>
               <li className="flex gap-2.5">
-                <ShieldCheck className="mt-0.5 size-4 shrink-0 text-sky-600" aria-hidden="true" />
+                <ShieldCheck className="mt-0.5 size-4 shrink-0 text-primary" aria-hidden="true" />
                 <span>
                   Vos accès sont limités aux documents autorisés pour le rôle «{' '}
                   {user?.role === 'etudiant' ? 'Étudiant' : 'Enseignant'} ».

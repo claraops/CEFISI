@@ -1,5 +1,6 @@
 import type { ReactNode } from 'react'
 import { Breadcrumbs, type BreadcrumbItem } from '@/components/ui/Breadcrumbs'
+import { Container } from '@/components/ui/Container'
 
 type PageHeaderProps = {
   title: string
@@ -20,35 +21,33 @@ export function PageHeader({
 }: PageHeaderProps) {
   return (
     <header
-      className={[
-        'border-b border-brand-line bg-brand-surface',
-        className,
-      ]
+      className={['relative border-b border-ink bg-ink text-white', className]
         .filter(Boolean)
         .join(' ')}
     >
-      <div className="mx-auto w-full max-w-[1280px] px-4 py-10 sm:px-6 md:px-8 md:py-14 lg:px-10">
-        <div className="flex flex-col gap-5">
-          {breadcrumbs ? <Breadcrumbs items={breadcrumbs} /> : null}
+      <Container className="py-9 md:py-12">
+        <div className="flex flex-col gap-7 lg:flex-row lg:items-end lg:justify-between lg:gap-12">
+          <div className="flex min-w-0 flex-col gap-4">
+            {breadcrumbs ? <Breadcrumbs items={breadcrumbs} tone="light" /> : null}
 
-          <div className="flex flex-col gap-6 md:flex-row md:items-end md:justify-between">
-            <div className="flex max-w-3xl flex-col gap-4">
-              <h1 className="text-3xl leading-[1.1] font-bold tracking-tight text-ink md:text-5xl">
-                {title}
-              </h1>
-              {description ? (
-                <p className="text-base leading-7 text-brand-muted md:text-lg md:leading-8">
-                  {description}
-                </p>
-              ) : null}
-              {children}
-            </div>
-            {actions ? (
-              <div className="flex flex-wrap gap-2 md:pb-1">{actions}</div>
+            <h1 className="max-w-4xl text-[2rem] leading-[1.06] font-bold tracking-tight text-white sm:text-4xl md:text-[2.6rem]">
+              {title}
+            </h1>
+
+            {description ? (
+              <p className="max-w-2xl text-base leading-7 text-white/70 md:text-lg md:leading-8">
+                {description}
+              </p>
             ) : null}
+
+            {children}
           </div>
+
+          {actions ? (
+            <div className="flex flex-wrap items-center gap-2.5 lg:shrink-0 lg:pb-1">{actions}</div>
+          ) : null}
         </div>
-      </div>
+      </Container>
     </header>
   )
 }

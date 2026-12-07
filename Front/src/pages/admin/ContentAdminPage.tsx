@@ -1,23 +1,10 @@
 ﻿import { useState } from 'react'
-import {
-  CalendarDays,
-  ExternalLink,
-  Layers,
-  Pencil,
-  Plus,
-  Star,
-  Trash2,
-} from 'lucide-react'
+import { CalendarDays, ExternalLink, Layers, Pencil, Plus, Star, Trash2 } from 'lucide-react'
 import { Link } from 'react-router-dom'
 import { useAuth } from '@/lib/auth/AuthProvider'
 import { dataStore } from '@/lib/db/store'
 import { useDatabase } from '@/lib/db/useDatabase'
-import type {
-  FormationRecord,
-  SessionMode,
-  SessionRecord,
-  SessionStatus,
-} from '@/lib/db/types'
+import type { FormationRecord, SessionMode, SessionRecord, SessionStatus } from '@/lib/db/types'
 import { formatDate, slugify } from '@/lib/format'
 import {
   AdminPageHeader,
@@ -35,14 +22,17 @@ import { Button } from '@/components/ui/Button'
 const accents: Record<FormationRecord['coverAccent'], string> = {
   sky: 'bg-primary',
   teal: 'bg-sky-deep',
-  amber: 'bg-slate-500',
-  violet: 'bg-slate-700',
+  amber: 'bg-ink-3',
+  violet: 'bg-slate-600',
 }
 
 const sessionStatusStyles: Record<SessionStatus, { label: string; className: string }> = {
-  ouverte: { label: 'Ouverte', className: 'bg-sky-100 text-sky-800' },
-  complete: { label: 'Complète', className: 'bg-slate-100 text-slate-700' },
-  bientot: { label: 'Bientôt', className: 'bg-slate-100 text-slate-800' },
+  ouverte: { label: 'Ouverte', className: 'bg-primary text-white' },
+  complete: {
+    label: 'Complète',
+    className: 'border border-brand-line bg-slate-100 text-slate-600',
+  },
+  bientot: { label: 'Bientôt', className: 'bg-sky-soft text-sky-deep' },
 }
 
 const sessionModes: SessionMode[] = ['Présentiel', 'Hybride', 'Distanciel']
@@ -234,10 +224,7 @@ export function ContentAdminPage() {
     })
   }
 
-  function toggleFormationFlag(
-    formation: FormationRecord,
-    key: 'published' | 'featured',
-  ) {
+  function toggleFormationFlag(formation: FormationRecord, key: 'published' | 'featured') {
     dataStore.updateFormation(formation.slug, { [key]: !formation[key] })
     dataStore.addJournal({
       type: 'contenu',
@@ -342,8 +329,8 @@ export function ContentAdminPage() {
             type="button"
             onClick={() => setTab(item.id)}
             className={[
-              'inline-flex items-center gap-2 rounded-lg px-4 py-2 text-sm font-semibold transition',
-              tab === item.id ? 'bg-sky-600 text-white' : 'text-slate-500 hover:text-ink',
+              'inline-flex items-center gap-2 rounded px-3 py-1.5 text-[13px] font-semibold transition',
+              tab === item.id ? 'bg-primary text-white' : 'text-slate-500 hover:text-ink',
             ].join(' ')}
           >
             {item.label}
@@ -369,28 +356,26 @@ export function ContentAdminPage() {
               action={<Button onClick={openCreateFormation}>Créer une formation</Button>}
             />
           ) : (
-            <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
+            <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
               {database.formations.map((formation) => (
                 <article
                   key={formation.slug}
-                  className="flex flex-col gap-3 overflow-hidden rounded border border-brand-line/80 bg-white"
+                  className="flex flex-col gap-2.5 overflow-hidden rounded border border-brand-line/80 bg-white"
                 >
-                  <div className={`relative h-20 ${accents[formation.coverAccent]}`}>
-                    <div className="relative flex h-full items-start justify-between p-3">
-                      <Badge
-                        variant="inverse"
-                        className="bg-white/90 text-ink"
-                      >
+                  <div className={`relative h-16 ${accents[formation.coverAccent]}`}>
+                    <div className="relative flex h-full items-start justify-between p-2.5">
+                      <Badge variant="inverse" className="bg-white/90 text-ink">
                         {formation.levelBadge}
                       </Badge>
                       <button
                         type="button"
                         onClick={() => toggleFormationFlag(formation, 'featured')}
+                        aria-pressed={formation.featured}
                         className={[
-                          'inline-flex size-8 items-center justify-center rounded-lg border transition',
+                          'inline-flex size-8 items-center justify-center rounded border shadow-soft transition',
                           formation.featured
                             ? 'border-white bg-white text-primary'
-                            : 'border-white/40 bg-white/10 text-white hover:bg-white/20',
+                            : 'border-white/60 bg-white/95 text-slate-500 hover:text-primary',
                         ].join(' ')}
                         aria-label={
                           formation.featured
@@ -398,22 +383,34 @@ export function ContentAdminPage() {
                             : `Mettre ${formation.shortTitle} en avant`
                         }
                       >
-                        <Star className="size-4" aria-hidden="true" />
+                        <Star
+                          className={['size-4', formation.featured ? 'fill-primary' : ''].join(
+                            ' ',
+                          )}
+                          aria-hidden="true"
+                        />
                       </button>
                     </div>
                   </div>
 
-                  <div className="flex flex-1 flex-col gap-2 px-4 pb-4">
+                  <div className="flex flex-1 flex-col gap-2 px-3.5 pb-3.5">
                     <div className="flex items-start justify-between gap-2">
-                      <h3 className="text-sm font-bold text-ink">{formation.shortTitle}</h3>
+                      <h3 className="text-[13px] font-bold text-ink">{formation.shortTitle}</h3>
                       <span
                         className={[
-                          'shrink-0 rounded-full px-2 py-0.5 text-[10px] font-bold',
+                          'inline-flex shrink-0 items-center gap-1.5 rounded-full px-2 py-0.5 text-[10px] font-bold',
                           formation.published
-                            ? 'bg-sky-100 text-sky-800'
-                            : 'bg-slate-100 text-slate-600',
+                            ? 'bg-primary text-white'
+                            : 'border border-brand-line bg-white text-slate-600',
                         ].join(' ')}
                       >
+                        <span
+                          aria-hidden="true"
+                          className={[
+                            'size-1.5 rounded-full',
+                            formation.published ? 'bg-white' : 'bg-slate-400',
+                          ].join(' ')}
+                        />
                         {formation.published ? 'Publiée' : 'Brouillon'}
                       </span>
                     </div>
@@ -424,7 +421,7 @@ export function ContentAdminPage() {
                       {formation.duration}, {formation.nextSessionShort}, {formation.price}
                     </p>
 
-                    <div className="mt-auto flex items-center gap-2 border-t border-brand-line pt-3">
+                    <div className="mt-auto flex items-center gap-2 border-t border-brand-line pt-2.5">
                       <Toggle
                         checked={formation.published}
                         onChange={() => toggleFormationFlag(formation, 'published')}
@@ -432,7 +429,7 @@ export function ContentAdminPage() {
                       />
                       <Link
                         to={`/formations/${formation.slug}`}
-                        className="inline-flex size-8 items-center justify-center rounded-lg text-slate-400 transition hover:bg-sky-50 hover:text-sky-700"
+                        className="inline-flex size-8 items-center justify-center rounded text-slate-400 transition hover:bg-brand-surface hover:text-primary"
                         aria-label={`Voir ${formation.shortTitle} sur le site`}
                       >
                         <ExternalLink className="size-4" aria-hidden="true" />
@@ -440,7 +437,7 @@ export function ContentAdminPage() {
                       <button
                         type="button"
                         onClick={() => openEditFormation(formation)}
-                        className="ml-auto inline-flex size-8 items-center justify-center rounded-lg text-slate-400 transition hover:bg-slate-100 hover:text-ink"
+                        className="ml-auto inline-flex size-8 items-center justify-center rounded text-slate-400 transition hover:bg-brand-surface hover:text-ink"
                         aria-label={`Modifier ${formation.shortTitle}`}
                       >
                         <Pencil className="size-4" aria-hidden="true" />
@@ -448,7 +445,7 @@ export function ContentAdminPage() {
                       <button
                         type="button"
                         onClick={() => removeFormation(formation)}
-                        className="inline-flex size-8 items-center justify-center rounded-lg text-slate-400 transition hover:bg-red-50 hover:text-red-600"
+                        className="inline-flex size-8 items-center justify-center rounded text-slate-400 transition hover:bg-red-50 hover:text-red-600"
                         aria-label={`Supprimer ${formation.shortTitle}`}
                       >
                         <Trash2 className="size-4" aria-hidden="true" />
@@ -530,7 +527,7 @@ export function ContentAdminPage() {
                               <button
                                 type="button"
                                 onClick={() => openEditSession(session)}
-                                className="inline-flex size-8 items-center justify-center rounded-lg text-slate-400 transition hover:bg-slate-100 hover:text-ink"
+                                className="inline-flex size-8 items-center justify-center rounded text-slate-400 transition hover:bg-brand-surface hover:text-ink"
                                 aria-label={`Modifier ${session.label}`}
                               >
                                 <Pencil className="size-4" aria-hidden="true" />
@@ -538,7 +535,7 @@ export function ContentAdminPage() {
                               <button
                                 type="button"
                                 onClick={() => removeSession(session)}
-                                className="inline-flex size-8 items-center justify-center rounded-lg text-slate-400 transition hover:bg-red-50 hover:text-red-600"
+                                className="inline-flex size-8 items-center justify-center rounded text-slate-400 transition hover:bg-red-50 hover:text-red-600"
                                 aria-label={`Supprimer ${session.label}`}
                               >
                                 <Trash2 className="size-4" aria-hidden="true" />
@@ -695,7 +692,8 @@ export function ContentAdminPage() {
                 setFormationDraft({
                   ...formationDraft,
                   status: event.target.value as 'open' | 'soon',
-                  statusLabel: event.target.value === 'open' ? 'Inscriptions ouvertes' : 'Prochainement',
+                  statusLabel:
+                    event.target.value === 'open' ? 'Inscriptions ouvertes' : 'Prochainement',
                 })
               }
               className={fieldClassName}
@@ -883,6 +881,3 @@ export function ContentAdminPage() {
     </div>
   )
 }
-
-
-

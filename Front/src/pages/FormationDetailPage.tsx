@@ -247,7 +247,7 @@ function FormationDetailContent({ formation }: FormationDetailContentProps) {
   ]
 
   return (
-    <div className="flex flex-col pb-16">
+    <div className="flex flex-col pb-12">
       <PageHeader
         breadcrumbs={[{ label: 'Formations', to: '/formations' }, { label: formation.shortTitle }]}
         title={formation.title}
@@ -255,22 +255,26 @@ function FormationDetailContent({ formation }: FormationDetailContentProps) {
         actions={
           <>
             {isSoon ? (
-              <ButtonLink to="/contact">Être informé</ButtonLink>
+              <ButtonLink to="/contact" variant="light">
+                Être informé
+              </ButtonLink>
             ) : (
-              <ButtonLink href={env.candidatureUrl}>Candidater</ButtonLink>
+              <ButtonLink href={env.candidatureUrl} variant="light">
+                Candidater
+              </ButtonLink>
             )}
-            <ButtonLink to="/contact" variant="secondary">
+            <ButtonLink to="/contact" variant="inverse">
               Poser une question
             </ButtonLink>
           </>
         }
       >
-        <p className="text-sm text-brand-muted">
+        <p className="text-sm text-white/60">
           {formation.levelBadge}, {formation.durationBadge}, {formation.statusLabel}
         </p>
       </PageHeader>
 
-      <div className="bg-white pb-16">
+      <div className="bg-white pb-12">
         <Container className="relative z-10 -mt-8">
           <dl className="grid grid-cols-2 gap-px overflow-hidden rounded-md border border-brand-line bg-brand-line shadow-card sm:grid-cols-4">
             {facts.map((fact) => (
@@ -282,7 +286,7 @@ function FormationDetailContent({ formation }: FormationDetailContentProps) {
           </dl>
         </Container>
 
-        <Container className="mt-12 grid gap-10 lg:grid-cols-[minmax(0,1fr)_320px] lg:items-start">
+        <Container className="mt-10 grid gap-8 lg:grid-cols-[minmax(0,1fr)_320px] lg:items-start">
           <div className="min-w-0">
             <Tabs items={tabs} ariaLabel={`Informations sur la formation ${formation.shortTitle}`} />
 

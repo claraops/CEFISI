@@ -14,6 +14,7 @@ export const assets = {
   datadock: '/assets/brand/datadock.png',
   afmTelethon: '/assets/brand/afm-telethon.png',
   yogosha: '/assets/brand/yogosha.png',
+  campusRentree: '/assets/brand/campus-rentree.jpg',
   iconEuro: '/assets/brand/icon-euro.svg',
   iconShield: '/assets/brand/icon-shield.svg',
 } as const

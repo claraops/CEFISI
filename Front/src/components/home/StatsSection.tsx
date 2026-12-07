@@ -1,19 +1,19 @@
-import { assets } from '@/config/assets'
+﻿import { assets } from '@/config/assets'
 import { keyStats } from '@/data/home'
 import { Container } from '@/components/ui/Container'
 import { SectionHeading } from '@/components/ui/SectionHeading'
 
 export function StatsSection() {
   return (
-    <section id="chiffres-cles" className="scroll-mt-24 bg-ink py-16 text-white md:py-24">
-      <Container className="flex flex-col gap-10">
+    <section id="chiffres-cles" className="scroll-mt-24 bg-ink py-10 text-white md:py-12">
+      <Container className="flex flex-col gap-8">
         <SectionHeading
           inverted
           title="Résultats des promotions"
           description="Les parcours sont suivis après la sortie de formation. Les chiffres ci-dessous proviennent des enquêtes menées par le CEFISI auprès des diplômés."
         />
 
-        <div className="grid gap-10 lg:grid-cols-[1fr_1fr] lg:items-start lg:gap-16">
+        <div className="grid gap-8 lg:grid-cols-[1fr_1fr] lg:items-start lg:gap-12">
           <dl className="grid gap-x-8 gap-y-8 sm:grid-cols-2">
             {keyStats.map((stat) => (
               <div key={`${stat.label}-${stat.detail}`} className="border-t border-white/20 pt-5">

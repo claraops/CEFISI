@@ -29,11 +29,11 @@ const typeLabels: Record<JournalType, string> = {
 }
 
 const typeStyles: Record<JournalType, string> = {
-  connexion: 'bg-sky-100 text-sky-800',
+  connexion: 'bg-sky-soft text-sky-deep',
   contenu: 'bg-slate-100 text-slate-800',
-  document: 'bg-sky-100 text-sky-800',
+  document: 'bg-sky-soft text-sky-deep',
   utilisateur: 'bg-slate-100 text-slate-800',
-  message: 'bg-sky-100 text-sky-800',
+  message: 'bg-sky-soft text-sky-deep',
   systeme: 'bg-slate-100 text-slate-700',
 }
 
@@ -131,12 +131,12 @@ export function JournalAdminPage() {
       />
 
       {notice ? (
-        <div className="flex items-start justify-between gap-3 rounded border border-sky-200 bg-sky-50 px-4 py-3 text-xs leading-5 text-sky-900">
+        <div className="flex items-start justify-between gap-3 rounded border border-primary/20 bg-sky-soft px-4 py-3 text-xs leading-5 text-sky-deep">
           <span>{notice}</span>
           <button
             type="button"
             onClick={() => setNotice('')}
-            className="shrink-0 font-bold text-sky-700 hover:text-sky-900"
+            className="shrink-0 font-bold text-primary hover:text-ink"
           >
             Fermer
           </button>
@@ -190,7 +190,7 @@ export function JournalAdminPage() {
               value={query}
               onChange={(event) => setQuery(event.target.value)}
               placeholder="Rechercher une action, une cible ou un acteur…"
-              className="h-11 w-full rounded border border-brand-line bg-slate-50 pr-3 pl-10 text-sm text-ink transition placeholder:text-slate-400 focus:border-sky-400 focus:bg-white focus:outline-none"
+              className="h-11 w-full rounded border border-brand-line bg-slate-50 pr-3 pl-10 text-sm text-ink transition placeholder:text-slate-400 focus:border-primary focus:bg-white focus:outline-none"
               aria-label="Rechercher dans le journal"
             />
           </div>
@@ -201,7 +201,7 @@ export function JournalAdminPage() {
                 event.target.value === 'tous' ? 'tous' : (event.target.value as JournalType),
               )
             }
-            className="h-11 rounded border border-brand-line bg-slate-50 px-3 text-sm font-medium text-ink focus:border-sky-400 focus:bg-white focus:outline-none"
+            className="h-11 rounded border border-brand-line bg-slate-50 px-3 text-sm font-medium text-ink focus:border-primary focus:bg-white focus:outline-none"
             aria-label="Filtrer par type"
           >
             <option value="tous">Tous les types</option>
@@ -254,7 +254,7 @@ export function JournalAdminPage() {
                           'inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[10px] font-bold',
                           entry.statut === 'echec'
                             ? 'bg-red-100 text-red-700'
-                            : 'bg-sky-100 text-sky-800',
+                            : 'bg-sky-soft text-sky-deep',
                         ].join(' ')}
                       >
                         {entry.statut === 'echec' ? 'Échec' : 'Succès'}

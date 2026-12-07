@@ -186,12 +186,12 @@ export function MediaAdminPage() {
       />
 
       {notice ? (
-        <div className="flex items-start justify-between gap-3 rounded border border-sky-200 bg-sky-50 px-4 py-3 text-xs leading-5 text-sky-900">
+        <div className="flex items-start justify-between gap-3 rounded border border-primary/20 bg-sky-soft px-4 py-3 text-xs leading-5 text-sky-deep">
           <span className="break-all">{notice}</span>
           <button
             type="button"
             onClick={() => setNotice('')}
-            className="shrink-0 font-bold text-sky-700 hover:text-sky-900"
+            className="shrink-0 font-bold text-primary hover:text-ink"
           >
             Fermer
           </button>
@@ -234,14 +234,14 @@ export function MediaAdminPage() {
               value={query}
               onChange={(event) => setQuery(event.target.value)}
               placeholder="Rechercher un média…"
-              className="h-11 w-full rounded border border-brand-line bg-slate-50 pr-3 pl-10 text-sm text-ink transition placeholder:text-slate-400 focus:border-sky-400 focus:bg-white focus:outline-none"
+              className="h-11 w-full rounded border border-brand-line bg-slate-50 pr-3 pl-10 text-sm text-ink transition placeholder:text-slate-400 focus:border-primary focus:bg-white focus:outline-none"
               aria-label="Rechercher un média"
             />
           </div>
           <select
             value={category}
             onChange={(event) => setCategory(event.target.value)}
-            className="h-11 rounded border border-brand-line bg-slate-50 px-3 text-sm font-medium text-ink focus:border-sky-400 focus:bg-white focus:outline-none"
+            className="h-11 rounded border border-brand-line bg-slate-50 px-3 text-sm font-medium text-ink focus:border-primary focus:bg-white focus:outline-none"
             aria-label="Filtrer par catégorie"
           >
             <option value="toutes">Toutes les catégories</option>
@@ -299,7 +299,7 @@ export function MediaAdminPage() {
                     <button
                       type="button"
                       onClick={() => copyUrl(media)}
-                      className="inline-flex size-8 items-center justify-center rounded-lg text-slate-400 transition hover:bg-sky-50 hover:text-sky-700"
+                      className="inline-flex size-8 items-center justify-center rounded-lg text-slate-400 transition hover:bg-sky-soft hover:text-primary"
                       aria-label={`Copier l’URL de ${media.nom}`}
                       title="Copier l’URL"
                     >
@@ -360,7 +360,7 @@ export function MediaAdminPage() {
         <div className="flex flex-col gap-2">
           <span className="text-xs font-medium text-brand-muted">Fichier</span>
           <div className="flex flex-col gap-2 rounded border border-dashed border-brand-line bg-slate-50 p-3 sm:flex-row sm:items-center">
-            <span className="inline-flex size-9 items-center justify-center rounded bg-white text-sky-600">
+            <span className="inline-flex size-9 items-center justify-center rounded bg-white text-primary">
               <Upload className="size-4" aria-hidden="true" />
             </span>
             <div className="min-w-0 flex-1">
