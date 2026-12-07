@@ -10,11 +10,11 @@ type AdminPageHeaderProps = {
 
 export function AdminPageHeader({ title, description, actions }: AdminPageHeaderProps) {
   return (
-    <div className="flex flex-col gap-4 md:flex-row md:items-end md:justify-between">
-      <div className="flex max-w-2xl flex-col gap-1.5">
-        <h1 className="text-2xl font-bold text-ink md:text-[1.75rem]">{title}</h1>
+    <div className="flex flex-col gap-3 md:flex-row md:items-end md:justify-between">
+      <div className="flex max-w-2xl flex-col gap-1">
+        <h1 className="text-xl font-bold text-ink md:text-2xl">{title}</h1>
         {description ? (
-          <p className="text-sm leading-6 text-brand-muted">{description}</p>
+          <p className="text-[13px] leading-5 text-brand-muted">{description}</p>
         ) : null}
       </div>
       {actions ? <div className="flex flex-wrap items-center gap-2">{actions}</div> : null}
@@ -33,14 +33,17 @@ type PanelProps = {
 export function Panel({ children, className = '', title, description, actions }: PanelProps) {
   return (
     <section
-      className={['flex flex-col gap-4 rounded border border-brand-line bg-white p-5', className]
+      className={[
+        'flex flex-col gap-3.5 rounded border border-brand-line bg-white p-4 md:p-5',
+        className,
+      ]
         .filter(Boolean)
         .join(' ')}
     >
       {title || actions ? (
         <div className="flex flex-wrap items-start justify-between gap-3">
           <div>
-            {title ? <h2 className="text-base font-bold text-ink">{title}</h2> : null}
+            {title ? <h2 className="text-[15px] font-bold text-ink">{title}</h2> : null}
             {description ? (
               <p className="mt-1 text-xs leading-5 text-brand-muted">{description}</p>
             ) : null}
@@ -63,13 +66,13 @@ type StatCardProps = {
 
 export function StatCard({ label, value, detail, icon }: StatCardProps) {
   return (
-    <div className="flex items-start justify-between gap-3 rounded border border-brand-line bg-white p-5">
+    <div className="flex items-start justify-between gap-3 rounded border border-brand-line bg-white p-4">
       <div>
         <p className="text-xs font-medium text-brand-muted">{label}</p>
-        <p className="mt-1.5 text-2xl font-bold text-ink">{value}</p>
-        {detail ? <p className="mt-1 text-xs text-brand-muted">{detail}</p> : null}
+        <p className="mt-1 text-xl font-bold text-ink">{value}</p>
+        {detail ? <p className="mt-1 text-[11px] text-brand-muted">{detail}</p> : null}
       </div>
-      <span className="inline-flex size-9 shrink-0 items-center justify-center rounded border border-brand-line text-primary">
+      <span className="inline-flex size-8 shrink-0 items-center justify-center rounded border border-brand-line text-primary">
         {icon}
       </span>
     </div>
@@ -88,7 +91,7 @@ export function EmptyState({
   action?: ReactNode
 }) {
   return (
-    <div className="flex flex-col items-center gap-3 rounded border border-dashed border-brand-line bg-brand-surface px-6 py-12 text-center">
+    <div className="flex flex-col items-center gap-3 rounded border border-dashed border-brand-line bg-brand-surface px-6 py-10 text-center">
       <span className="inline-flex size-10 items-center justify-center rounded border border-brand-line bg-white text-brand-muted">
         {icon}
       </span>

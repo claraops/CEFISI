@@ -98,7 +98,7 @@ export function SettingsAdminPage() {
       />
 
       {notice ? (
-        <div className="flex items-start gap-2 rounded border border-sky-200 bg-sky-50 px-4 py-3 text-xs leading-5 text-sky-900">
+        <div className="flex items-start gap-2 rounded border border-primary/20 bg-sky-soft px-4 py-3 text-xs leading-5 text-sky-deep">
           <CheckCircle2 className="mt-0.5 size-4 shrink-0" aria-hidden="true" />
           <span>{notice}</span>
         </div>
@@ -108,7 +108,7 @@ export function SettingsAdminPage() {
         <Panel
           title="Identité du site"
           description="Nom, accroche et liens de candidature."
-          actions={<Globe2 className="size-4 text-sky-600" aria-hidden="true" />}
+          actions={<Globe2 className="size-4 text-primary" aria-hidden="true" />}
         >
           <div className="grid gap-4 sm:grid-cols-2">
             <Field label="Nom du site" htmlFor="settings-site">
@@ -157,7 +157,7 @@ export function SettingsAdminPage() {
         <Panel
           title="Coordonnées"
           description="Utilisées sur la page Contact, l’en-tête et le pied de page."
-          actions={<Share2 className="size-4 text-sky-600" aria-hidden="true" />}
+          actions={<Share2 className="size-4 text-primary" aria-hidden="true" />}
         >
           <div className="grid gap-4 sm:grid-cols-2">
             <Field label="Adresse e-mail" htmlFor="settings-email" className="sm:col-span-2">
@@ -199,7 +199,7 @@ export function SettingsAdminPage() {
         <Panel
           title="Localisation de la carte"
           description="Coordonnées utilisées par la carte interactive de la page Contact."
-          actions={<MapPin className="size-4 text-sky-600" aria-hidden="true" />}
+          actions={<MapPin className="size-4 text-primary" aria-hidden="true" />}
         >
           <div className="grid gap-4 sm:grid-cols-2">
             <Field label="Latitude" htmlFor="settings-latitude">

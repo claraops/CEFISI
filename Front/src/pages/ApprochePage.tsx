@@ -26,18 +26,22 @@ export function ApprochePage() {
   })
 
   return (
-    <div className="flex flex-col pb-16">
+    <div className="flex flex-col pb-12">
       <PageHeader
         title="Notre approche pédagogique"
         description={approachIntro}
         breadcrumbs={[{ label: 'Approche' }]}
-        actions={<ButtonLink to="/formations">Voir les formations</ButtonLink>}
+        actions={
+          <ButtonLink to="/formations" variant="light">
+            Voir les formations
+          </ButtonLink>
+        }
       >
-        <p className="text-sm text-brand-muted">Trois mois en centre, six mois en entreprise.</p>
+        <p className="text-sm text-white/60">Trois mois en centre, six mois en entreprise.</p>
       </PageHeader>
 
-      <div className="bg-brand-surface py-12 md:py-16">
-        <Container className="flex flex-col gap-12">
+      <div className="bg-brand-surface py-8 md:py-12">
+        <Container className="flex flex-col gap-8">
           <dl className="grid gap-px overflow-hidden rounded-md border border-brand-line bg-brand-line shadow-card sm:grid-cols-3">
             {rhythm.map((item) => (
               <div key={item.label} className="bg-white px-6 py-5">
@@ -47,7 +51,7 @@ export function ApprochePage() {
             ))}
           </dl>
 
-          <div className="grid items-start gap-10 lg:grid-cols-[1fr_1fr] lg:gap-14">
+          <div className="grid items-start gap-8 lg:grid-cols-[1fr_1fr] lg:gap-10">
             <div className="flex flex-col gap-5">
               <SectionHeading
                 title={approachMethod.title}

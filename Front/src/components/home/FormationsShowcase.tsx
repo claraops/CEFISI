@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react'
+﻿import { useEffect, useRef, useState } from 'react'
 import { ChevronLeft, ChevronRight } from 'lucide-react'
 import { usePublishedFormations, usePublishedSessions } from '@/lib/content'
 import { ButtonLink } from '@/components/ui/Button'
@@ -61,8 +61,8 @@ export function FormationsShowcase() {
   }
 
   return (
-    <section id="formations" className="scroll-mt-24 bg-brand-surface py-16 md:py-24">
-      <Container className="flex flex-col gap-8">
+    <section id="formations" className="scroll-mt-24 bg-brand-surface py-10 md:py-12">
+      <Container className="flex flex-col gap-6">
         <SectionHeading
           title="Nos formations"
           description="Des parcours certifiants reconnus par les entreprises, construits autour de projets réels et d’un accompagnement individualisé."

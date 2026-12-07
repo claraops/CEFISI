@@ -1,4 +1,4 @@
-import { assets } from '@/config/assets'
+﻿import { assets } from '@/config/assets'
 import { approachMethod, approachValues } from '@/data/approche'
 import { ButtonLink } from '@/components/ui/Button'
 import { Container } from '@/components/ui/Container'
@@ -7,10 +7,10 @@ import { ProcessSteps } from '@/components/site/ProcessSteps'
 
 export function ApproachPreviewSection() {
   return (
-    <section id="approche" className="scroll-mt-24 py-16 md:py-24">
-      <Container className="flex flex-col gap-14">
-        <div className="grid gap-10 lg:grid-cols-[1fr_1fr] lg:items-center lg:gap-16">
-          <div className="flex flex-col gap-7">
+    <section id="approche" className="scroll-mt-24 py-10 md:py-12">
+      <Container className="flex flex-col gap-8">
+        <div className="grid gap-8 lg:grid-cols-[1fr_1fr] lg:items-center lg:gap-10">
+          <div className="flex flex-col gap-6">
             <SectionHeading
               title="Notre approche"
               description={approachMethod.paragraphs[0]}
@@ -59,7 +59,7 @@ export function ApproachPreviewSection() {
               réalisation qui fonctionne, la tester avec l’équipe, puis la présenter.
             </p>
           </div>
-          <ProcessSteps steps={approachMethod.steps} className="mt-8" />
+          <ProcessSteps steps={approachMethod.steps} className="mt-6" />
         </div>
       </Container>
     </section>

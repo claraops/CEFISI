@@ -34,7 +34,7 @@ const statusLabels: Record<MessageStatus, string> = {
 
 const statusStyles: Record<MessageStatus, string> = {
   nouveau: 'bg-slate-100 text-slate-800',
-  lu: 'bg-sky-100 text-sky-800',
+  lu: 'bg-sky-soft text-sky-deep',
   archive: 'bg-slate-100 text-slate-600',
 }
 
@@ -165,7 +165,7 @@ export function MessagesAdminPage() {
         description="Traitez les demandes reçues depuis le formulaire de contact et suivez les réponses."
         actions={
           <span className="inline-flex items-center gap-2 rounded-full border border-brand-line bg-white px-3 py-1.5 text-xs font-semibold text-brand-muted">
-            <Clock className="size-3.5 text-sky-600" aria-hidden="true" />
+            <Clock className="size-3.5 text-primary" aria-hidden="true" />
             Réponse conseillée sous 48 h
           </span>
         }
@@ -196,12 +196,12 @@ export function MessagesAdminPage() {
       </div>
 
       {notice ? (
-        <div className="flex items-start justify-between gap-3 rounded border border-sky-200 bg-sky-50 px-4 py-3 text-xs leading-5 text-sky-900">
+        <div className="flex items-start justify-between gap-3 rounded border border-primary/20 bg-sky-soft px-4 py-3 text-xs leading-5 text-sky-deep">
           <span>{notice}</span>
           <button
             type="button"
             onClick={() => setNotice('')}
-            className="shrink-0 font-bold text-sky-700 hover:text-sky-900"
+            className="shrink-0 font-bold text-primary hover:text-ink"
           >
             Fermer
           </button>
@@ -221,7 +221,7 @@ export function MessagesAdminPage() {
                 value={query}
                 onChange={(event) => setQuery(event.target.value)}
                 placeholder="Rechercher un expéditeur, un sujet…"
-                className="h-11 w-full rounded border border-brand-line bg-slate-50 pr-3 pl-10 text-sm text-ink transition placeholder:text-slate-400 focus:border-sky-400 focus:bg-white focus:outline-none"
+                className="h-11 w-full rounded border border-brand-line bg-slate-50 pr-3 pl-10 text-sm text-ink transition placeholder:text-slate-400 focus:border-primary focus:bg-white focus:outline-none"
                 aria-label="Rechercher un message"
               />
             </div>
@@ -234,7 +234,7 @@ export function MessagesAdminPage() {
                   className={[
                     'rounded-lg px-3 py-1.5 text-xs font-semibold transition',
                     filter === item.id
-                      ? 'bg-white text-sky-700'
+                      ? 'bg-white text-primary'
                       : 'text-slate-500 hover:text-ink',
                   ].join(' ')}
                 >
@@ -331,7 +331,7 @@ export function MessagesAdminPage() {
                 <button
                   type="button"
                   onClick={() => markUnread(selected)}
-                  className="inline-flex size-8 items-center justify-center rounded-lg text-slate-400 transition hover:bg-sky-50 hover:text-sky-700"
+                  className="inline-flex size-8 items-center justify-center rounded-lg text-slate-400 transition hover:bg-sky-soft hover:text-primary"
                   aria-label="Marquer comme non lu"
                   title="Marquer comme non lu"
                 >
@@ -360,20 +360,20 @@ export function MessagesAdminPage() {
 
             <div className="flex flex-wrap gap-3 rounded bg-slate-50 p-3 text-xs text-brand-muted">
               <span className="inline-flex items-center gap-1.5 font-semibold text-ink">
-                <Mail className="size-3.5 text-sky-600" aria-hidden="true" />
+                <Mail className="size-3.5 text-primary" aria-hidden="true" />
                 {selected.email}
               </span>
               {selected.telephone ? (
                 <a
                   href={`tel:${selected.telephone.replace(/\s/g, '')}`}
-                  className="inline-flex items-center gap-1.5 transition hover:text-sky-700"
+                  className="inline-flex items-center gap-1.5 transition hover:text-primary"
                 >
-                  <Phone className="size-3.5 text-sky-600" aria-hidden="true" />
+                  <Phone className="size-3.5 text-primary" aria-hidden="true" />
                   {selected.telephone}
                 </a>
               ) : null}
               <span className="inline-flex items-center gap-1.5">
-                <CheckCheck className="size-3.5 text-sky-600" aria-hidden="true" />
+                <CheckCheck className="size-3.5 text-primary" aria-hidden="true" />
                 Formulaire de contact
               </span>
             </div>
@@ -385,12 +385,12 @@ export function MessagesAdminPage() {
             </div>
 
             {selected.reponse ? (
-              <div className="rounded border border-sky-200 bg-sky-50 p-4">
-                <p className="inline-flex items-center gap-1.5 text-[11px] font-bold tracking-wide text-sky-800 uppercase">
+              <div className="rounded border border-primary/20 bg-sky-soft p-4">
+                <p className="inline-flex items-center gap-1.5 text-[11px] font-bold tracking-wide text-sky-deep uppercase">
                   <MessageSquareReply className="size-3.5" aria-hidden="true" />
                   Réponse enregistrée
                 </p>
-                <p className="mt-1.5 text-sm leading-6 whitespace-pre-line text-sky-900/85">
+                <p className="mt-1.5 text-sm leading-6 whitespace-pre-line text-sky-deep/85">
                   {selected.reponse}
                 </p>
               </div>

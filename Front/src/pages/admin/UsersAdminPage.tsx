@@ -45,7 +45,7 @@ const statusLabels: Record<UserStatus, string> = {
 }
 
 const statusStyles: Record<UserStatus, string> = {
-  actif: 'bg-sky-100 text-sky-800',
+  actif: 'bg-sky-soft text-sky-deep',
   inactif: 'bg-slate-100 text-slate-600',
   bloque: 'bg-slate-100 text-slate-700',
 }
@@ -344,7 +344,7 @@ export function UsersAdminPage() {
               value={query}
               onChange={(event) => setQuery(event.target.value)}
               placeholder="Rechercher un nom, un e-mail ou un poste…"
-              className="h-11 w-full rounded border border-brand-line bg-slate-50 pr-3 pl-10 text-sm text-ink transition placeholder:text-slate-400 focus:border-sky-400 focus:bg-white focus:outline-none"
+              className="h-11 w-full rounded border border-brand-line bg-slate-50 pr-3 pl-10 text-sm text-ink transition placeholder:text-slate-400 focus:border-primary focus:bg-white focus:outline-none"
               aria-label="Rechercher un compte"
             />
           </div>
@@ -353,7 +353,7 @@ export function UsersAdminPage() {
             onChange={(event) =>
               setRoleFilter(event.target.value === 'tous' ? 'tous' : (event.target.value as Role))
             }
-            className="h-11 rounded border border-brand-line bg-slate-50 px-3 text-sm font-medium text-ink focus:border-sky-400 focus:bg-white focus:outline-none"
+            className="h-11 rounded border border-brand-line bg-slate-50 px-3 text-sm font-medium text-ink focus:border-primary focus:bg-white focus:outline-none"
             aria-label="Filtrer par rôle"
           >
             <option value="tous">Tous les rôles</option>
@@ -370,7 +370,7 @@ export function UsersAdminPage() {
                 event.target.value === 'tous' ? 'tous' : (event.target.value as UserStatus),
               )
             }
-            className="h-11 rounded border border-brand-line bg-slate-50 px-3 text-sm font-medium text-ink focus:border-sky-400 focus:bg-white focus:outline-none"
+            className="h-11 rounded border border-brand-line bg-slate-50 px-3 text-sm font-medium text-ink focus:border-primary focus:bg-white focus:outline-none"
             aria-label="Filtrer par statut"
           >
             <option value="tous">Tous les statuts</option>
@@ -421,7 +421,7 @@ export function UsersAdminPage() {
                             <p className="flex items-center gap-1.5 font-bold text-ink">
                               {fullName(compte.prenom, compte.nom)}
                               {isSelf ? (
-                                <span className="rounded-full bg-sky-100 px-1.5 py-0.5 text-[9px] font-bold text-sky-700">
+                                <span className="rounded-full bg-sky-soft px-1.5 py-0.5 text-[9px] font-bold text-sky-deep">
                                   vous
                                 </span>
                               ) : null}
@@ -498,12 +498,12 @@ export function UsersAdminPage() {
         )}
       </Panel>
 
-      <div className="rounded border border-sky-200 bg-sky-50 p-4 text-xs leading-5 text-sky-900">
+      <div className="rounded border border-primary/20 bg-sky-soft p-4 text-xs leading-5 text-sky-deep">
         <p className="flex items-center gap-2 font-bold">
           <ShieldAlert className="size-4" aria-hidden="true" />
           Garde-fous appliqués
         </p>
-        <p className="mt-1 text-sky-800/80">
+        <p className="mt-1 text-sky-deep/80">
           Le dernier super administrateur actif ne peut être ni supprimé, ni désactivé, ni rétrogradé.
           Vous ne pouvez pas désactiver ou supprimer votre propre compte.
         </p>

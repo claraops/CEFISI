@@ -1,4 +1,4 @@
-import { getFaqItems } from '@/data/faq'
+﻿import { getFaqItems } from '@/data/faq'
 import { useSettings } from '@/lib/content'
 import { ButtonLink } from '@/components/ui/Button'
 import { Container } from '@/components/ui/Container'
@@ -10,8 +10,8 @@ export function HomeFaqSection() {
   const settings = useSettings()
 
   return (
-    <section id="faq" className="scroll-mt-24 bg-brand-surface py-16 md:py-24">
-      <Container className="flex flex-col gap-8">
+    <section id="faq" className="scroll-mt-24 bg-brand-surface py-10 md:py-12">
+      <Container className="flex flex-col gap-6">
         <SectionHeading
           title="Questions fréquentes"
           description="Les réponses aux questions les plus courantes sur les parcours, les prérequis et le financement."

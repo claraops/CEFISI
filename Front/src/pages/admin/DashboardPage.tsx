@@ -25,15 +25,15 @@ const categoryOrder: DocumentCategory[] = [
 ]
 
 const messageStatusStyles: Record<string, string> = {
-  nouveau: 'bg-slate-100 text-slate-800',
-  lu: 'bg-sky-100 text-sky-800',
-  archive: 'bg-slate-100 text-slate-600',
+  nouveau: 'bg-primary text-white',
+  lu: 'bg-sky-soft text-sky-deep',
+  archive: 'border border-brand-line bg-slate-100 text-slate-600',
 }
 
 const sessionStatusStyles: Record<string, { label: string; className: string }> = {
-  ouverte: { label: 'Ouverte', className: 'bg-sky-100 text-sky-800' },
-  complete: { label: 'Complète', className: 'bg-slate-100 text-slate-700' },
-  bientot: { label: 'Bientôt', className: 'bg-slate-100 text-slate-800' },
+  ouverte: { label: 'Ouverte', className: 'bg-primary text-white' },
+  complete: { label: 'Complète', className: 'border border-brand-line bg-slate-100 text-slate-600' },
+  bientot: { label: 'Bientôt', className: 'bg-sky-soft text-sky-deep' },
 }
 
 export function DashboardPage() {
@@ -92,7 +92,7 @@ export function DashboardPage() {
             <p className="text-sm font-semibold text-white">
               {roleLabels[user?.role ?? 'admin']}, {formatDate(new Date().toISOString())}
             </p>
-            <p className="mt-1 text-xs leading-5 text-sky-100/70">
+            <p className="mt-1 text-xs leading-5 text-white/60">
               {unread > 0
                 ? `${unread} nouveau${unread > 1 ? 'x' : ''} message${unread > 1 ? 's' : ''} à traiter. Les dernières demandes arrivent du formulaire de contact.`
                 : 'Aucun nouveau message. Le site est à jour et les documents publiés sont accessibles.'}
@@ -107,7 +107,7 @@ export function DashboardPage() {
         </div>
       </div>
 
-      <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+      <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
         <StatCard
           label="Messages non lus"
           value={unread}
@@ -145,7 +145,7 @@ export function DashboardPage() {
           actions={
             <Link
               to="/admin/messages"
-              className="inline-flex items-center gap-1 text-xs font-semibold text-sky-700 hover:underline"
+              className="inline-flex items-center gap-1 text-xs font-semibold text-primary hover:underline"
             >
               Tout voir
             </Link>
@@ -163,7 +163,7 @@ export function DashboardPage() {
                 </span>
                 <div className="min-w-0 flex-1">
                   <div className="flex flex-wrap items-center gap-2">
-                    <p className="text-sm font-bold text-ink group-hover:text-sky-700">
+                    <p className="text-sm font-bold text-ink group-hover:text-primary">
                       {message.nom}
                     </p>
                     <span
@@ -212,7 +212,7 @@ export function DashboardPage() {
 
           <div className="mt-2 rounded bg-slate-50 p-3">
             <p className="flex items-center gap-1.5 text-xs font-bold text-ink">
-              <TrendingUp className="size-4 text-sky-600" aria-hidden="true" />
+              <TrendingUp className="size-4 text-primary" aria-hidden="true" />
               {publishedDocuments.length} documents visibles par les apprenants
             </p>
             <p className="mt-1 text-[11px] leading-5 text-brand-muted">
@@ -229,7 +229,7 @@ export function DashboardPage() {
           actions={
             <Link
               to="/admin/contenus"
-              className="inline-flex items-center gap-1 text-xs font-semibold text-sky-700 hover:underline"
+              className="inline-flex items-center gap-1 text-xs font-semibold text-primary hover:underline"
             >
               Gérer
             </Link>
@@ -247,7 +247,7 @@ export function DashboardPage() {
                   key={session.id}
                   className="flex flex-wrap items-center gap-3 rounded border border-brand-line/70 p-3"
                 >
-                  <span className="inline-flex size-10 shrink-0 items-center justify-center rounded bg-sky-50 text-sky-700">
+                  <span className="inline-flex size-10 shrink-0 items-center justify-center rounded bg-sky-soft text-primary">
                     <CalendarDays className="size-4" aria-hidden="true" />
                   </span>
                   <div className="min-w-0 flex-1">
@@ -276,7 +276,7 @@ export function DashboardPage() {
           actions={
             <Link
               to="/admin/historique"
-              className="inline-flex items-center gap-1 text-xs font-semibold text-sky-700 hover:underline"
+              className="inline-flex items-center gap-1 text-xs font-semibold text-primary hover:underline"
             >
               Historique
             </Link>

@@ -20,7 +20,7 @@ export function SectionHeading({
   return (
     <div
       className={[
-        'flex flex-col gap-5 md:flex-row md:items-end md:justify-between',
+        'flex flex-col gap-4 md:flex-row md:items-end md:justify-between',
         className,
       ]
         .filter(Boolean)
@@ -30,7 +30,7 @@ export function SectionHeading({
         <h2
           id={id}
           className={[
-            'text-2xl leading-tight font-bold tracking-tight md:text-[2rem] md:leading-[1.15]',
+            'text-2xl leading-tight font-bold tracking-tight md:text-[1.85rem] md:leading-[1.15]',
             inverted ? 'text-white' : 'text-ink',
           ].join(' ')}
         >
@@ -39,7 +39,7 @@ export function SectionHeading({
         {description ? (
           <p
             className={[
-              'text-base leading-7',
+              'text-[15px] leading-7',
               inverted ? 'text-white/70' : 'text-brand-muted',
             ].join(' ')}
           >

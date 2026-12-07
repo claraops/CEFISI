@@ -221,7 +221,7 @@ export function TeamAdminPage() {
             action={<Button onClick={openCreate}>Ajouter un membre</Button>}
           />
         ) : (
-          <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
+          <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
             {equipe.map((member) => (
               <article
                 key={member.id}
@@ -246,7 +246,7 @@ export function TeamAdminPage() {
                         <BadgeCheck className="size-3.5 text-slate-300" aria-hidden="true" />
                       ) : null}
                     </p>
-                    <p className="text-[11px] font-medium text-sky-100/85">{member.role}</p>
+                    <p className="text-[11px] font-medium text-white/70">{member.role}</p>
                   </div>
                   <span className="absolute top-2 left-2 rounded-full bg-white/90 px-2 py-0.5 text-[10px] font-bold text-ink">
                     #{member.ordre}
@@ -258,7 +258,7 @@ export function TeamAdminPage() {
                   ) : null}
                 </div>
 
-                <div className="flex flex-1 flex-col gap-3 p-4">
+                <div className="flex flex-1 flex-col gap-2.5 p-3.5">
                   <p className="text-[11px] font-bold tracking-wide text-slate-400 uppercase">
                     {member.focus}
                   </p>
@@ -271,7 +271,7 @@ export function TeamAdminPage() {
                     ))}
                   </div>
 
-                  <div className="mt-auto flex items-center gap-1 border-t border-brand-line pt-3">
+                  <div className="mt-auto flex items-center gap-1 border-t border-brand-line pt-2.5">
                     <Toggle
                       checked={member.publie}
                       onChange={() => togglePublish(member)}
