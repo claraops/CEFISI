@@ -17,12 +17,15 @@ describe('mocks de l’approche pédagogique', () => {
 })
 
 describe('mocks de l’équipe', () => {
-  it('présente les quatre membres confirmés', () => {
+  it('présente les sept membres de l’équipe pédagogique', () => {
     expect(teamMembers.map((member) => member.name)).toEqual([
+      'Manon Oubekkou',
+      'Michel Plasse',
       'Christophe Gnaho',
       'Yassir Kazar',
       'Richard François',
       'Romain Barcelo',
+      'Jean-François Bonnet',
     ])
   })
 

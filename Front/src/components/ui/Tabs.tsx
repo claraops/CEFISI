@@ -31,7 +31,7 @@ export function Tabs({ items, ariaLabel }: TabsProps) {
       <div
         role="tablist"
         aria-label={ariaLabel}
-        className="flex flex-wrap gap-1 border-b border-line"
+        className="scrollbar-none flex gap-1 overflow-x-auto rounded-md border border-brand-line bg-brand-surface p-1"
       >
         {items.map((item, index) => {
           const isActive = item.id === activeId
@@ -65,10 +65,10 @@ export function Tabs({ items, ariaLabel }: TabsProps) {
                 }
               }}
               className={[
-                'relative -mb-px rounded-t-[4px] px-3 py-3 text-sm font-medium transition-colors',
+                'rounded px-3.5 py-2 text-sm font-semibold whitespace-nowrap transition-colors',
                 isActive
-                  ? 'border-b-2 border-primary text-primary'
-                  : 'text-muted hover:bg-base-200 hover:text-base-content',
+                  ? 'bg-white text-primary shadow-soft'
+                  : 'text-brand-muted hover:bg-white/60 hover:text-ink',
               ].join(' ')}
             >
               {item.label}
@@ -85,7 +85,7 @@ export function Tabs({ items, ariaLabel }: TabsProps) {
           aria-labelledby={`tab-${item.id}`}
           hidden={item.id !== activeId}
           tabIndex={0}
-          className="pt-6 focus-visible:outline-none"
+          className="pt-7 focus-visible:outline-none"
         >
           {item.content}
         </div>

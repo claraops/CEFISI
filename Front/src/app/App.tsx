@@ -1,4 +1,7 @@
 import { BrowserRouter, Route, Routes } from 'react-router-dom'
+import { AuthProvider } from '@/lib/auth/AuthProvider'
+import { RequireRole } from '@/lib/auth/RequireRole'
+import { AdminLayout } from '@/components/admin/AdminLayout'
 import { Layout } from '@/components/layout/Layout'
 import { ApprochePage } from '@/pages/ApprochePage'
 import { ComingSoonPage } from '@/pages/ComingSoonPage'
@@ -9,31 +12,80 @@ import { FormationsPage } from '@/pages/FormationsPage'
 import { HomePage } from '@/pages/HomePage'
 import { NotFoundPage } from '@/pages/NotFoundPage'
 import { SiteMapPage } from '@/pages/SiteMapPage'
+import { ContentAdminPage } from '@/pages/admin/ContentAdminPage'
+import { DashboardPage } from '@/pages/admin/DashboardPage'
+import { DocumentsAdminPage } from '@/pages/admin/DocumentsAdminPage'
+import { IntranetHomePage } from '@/pages/admin/IntranetHomePage'
+import { JournalAdminPage } from '@/pages/admin/JournalAdminPage'
+import { LoginPage } from '@/pages/admin/LoginPage'
+import { MediaAdminPage } from '@/pages/admin/MediaAdminPage'
+import { MessagesAdminPage } from '@/pages/admin/MessagesAdminPage'
+import { SettingsAdminPage } from '@/pages/admin/SettingsAdminPage'
+import { TeamAdminPage } from '@/pages/admin/TeamAdminPage'
+import { UsersAdminPage } from '@/pages/admin/UsersAdminPage'
 
 /**
- * Point d'entrée du frontend public CEFISI.
- * Les pages partagent un layout unique (en-tête, contenu, pied de page).
+ * Point d'entrée du frontend CEFISI.
+ *
+ * - Le site public partage le layout en-tête / contenu / pied de page.
+ * - L'administration et l'intranet utilisent un shell protégé et une navigation par rôle.
+ * - Les données sont simulées localement, mais les écrans sont prêts pour l'API.
  */
 export function App() {
   return (
-    <BrowserRouter>
-      <Routes>
-        <Route element={<Layout />}>
-          <Route index element={<HomePage />} />
-          <Route path="formations" element={<FormationsPage />} />
-          <Route path="formations/:slug" element={<FormationDetailPage />} />
-          <Route path="approche" element={<ApprochePage />} />
-          <Route path="equipe" element={<EquipePage />} />
-          <Route path="contact" element={<ContactPage />} />
-          <Route path="mentions-legales" element={<ComingSoonPage title="Mentions légales" />} />
+    <AuthProvider>
+      <BrowserRouter>
+        <Routes>
+          <Route element={<Layout />}>
+            <Route index element={<HomePage />} />
+            <Route path="formations" element={<FormationsPage />} />
+            <Route path="formations/:slug" element={<FormationDetailPage />} />
+            <Route path="approche" element={<ApprochePage />} />
+            <Route path="equipe" element={<EquipePage />} />
+            <Route path="contact" element={<ContactPage />} />
+            <Route path="mentions-legales" element={<ComingSoonPage title="Mentions légales" />} />
+            <Route
+              path="politique-de-confidentialite"
+              element={<ComingSoonPage title="Politique de confidentialité" />}
+            />
+            <Route path="plan-du-site" element={<SiteMapPage />} />
+            <Route path="*" element={<NotFoundPage />} />
+          </Route>
+
+          <Route path="admin/login" element={<LoginPage />} />
+
           <Route
-            path="politique-de-confidentialite"
-            element={<ComingSoonPage title="Politique de confidentialité" />}
-          />
-          <Route path="plan-du-site" element={<SiteMapPage />} />
-          <Route path="*" element={<NotFoundPage />} />
-        </Route>
-      </Routes>
-    </BrowserRouter>
+            path="admin"
+            element={
+              <RequireRole roles={['super_admin', 'admin']}>
+                <AdminLayout variant="admin" />
+              </RequireRole>
+            }
+          >
+            <Route index element={<DashboardPage />} />
+            <Route path="contenus" element={<ContentAdminPage />} />
+            <Route path="documents" element={<DocumentsAdminPage />} />
+            <Route path="messages" element={<MessagesAdminPage />} />
+            <Route path="utilisateurs" element={<UsersAdminPage />} />
+            <Route path="equipe" element={<TeamAdminPage />} />
+            <Route path="medias" element={<MediaAdminPage />} />
+            <Route path="parametres" element={<SettingsAdminPage />} />
+            <Route path="historique" element={<JournalAdminPage />} />
+          </Route>
+
+          <Route
+            path="intranet"
+            element={
+              <RequireRole roles={['super_admin', 'admin', 'enseignant', 'etudiant']}>
+                <AdminLayout variant="intranet" />
+              </RequireRole>
+            }
+          >
+            <Route index element={<IntranetHomePage />} />
+            <Route path="documents" element={<DocumentsAdminPage variant="intranet" />} />
+          </Route>
+        </Routes>
+      </BrowserRouter>
+    </AuthProvider>
   )
 }

@@ -1,4 +1,4 @@
-import { useEffect } from 'react'
+﻿import { useEffect } from 'react'
 import { env } from '@/config/env'
 
 type PageMeta = {
@@ -12,7 +12,7 @@ type PageMeta = {
  */
 export function usePageMeta({ title, description }: PageMeta) {
   useEffect(() => {
-    const fullTitle = title.includes(env.siteName) ? title : `${title} · ${env.siteName}`
+    const fullTitle = title.includes(env.siteName) ? title : `${title}, ${env.siteName}`
     document.title = fullTitle
 
     if (!description) {
@@ -30,3 +30,4 @@ export function usePageMeta({ title, description }: PageMeta) {
     meta.setAttribute('content', description)
   }, [title, description])
 }
+

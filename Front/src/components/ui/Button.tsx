@@ -1,8 +1,8 @@
 import type { AnchorHTMLAttributes, ButtonHTMLAttributes, ReactNode } from 'react'
 import { Link } from 'react-router-dom'
 
-export type ButtonVariant = 'primary' | 'secondary' | 'ghost'
-export type ButtonSize = 'md' | 'sm'
+export type ButtonVariant = 'primary' | 'secondary' | 'ghost' | 'inverse' | 'light' | 'sun'
+export type ButtonSize = 'md' | 'sm' | 'lg'
 
 type VisualProps = {
   variant?: ButtonVariant
@@ -12,18 +12,22 @@ type VisualProps = {
 }
 
 const baseClassName =
-  'inline-flex items-center justify-center gap-2 rounded-[4px] text-sm font-medium leading-5 transition duration-200 disabled:pointer-events-none disabled:opacity-50'
+  'inline-flex items-center justify-center gap-2 rounded-md font-semibold leading-5 transition duration-150 ease-out focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/40 focus-visible:ring-offset-2 disabled:pointer-events-none disabled:opacity-50'
 
 const variantClassNames: Record<ButtonVariant, string> = {
-  primary: 'bg-primary text-primary-content shadow-sm hover:bg-primary/90 active:scale-[0.99]',
+  primary: 'bg-primary text-white shadow-soft hover:bg-sky-deep hover:shadow-card active:translate-y-px',
   secondary:
-    'border border-base-content bg-base-100 text-base-content hover:bg-base-200 active:scale-[0.99]',
-  ghost: 'text-base-content hover:bg-base-200',
+    'border border-brand-line bg-white text-brand-ink shadow-soft hover:border-slate-300 hover:bg-brand-surface active:translate-y-px',
+  ghost: 'text-brand-ink hover:bg-slate-100',
+  inverse: 'border border-white/35 bg-white/5 text-white hover:bg-white/15',
+  light: 'bg-white text-primary shadow-soft hover:bg-brand-surface hover:shadow-card active:translate-y-px',
+  sun: 'bg-primary text-white shadow-soft hover:bg-sky-deep hover:shadow-card active:translate-y-px',
 }
 
 const sizeClassNames: Record<ButtonSize, string> = {
-  md: 'min-h-11 px-6 py-3',
-  sm: 'min-h-9 px-4 py-2',
+  md: 'min-h-11 px-5 py-2.5 text-sm',
+  sm: 'min-h-9 px-3.5 py-1.5 text-xs',
+  lg: 'min-h-12 px-7 py-3 text-base',
 }
 
 function buttonClassName({

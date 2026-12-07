@@ -1,4 +1,4 @@
-import { assets } from '@/config/assets'
+﻿import { assets } from '@/config/assets'
 import { env } from '@/config/env'
 
 export type NavigationItem = {
@@ -72,7 +72,7 @@ export const sessions: TrainingSession[] = [
     id: 'moa-si',
     date: '26 octobre 2026',
     title: "Spécialiste en maîtrise d'ouvrage des systèmes d'information (MOA SI)",
-    badge: 'RNCP 7 · équivalent bac+5',
+    badge: 'RNCP 7, équivalent bac+5',
     summary:
       "Un parcours pour piloter la relation entre les métiers et la DSI, cadrer les besoins et conduire des projets informatiques d'entreprise.",
     highlights: [
@@ -86,7 +86,7 @@ export const sessions: TrainingSession[] = [
     id: 'cda',
     date: '7 novembre 2026',
     title: "Concepteur Développeur d'Applications (CDA et CDA No Code)",
-    badge: 'RNCP 6 · équivalent bac+4',
+    badge: 'RNCP 6, équivalent bac+4',
     summary:
       'Une formation orientée pratique pour concevoir, développer et maintenir des applications web, avec un parcours classique ou No Code.',
     highlights: [
@@ -100,7 +100,7 @@ export const sessions: TrainingSession[] = [
     id: 'blockchain',
     date: 'Prochainement',
     title: 'Chef de projet de solutions Blockchain',
-    badge: 'Sur demande · nous contacter',
+    badge: 'Sur demande, nous contacter',
     summary:
       'Une formation pour comprendre les cas d’usage de la blockchain et piloter des projets innovants dans un environnement réglementé.',
     highlights: [
@@ -209,3 +209,4 @@ export const footerColumns: FooterColumn[] = [
     ],
   },
 ]
+

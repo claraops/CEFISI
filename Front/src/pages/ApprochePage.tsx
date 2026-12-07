@@ -1,23 +1,22 @@
-import { ArrowRight, HeartHandshake, Layers, Target } from 'lucide-react'
-import type { LucideIcon } from 'lucide-react'
+import { assets } from '@/config/assets'
 import {
   approachCta,
   approachIntro,
   approachMethod,
   approachValues,
-  type ApproachValue,
 } from '@/data/approche'
 import { usePageMeta } from '@/lib/usePageMeta'
 import { ButtonLink } from '@/components/ui/Button'
-import { Card } from '@/components/ui/Card'
 import { Container } from '@/components/ui/Container'
 import { PageHeader } from '@/components/ui/PageHeader'
+import { SectionHeading } from '@/components/ui/SectionHeading'
+import { ProcessSteps } from '@/components/site/ProcessSteps'
 
-const valueIcons: Record<ApproachValue['id'], LucideIcon> = {
-  fundamentals: Layers,
-  simplicity: Target,
-  human: HeartHandshake,
-}
+const rhythm = [
+  { label: 'En centre', value: '3 mois' },
+  { label: 'En entreprise', value: '6 mois' },
+  { label: 'Méthode', value: 'Projet agile' },
+]
 
 export function ApprochePage() {
   usePageMeta({
@@ -27,99 +26,91 @@ export function ApprochePage() {
   })
 
   return (
-    <Container className="flex flex-col gap-10 py-8 md:gap-14 md:py-12">
+    <div className="flex flex-col pb-16">
       <PageHeader
-        eyebrow="Pédagogie"
         title="Notre approche pédagogique"
         description={approachIntro}
         breadcrumbs={[{ label: 'Approche' }]}
-      />
+        actions={<ButtonLink to="/formations">Voir les formations</ButtonLink>}
+      >
+        <p className="text-sm text-brand-muted">Trois mois en centre, six mois en entreprise.</p>
+      </PageHeader>
 
-      <section className="grid items-center gap-8 lg:grid-cols-[minmax(0,1fr)_minmax(0,420px)]">
-        <div className="flex flex-col gap-4">
-          <h2 className="text-[22px] leading-[30px] font-semibold text-base-content">
-            {approachMethod.title}
-          </h2>
-          {approachMethod.paragraphs.map((paragraph) => (
-            <p key={paragraph} className="text-base leading-6 text-muted">
-              {paragraph}
-            </p>
-          ))}
-        </div>
-
-        <Card className="flex flex-col gap-4 bg-base-200 p-6">
-          <p className="text-xs font-semibold tracking-[0.18em] text-primary uppercase">
-            Le rythme d’un projet agile
-          </p>
-          <ol className="flex flex-col gap-3">
-            {approachMethod.steps.map((step, index) => (
-              <li key={step.title} className="flex gap-3">
-                <span className="inline-flex size-8 shrink-0 items-center justify-center rounded-full bg-base-100 text-sm font-semibold text-primary">
-                  {index + 1}
-                </span>
-                <div className="flex flex-col gap-0.5">
-                  <p className="text-sm leading-5 font-medium text-base-content">{step.title}</p>
-                  <p className="text-sm leading-5 text-muted">{step.description}</p>
-                </div>
-              </li>
+      <div className="bg-brand-surface py-12 md:py-16">
+        <Container className="flex flex-col gap-12">
+          <dl className="grid gap-px overflow-hidden rounded-md border border-brand-line bg-brand-line shadow-card sm:grid-cols-3">
+            {rhythm.map((item) => (
+              <div key={item.label} className="bg-white px-6 py-5">
+                <dt className="text-xs text-brand-muted">{item.label}</dt>
+                <dd className="mt-1.5 text-xl font-bold text-ink">{item.value}</dd>
+              </div>
             ))}
-          </ol>
-        </Card>
-      </section>
+          </dl>
 
-      <section className="flex flex-col gap-5" aria-labelledby="valeurs-approche">
-        <div className="flex flex-col gap-2">
-          <p className="text-xs font-semibold tracking-[0.18em] text-primary uppercase">
-            Nos convictions
-          </p>
-          <h2
-            id="valeurs-approche"
-            className="text-2xl leading-9 font-semibold text-base-content md:text-[28px]"
-          >
-            Ce qui guide notre pédagogie
-          </h2>
-        </div>
+          <div className="grid items-start gap-10 lg:grid-cols-[1fr_1fr] lg:gap-14">
+            <div className="flex flex-col gap-5">
+              <SectionHeading
+                title={approachMethod.title}
+                description={approachMethod.paragraphs[0]}
+              />
+              <p className="text-sm leading-7 text-brand-muted">{approachMethod.paragraphs[1]}</p>
 
-        <div className="grid gap-4 md:grid-cols-3">
-          {approachValues.map((value, index) => {
-            const Icon = valueIcons[value.id]
+              <div className="rounded-md border border-brand-line bg-white p-5 shadow-card">
+                <h2 className="text-lg font-bold text-ink">Le déroulé d’un projet</h2>
+                <p className="mt-1.5 text-sm leading-6 text-brand-muted">
+                  Chaque module suit le même cycle court, du besoin exprimé à la réalisation
+                  présentée à l’équipe.
+                </p>
+                <ProcessSteps steps={approachMethod.steps} columns={2} className="mt-6" />
+              </div>
+            </div>
 
-            return (
-              <Card
-                key={value.id}
-                className={[
-                  'flex flex-col gap-3 p-6',
-                  index === 1 ? 'animate-rise animate-rise-delay-1' : '',
-                  index === 2 ? 'animate-rise animate-rise-delay-2' : '',
-                ]
-                  .filter(Boolean)
-                  .join(' ')}
-              >
-                <span className="inline-flex size-10 items-center justify-center rounded-[8px] bg-primary/10 text-primary">
-                  <Icon className="size-5" aria-hidden="true" />
-                </span>
-                <h3 className="text-base leading-6 font-semibold text-base-content">
-                  {value.title}
-                </h3>
-                <p className="text-sm leading-5 text-muted">{value.description}</p>
-              </Card>
-            )
-          })}
-        </div>
-      </section>
+            <figure className="overflow-hidden rounded-md border border-brand-line bg-white shadow-card">
+              <div className="p-4">
+                <img
+                  src={assets.schema3Axes}
+                  alt="Schéma des trois axes pédagogiques du CEFISI"
+                  className="w-full"
+                  loading="lazy"
+                />
+              </div>
+              <figcaption className="border-t border-brand-line px-5 py-4 text-sm leading-6 text-brand-muted">
+                Les fondamentaux, la simplicité et l’humain structurent chaque module et chaque
+                projet.
+              </figcaption>
+            </figure>
+          </div>
 
-      <Card className="flex flex-col gap-4 bg-base-200 p-6 md:flex-row md:items-center lg:p-8">
-        <div className="flex flex-1 flex-col gap-2">
-          <h2 className="text-[22px] leading-[30px] font-semibold text-base-content">
-            {approachCta.title}
-          </h2>
-          <p className="text-base leading-6 text-muted">{approachCta.description}</p>
-        </div>
-        <ButtonLink to="/formations" className="md:shrink-0">
-          Voir les formations
-          <ArrowRight className="size-4" aria-hidden="true" />
-        </ButtonLink>
-      </Card>
-    </Container>
+          <section className="flex flex-col gap-6">
+            <SectionHeading
+              title="Ce qui guide notre pédagogie"
+              description="Ces principes sont appliqués à chaque promotion et à chaque projet mené pendant la formation."
+            />
+
+            <div className="grid gap-5 md:grid-cols-3">
+              {approachValues.map((value) => (
+                <article
+                  key={value.id}
+                  className="flex flex-col gap-2 rounded-md border border-brand-line bg-white p-6 shadow-soft"
+                >
+                  <h3 className="text-base font-bold text-ink">{value.title}</h3>
+                  <p className="text-sm leading-6 text-brand-muted">{value.description}</p>
+                </article>
+              ))}
+            </div>
+          </section>
+
+          <section className="flex flex-col gap-5 rounded-md bg-ink p-6 text-white shadow-lift md:flex-row md:items-center md:justify-between md:p-8">
+            <div className="max-w-2xl">
+              <h2 className="text-xl font-bold text-white md:text-2xl">{approachCta.title}</h2>
+              <p className="mt-1.5 text-sm leading-6 text-white/70">{approachCta.description}</p>
+            </div>
+            <ButtonLink to="/formations" variant="light" className="md:shrink-0">
+              Voir les formations
+            </ButtonLink>
+          </section>
+        </Container>
+      </div>
+    </div>
   )
 }

@@ -1,7 +1,14 @@
-import { AlertTriangle, ArrowLeft, ArrowRight } from 'lucide-react'
+import { Link } from 'react-router-dom'
 import { usePageMeta } from '@/lib/usePageMeta'
 import { ButtonLink } from '@/components/ui/Button'
 import { Container } from '@/components/ui/Container'
+
+const quickLinks = [
+  { label: 'Catalogue de formations', to: '/formations' },
+  { label: 'Approche pédagogique', to: '/approche' },
+  { label: 'Équipe', to: '/equipe' },
+  { label: 'Contact', to: '/contact' },
+]
 
 export function NotFoundPage() {
   usePageMeta({
@@ -11,31 +18,36 @@ export function NotFoundPage() {
   })
 
   return (
-    <Container className="flex flex-col items-center gap-5 py-16 text-center md:py-24">
-      <span className="inline-flex size-16 items-center justify-center rounded-full bg-base-200 text-primary">
-        <AlertTriangle className="size-8" aria-hidden="true" />
-      </span>
+    <Container className="py-14 md:py-20">
+      <div className="max-w-2xl">
+        <p className="text-sm font-medium text-brand-muted">Erreur 404</p>
+        <h1 className="mt-2 text-3xl leading-tight font-bold text-ink md:text-4xl">
+          Cette page n’existe pas ou a été déplacée
+        </h1>
+        <p className="mt-3 text-sm leading-6 text-brand-muted md:text-base md:leading-7">
+          Le lien est peut-être obsolète. Vous pouvez revenir à l’accueil ou consulter directement
+          les pages ci-dessous.
+        </p>
 
-      <p className="text-xs font-semibold tracking-[0.18em] text-primary uppercase">Erreur 404</p>
+        <div className="mt-6 flex flex-col gap-2 sm:flex-row">
+          <ButtonLink to="/">Retour à l’accueil</ButtonLink>
+          <ButtonLink to="/formations" variant="secondary">
+            Voir les formations
+          </ButtonLink>
+        </div>
 
-      <h1 className="max-w-2xl text-[2rem] leading-[2.5rem] font-semibold tracking-[-0.02em] text-base-content md:text-4xl md:leading-[2.75rem] md:font-bold">
-        Cette page n’existe pas ou a été déplacée.
-      </h1>
-
-      <p className="max-w-xl text-base leading-6 text-muted">
-        Vérifiez l’adresse saisie ou revenez à l’accueil. Vous pouvez aussi consulter directement
-        notre catalogue de formations.
-      </p>
-
-      <div className="flex w-full flex-col justify-center gap-3 sm:w-auto sm:flex-row">
-        <ButtonLink to="/" fullWidth className="sm:w-auto">
-          <ArrowLeft className="size-4" aria-hidden="true" />
-          Retour à l’accueil
-        </ButtonLink>
-        <ButtonLink to="/formations" variant="secondary" fullWidth className="sm:w-auto">
-          Voir les formations
-          <ArrowRight className="size-4" aria-hidden="true" />
-        </ButtonLink>
+        <ul className="mt-10 divide-y divide-brand-line border-y border-brand-line">
+          {quickLinks.map((link) => (
+            <li key={link.to}>
+              <Link
+                to={link.to}
+                className="block py-3 text-sm font-medium text-primary hover:underline"
+              >
+                {link.label}
+              </Link>
+            </li>
+          ))}
+        </ul>
       </div>
     </Container>
   )

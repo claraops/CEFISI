@@ -1,80 +1,84 @@
-import { ArrowRight, Briefcase, CalendarDays, Code2, Network, Workflow } from 'lucide-react'
-import type { LucideIcon } from 'lucide-react'
 import type { Formation } from '@/data/formations'
-import { Badge } from '@/components/ui/Badge'
-import { ButtonLink } from '@/components/ui/Button'
-import { Card } from '@/components/ui/Card'
-
-const formationIcons: Record<string, LucideIcon> = {
-  'moa-si': Briefcase,
-  cda: Code2,
-  'no-code': Workflow,
-  blockchain: Network,
-}
-
-const accentClassNames = [
-  'from-primary/15 via-base-200 to-base-300',
-  'from-sky-200/70 via-base-200 to-base-300',
-  'from-emerald-200/60 via-base-200 to-base-300',
-  'from-violet-200/60 via-base-200 to-base-300',
-]
+import type { SessionRecord } from '@/lib/db/types'
+import { formatShortDate } from '@/lib/format'
+import { Link } from 'react-router-dom'
 
 type FormationCardProps = {
   formation: Formation
-  index?: number
+  session?: SessionRecord
 }
 
-export function FormationCard({ formation, index = 0 }: FormationCardProps) {
-  const Icon = formationIcons[formation.slug] ?? Briefcase
-  const accent = accentClassNames[index % accentClassNames.length]
+function sessionAvailability(session: SessionRecord) {
+  const remaining = Math.max(0, session.places - session.inscrits)
+
+  if (session.statut === 'complete') {
+    return 'Complet'
+  }
+
+  if (session.statut === 'bientot') {
+    return 'Liste d’attente'
+  }
+
+  return `${remaining} ${remaining > 1 ? 'places restantes' : 'place restante'}`
+}
+
+export function FormationCard({ formation, session }: FormationCardProps) {
   const isSoon = formation.status === 'soon'
 
   return (
-    <Card className="group flex h-full flex-col overflow-hidden transition duration-200 hover:-translate-y-0.5 hover:shadow-md">
-      <div
-        className={`relative flex h-32 items-center justify-between overflow-hidden bg-gradient-to-br p-5 ${accent}`}
-      >
-        <div
-          aria-hidden="true"
-          className="absolute -top-10 -right-10 size-36 rounded-full bg-primary/15 blur-2xl"
-        />
-        <span className="relative inline-flex size-14 items-center justify-center rounded-[8px] border border-line bg-base-100/80 text-primary">
-          <Icon className="size-7" aria-hidden="true" />
+    <article className="group flex h-full flex-col overflow-hidden rounded-md border border-brand-line bg-white shadow-card transition duration-200 ease-out hover:-translate-y-1 hover:border-slate-300 hover:shadow-lift">
+      <div className="flex items-center justify-between gap-3 bg-ink px-5 py-3.5">
+        <span className="text-xs font-semibold tracking-wide text-white/85">
+          {formation.levelBadge}
         </span>
-        <Badge variant={isSoon ? 'outline' : 'solid'} className="relative">
+        <span
+          className={[
+            'rounded px-2.5 py-1 text-[11px] font-semibold',
+            isSoon ? 'bg-white/10 text-white/75' : 'bg-white text-primary',
+          ].join(' ')}
+        >
           {formation.statusLabel}
-        </Badge>
+        </span>
       </div>
 
-      <div className="flex flex-1 flex-col gap-3 p-5">
-        <div className="flex flex-wrap gap-2">
-          <Badge variant="solid">{formation.levelBadge}</Badge>
-          <Badge variant="outline">{formation.durationBadge}</Badge>
-        </div>
-
-        <h3 className="text-[18px] leading-[26px] font-semibold text-base-content">
-          {formation.title}
+      <div className="flex flex-1 flex-col p-5">
+        <h3 className="text-lg leading-snug font-bold text-ink transition-colors group-hover:text-primary">
+          {formation.shortTitle}
         </h3>
+        <p className="mt-2 text-sm leading-6 text-brand-muted">{formation.tagline}</p>
 
-        <p className="text-sm leading-5 text-muted">{formation.tagline}</p>
+        <dl className="mt-5 grid grid-cols-2 gap-3 rounded-md bg-brand-surface p-3 text-xs">
+          <div>
+            <dt className="text-brand-muted">Rentrée</dt>
+            <dd className="mt-0.5 font-semibold text-ink">
+              {session ? formatShortDate(session.date) : formation.nextSessionShort}
+            </dd>
+          </div>
+          <div>
+            <dt className="text-brand-muted">Durée</dt>
+            <dd className="mt-0.5 font-semibold text-ink">{formation.durationBadge}</dd>
+          </div>
+        </dl>
 
-        <div className="mt-auto flex flex-col gap-3 pt-2">
-          <p className="inline-flex items-center gap-2 text-xs leading-4 text-muted">
-            <CalendarDays className="size-4 shrink-0 text-primary" aria-hidden="true" />
-            Prochaine rentrée : {formation.nextSessionShort}
+        {session ? (
+          <p className="mt-3 flex items-center justify-between gap-3 text-xs text-brand-muted">
+            <span>{session.mode}</span>
+            <span className="font-medium text-ink">{sessionAvailability(session)}</span>
           </p>
-          <ButtonLink
-            to={`/formations/${formation.slug}`}
-            variant="secondary"
-            size="sm"
-            fullWidth
-            aria-label={`Voir la formation ${formation.title}`}
-          >
-            {isSoon ? 'Découvrir le projet' : 'Voir la formation'}
-            <ArrowRight className="size-4" aria-hidden="true" />
-          </ButtonLink>
+        ) : null}
+
+        <div className="mt-auto pt-5">
+          <div className="border-t border-brand-line pt-4">
+            <Link
+              to={`/formations/${formation.slug}`}
+              className="inline-flex items-center text-sm font-semibold text-primary transition-colors hover:text-sky-deep"
+              aria-label={`Voir la formation ${formation.title}`}
+            >
+              {isSoon ? 'Découvrir le parcours' : 'Voir la formation'}
+            </Link>
+          </div>
         </div>
       </div>
-    </Card>
+    </article>
   )
 }
