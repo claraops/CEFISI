@@ -1,4 +1,3 @@
-import { Mail, MessageCircle, Phone } from 'lucide-react'
 import { contactAccess, contactIntro, contactMeeting } from '@/data/contact'
 import { getFaqItems } from '@/data/faq'
 import { useSettings } from '@/lib/content'
@@ -7,6 +6,7 @@ import { ContactForm } from '@/components/contact/ContactForm'
 import { ButtonLink } from '@/components/ui/Button'
 import { Container } from '@/components/ui/Container'
 import { PageHeader } from '@/components/ui/PageHeader'
+import { SectionHeading } from '@/components/ui/SectionHeading'
 import { FaqAccordion } from '@/components/site/FaqAccordion'
 
 function mapEmbedUrl(latitude: number, longitude: number) {
@@ -43,7 +43,6 @@ export function ContactPage() {
       value: settings.telephone,
       hint: 'Du lundi au vendredi',
       href: phoneHref,
-      icon: Phone,
       external: false,
     },
     {
@@ -51,7 +50,6 @@ export function ContactPage() {
       value: settings.email,
       hint: 'Réponse sous 48 h ouvrées',
       href: `mailto:${settings.email}`,
-      icon: Mail,
       external: false,
     },
     {
@@ -59,13 +57,12 @@ export function ContactPage() {
       value: settings.whatsapp,
       hint: 'Message écrit',
       href: whatsappHref,
-      icon: MessageCircle,
       external: true,
     },
   ]
 
   return (
-    <div className="flex flex-col gap-10 pb-14">
+    <div className="flex flex-col pb-16">
       <PageHeader
         title="Contact"
         description={contactIntro}
@@ -77,123 +74,110 @@ export function ContactPage() {
         }
       />
 
-      <Container>
-        <div className="grid gap-4 sm:grid-cols-3">
-          {quickAccess.map((item) => {
-            const Icon = item.icon
-
-            return (
+      <div className="bg-brand-surface py-12 md:py-16">
+        <Container className="flex flex-col gap-6">
+          <div className="grid gap-px overflow-hidden rounded-md border border-brand-line bg-brand-line shadow-card sm:grid-cols-3">
+            {quickAccess.map((item) => (
               <a
                 key={item.label}
                 href={item.href}
                 target={item.external ? '_blank' : undefined}
                 rel={item.external ? 'noopener noreferrer' : undefined}
-                className="flex items-start gap-3 border border-brand-line bg-white p-4 transition-colors hover:border-slate-400"
+                className="group flex flex-col gap-1 bg-white p-5 transition-colors hover:bg-brand-surface"
               >
-                <span className="mt-0.5 inline-flex size-9 shrink-0 items-center justify-center rounded bg-sky-soft text-primary">
-                  <Icon className="size-4" aria-hidden="true" />
+                <span className="text-xs font-medium text-brand-muted">{item.label}</span>
+                <span className="text-base font-semibold break-words text-ink transition-colors group-hover:text-primary">
+                  {item.value}
                 </span>
-                <span className="min-w-0">
-                  <span className="block text-xs text-brand-muted">{item.label}</span>
-                  <span className="mt-0.5 block text-sm font-medium break-words text-ink">
-                    {item.value}
-                  </span>
-                  <span className="mt-0.5 block text-xs text-brand-muted">{item.hint}</span>
-                </span>
+                <span className="text-xs text-brand-muted">{item.hint}</span>
               </a>
-            )
-          })}
-        </div>
-      </Container>
-
-      <Container className="grid gap-10 lg:grid-cols-[minmax(0,1.1fr)_minmax(0,0.9fr)] lg:items-start">
-        <section className="border border-brand-line p-5 md:p-7">
-          <h2 className="text-xl font-bold text-ink">Écrire à l’équipe</h2>
-          <p className="mt-1 text-sm leading-6 text-brand-muted">
-            Une question sur une formation, un financement ou une candidature ? Le formulaire est
-            transmis directement au secrétariat.
-          </p>
-          <div className="mt-6">
-            <ContactForm />
+            ))}
           </div>
-        </section>
 
-        <div className="flex flex-col gap-6">
-          <section className="border border-brand-line">
-            <iframe
-              title={contactAccess.mapLabel}
-              src={mapEmbedUrl(settings.latitude, settings.longitude)}
-              className="h-64 w-full border-0 sm:h-72"
-              loading="lazy"
-              referrerPolicy="no-referrer-when-downgrade"
-              allowFullScreen
-            />
-            <div className="flex flex-col gap-4 p-5">
-              <div>
-                <h2 className="text-base font-bold text-ink">{contactAccess.title}</h2>
-                <address className="mt-1 text-sm leading-6 text-brand-muted not-italic">
-                  {settings.adresse}
-                </address>
-              </div>
-
-              <p className="text-sm leading-6 text-brand-muted">{contactAccess.description}</p>
-
-              <ul className="flex flex-col gap-1 text-sm leading-6 text-brand-muted">
-                {contactAccess.transport.map((item) => (
-                  <li key={item}>{item}</li>
-                ))}
-              </ul>
-
-              <div className="flex flex-col gap-2 sm:flex-row">
-                <ButtonLink href={itineraryUrl} size="sm" fullWidth className="sm:w-auto">
-                  Calculer mon itinéraire
-                </ButtonLink>
-                <ButtonLink
-                  href={mapUrl}
-                  variant="secondary"
-                  size="sm"
-                  fullWidth
-                  className="sm:w-auto"
-                >
-                  Ouvrir le plan
-                </ButtonLink>
-              </div>
-            </div>
-          </section>
-
-          <section className="border border-brand-line bg-brand-surface p-5">
-            <h2 className="text-base font-bold text-ink">{contactMeeting.title}</h2>
-            <p className="mt-1 text-sm leading-6 text-brand-muted">{contactMeeting.description}</p>
-            <ButtonLink
-              href={settings.infoMeetingUrl}
-              variant="secondary"
-              size="sm"
-              className="mt-4"
-            >
-              S’inscrire à la réunion
-            </ButtonLink>
-          </section>
-        </div>
-      </Container>
-
-      <Container>
-        <section className="flex flex-col gap-6">
-          <div className="flex flex-col gap-3 border-b border-brand-line pb-5 md:flex-row md:items-end md:justify-between">
-            <div className="max-w-3xl">
-              <h2 className="text-2xl font-bold text-ink md:text-3xl">Questions fréquentes</h2>
-              <p className="mt-2 text-sm leading-6 text-brand-muted">
-                Une réponse rapide aux questions les plus courantes avant de nous écrire.
+          <div className="grid gap-6 lg:grid-cols-[minmax(0,1.1fr)_minmax(0,0.9fr)] lg:items-start">
+            <section className="rounded-md border border-brand-line bg-white p-6 shadow-card md:p-8">
+              <h2 className="text-xl font-bold text-ink">Écrire à l’équipe</h2>
+              <p className="mt-1.5 text-sm leading-6 text-brand-muted">
+                Une question sur une formation, un financement ou une candidature ? Le formulaire
+                est transmis directement au secrétariat.
               </p>
+              <div className="mt-6">
+                <ContactForm />
+              </div>
+            </section>
+
+            <div className="flex flex-col gap-6">
+              <section className="overflow-hidden rounded-md border border-brand-line bg-white shadow-card">
+                <iframe
+                  title={contactAccess.mapLabel}
+                  src={mapEmbedUrl(settings.latitude, settings.longitude)}
+                  className="h-64 w-full border-0 sm:h-72"
+                  loading="lazy"
+                  referrerPolicy="no-referrer-when-downgrade"
+                  allowFullScreen
+                />
+                <div className="flex flex-col gap-4 p-5">
+                  <div>
+                    <h2 className="text-base font-bold text-ink">{contactAccess.title}</h2>
+                    <address className="mt-1 text-sm leading-6 text-brand-muted not-italic">
+                      {settings.adresse}
+                    </address>
+                  </div>
+
+                  <p className="text-sm leading-6 text-brand-muted">{contactAccess.description}</p>
+
+                  <ul className="flex flex-col gap-1 text-sm leading-6 text-brand-muted">
+                    {contactAccess.transport.map((item) => (
+                      <li key={item}>{item}</li>
+                    ))}
+                  </ul>
+
+                  <div className="flex flex-col gap-2 sm:flex-row">
+                    <ButtonLink href={itineraryUrl} size="sm" fullWidth className="sm:w-auto">
+                      Calculer mon itinéraire
+                    </ButtonLink>
+                    <ButtonLink
+                      href={mapUrl}
+                      variant="secondary"
+                      size="sm"
+                      fullWidth
+                      className="sm:w-auto"
+                    >
+                      Ouvrir le plan
+                    </ButtonLink>
+                  </div>
+                </div>
+              </section>
+
+              <section className="rounded-md bg-ink p-6 text-white shadow-lift">
+                <h2 className="text-base font-bold text-white">{contactMeeting.title}</h2>
+                <p className="mt-1.5 text-sm leading-6 text-white/70">
+                  {contactMeeting.description}
+                </p>
+                <ButtonLink
+                  href={settings.infoMeetingUrl}
+                  variant="light"
+                  size="sm"
+                  className="mt-4"
+                >
+                  S’inscrire à la réunion
+                </ButtonLink>
+              </section>
             </div>
-            <p className="text-sm text-brand-muted">Téléphone du lundi au vendredi</p>
           </div>
 
-          <FaqAccordion
-            items={getFaqItems(['prerequis', 'candidature', 'cpf', 'blocs', 'employeur'])}
-            defaultOpenId="candidature"
-          />
-        </section>
-      </Container>
+          <section className="mt-6 flex flex-col gap-6">
+            <SectionHeading
+              title="Questions fréquentes"
+              description="Une réponse rapide aux questions les plus courantes avant de nous écrire."
+            />
+            <FaqAccordion
+              items={getFaqItems(['prerequis', 'candidature', 'cpf', 'blocs', 'employeur'])}
+              defaultOpenId="candidature"
+            />
+          </section>
+        </Container>
+      </div>
     </div>
   )
 }

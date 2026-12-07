@@ -61,8 +61,8 @@ export function FormationsShowcase() {
   }
 
   return (
-    <section id="formations" className="scroll-mt-24 py-14 md:py-20">
-      <Container className="flex flex-col gap-7">
+    <section id="formations" className="scroll-mt-24 bg-brand-surface py-16 md:py-24">
+      <Container className="flex flex-col gap-8">
         <SectionHeading
           title="Nos formations"
           description="Des parcours certifiants reconnus par les entreprises, construits autour de projets réels et d’un accompagnement individualisé."
@@ -73,8 +73,11 @@ export function FormationsShowcase() {
           }
         />
 
-        <div className="flex flex-wrap items-center justify-between gap-3">
-          <div className="flex flex-wrap gap-2" aria-label="Filtrer par niveau">
+        <div className="flex flex-col gap-4 rounded-md border border-brand-line bg-white p-3 shadow-card sm:flex-row sm:items-center sm:justify-between">
+          <div
+            className="flex flex-wrap items-center gap-1"
+            aria-label="Filtrer les formations par niveau"
+          >
             {options.map((option) => {
               const isActive = option === level
 
@@ -85,10 +88,10 @@ export function FormationsShowcase() {
                   aria-pressed={isActive}
                   onClick={() => setLevel(option)}
                   className={[
-                    'rounded border px-3 py-1.5 text-xs font-medium transition-colors',
+                    'rounded px-3 py-2 text-xs font-semibold transition-colors',
                     isActive
-                      ? 'border-primary bg-primary text-white'
-                      : 'border-brand-line bg-white text-ink hover:border-slate-400',
+                      ? 'bg-primary text-white shadow-soft'
+                      : 'text-brand-muted hover:bg-brand-surface hover:text-ink',
                   ].join(' ')}
                 >
                   {option}
@@ -97,17 +100,17 @@ export function FormationsShowcase() {
             })}
           </div>
 
-          <div className="flex items-center gap-2">
+          <div className="flex items-center justify-between gap-3 border-t border-brand-line pt-3 sm:border-t-0 sm:pt-0">
             <span className="text-xs text-brand-muted" aria-live="polite">
               {visibleFormations.length}{' '}
               {visibleFormations.length > 1 ? 'parcours affichés' : 'parcours affiché'}
             </span>
-            <div className="flex gap-1">
+            <div className="flex gap-1.5">
               <button
                 type="button"
                 onClick={() => scrollBy(-1)}
                 disabled={!canScrollBack}
-                className="inline-flex size-8 items-center justify-center rounded border border-brand-line bg-white text-ink transition-colors hover:border-slate-400 disabled:pointer-events-none disabled:opacity-40"
+                className="inline-flex size-9 items-center justify-center rounded-md border border-brand-line bg-white text-ink transition-colors hover:border-slate-300 hover:bg-brand-surface disabled:pointer-events-none disabled:opacity-40"
                 aria-label="Afficher les formations précédentes"
               >
                 <ChevronLeft className="size-4" aria-hidden="true" />
@@ -116,7 +119,7 @@ export function FormationsShowcase() {
                 type="button"
                 onClick={() => scrollBy(1)}
                 disabled={!canScrollForward}
-                className="inline-flex size-8 items-center justify-center rounded border border-brand-line bg-white text-ink transition-colors hover:border-slate-400 disabled:pointer-events-none disabled:opacity-40"
+                className="inline-flex size-9 items-center justify-center rounded-md border border-brand-line bg-white text-ink transition-colors hover:border-slate-300 hover:bg-brand-surface disabled:pointer-events-none disabled:opacity-40"
                 aria-label="Afficher les formations suivantes"
               >
                 <ChevronRight className="size-4" aria-hidden="true" />
@@ -127,7 +130,7 @@ export function FormationsShowcase() {
 
         <div
           ref={scrollerRef}
-          className="scrollbar-none -mx-1 flex snap-x snap-mandatory gap-5 overflow-x-auto px-1 pb-1"
+          className="scrollbar-none -mx-1 flex snap-x snap-mandatory gap-5 overflow-x-auto px-1 pt-1 pb-4"
         >
           {visibleFormations.map((formation) => {
             const session = sessions.find((item) => item.formationSlug === formation.slug)
@@ -142,6 +145,13 @@ export function FormationsShowcase() {
             )
           })}
         </div>
+
+        {visibleFormations.length === 0 ? (
+          <p className="rounded-md border border-brand-line bg-white px-5 py-6 text-sm text-brand-muted shadow-card">
+            Aucun parcours ne correspond à ce niveau pour le moment. Consultez l’ensemble du
+            catalogue pour découvrir les prochaines ouvertures.
+          </p>
+        ) : null}
       </Container>
     </section>
   )
