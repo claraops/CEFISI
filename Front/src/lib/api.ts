@@ -63,14 +63,16 @@ export async function apiRequest<T>(path: string, options: RequestOptions = {}):
         headers['X-XSRF-TOKEN'] = token
       }
     }
-    if (body !== undefined) {
+    // FormData : le navigateur pose lui-même le Content-Type multipart avec sa frontière.
+    const isForm = body instanceof FormData
+    if (body !== undefined && !isForm) {
       headers['Content-Type'] = 'application/json'
     }
 
     const response = await fetch(`${env.apiBaseUrl}${path}`, {
       method,
       headers,
-      body: body === undefined ? undefined : JSON.stringify(body),
+      body: body === undefined ? undefined : isForm ? body : JSON.stringify(body),
       credentials: 'same-origin',
     })
 
@@ -122,4 +124,24 @@ export const api = {
     apiRequest<T>(path, { ...options, method: 'PATCH', body }),
   delete: <T = void>(path: string, options?: Omit<RequestOptions, 'method' | 'body'>) =>
     apiRequest<T>(path, { ...options, method: 'DELETE' }),
+}
+
+/** Télécharge un fichier protégé (cookie de session) puis déclenche l'enregistrement par le navigateur. */
+export async function downloadFile(path: string, fileName: string): Promise<void> {
+  let response: Response
+  try {
+    response = await fetch(`${env.apiBaseUrl}${path}`, { credentials: 'same-origin' })
+  } catch {
+    throw new ApiError(0, 'Le serveur est injoignable.')
+  }
+  if (!response.ok) {
+    const data = (await response.json().catch(() => null)) as { message?: string } | null
+    throw new ApiError(response.status, data?.message ?? 'Téléchargement impossible')
+  }
+  const url = URL.createObjectURL(await response.blob())
+  const link = document.createElement('a')
+  link.href = url
+  link.download = fileName
+  link.click()
+  URL.revokeObjectURL(url)
 }
