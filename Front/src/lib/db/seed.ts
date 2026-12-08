@@ -2,6 +2,7 @@
 import { teamMembers } from '@/data/equipe'
 import { formations } from '@/data/formations'
 import { contactDetails, sessions as sessionHighlights } from '@/data/home'
+import { defaultRolePermissions } from '@/lib/db/permissions'
 import type {
   Database,
   DocumentRecord,
@@ -14,7 +15,7 @@ import type {
   Utilisateur,
 } from '@/lib/db/types'
 
-export const DATABASE_VERSION = 2
+export const DATABASE_VERSION = 3
 
 const now = '2026-11-30T09:00:00.000Z'
 
@@ -549,6 +550,9 @@ export function createSeedDatabase(): Database {
       updatedAt: now,
     },
     journal: journal.map((entry) => ({ ...entry })),
+    droits: Object.fromEntries(
+      Object.entries(defaultRolePermissions).map(([role, list]) => [role, [...list]]),
+    ) as Database['droits'],
   }
 }
 

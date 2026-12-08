@@ -1,3 +1,4 @@
+import { lockedRole } from '@/lib/db/permissions'
 import { createSeedDatabase, DATABASE_VERSION } from '@/lib/db/seed'
 import type {
   Database,
@@ -8,9 +9,11 @@ import type {
   MessageRecord,
   MembreEquipe,
   Parametres,
+  Role,
   SessionRecord,
   Utilisateur,
 } from '@/lib/db/types'
+import { roleLabels } from '@/lib/db/types'
 
 const STORAGE_KEY = 'cefisi.database.v2'
 
@@ -39,6 +42,7 @@ function readStorage(): Database | null {
       ...seed,
       ...parsed,
       parametres: { ...seed.parametres, ...(parsed.parametres ?? {}) },
+      droits: { ...seed.droits, ...(parsed.droits ?? {}) },
       version: DATABASE_VERSION,
     }
   } catch {
@@ -288,6 +292,25 @@ export const dataStore = {
         updatedAt: new Date().toISOString(),
       },
     }))
+  },
+
+  // Droits par rôle ----------------------------------------------------------
+  /** Remplace les droits d'un rôle. Le super admin est verrouillé (il garde tous ses droits). */
+  setRolePermissions: (role: Role, codes: string[], acteurNom: string, acteurId?: string) => {
+    if (role === lockedRole) {
+      return false
+    }
+    const next = [...new Set(codes)].sort()
+    update((current) => ({ ...current, droits: { ...current.droits, [role]: next } }))
+    dataStore.addJournal({
+      type: 'systeme',
+      action: 'Droits modifiés',
+      cible: roleLabels[role],
+      acteurNom,
+      acteurId,
+      statut: 'succes',
+    })
+    return true
   },
 
   // Journal -----------------------------------------------------------------

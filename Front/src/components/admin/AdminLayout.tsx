@@ -13,6 +13,7 @@ import {
   LogOut,
   Menu,
   Settings,
+  ShieldCheck,
   Users,
   UsersRound,
   X,
@@ -21,7 +22,7 @@ import { Link, NavLink, Outlet, useLocation } from 'react-router-dom'
 import { assets } from '@/config/assets'
 import { landingForRole, useAuth } from '@/lib/auth/AuthProvider'
 import { useDatabase } from '@/lib/db/useDatabase'
-import { roleLabels } from '@/lib/db/types'
+import { roleLabels, type Role } from '@/lib/db/types'
 import { initials } from '@/lib/format'
 import { ScrollToTop } from '@/components/layout/ScrollToTop'
 import { Container } from '@/components/ui/Container'
@@ -34,11 +35,8 @@ type NavItem = {
   badge?: number
 }
 
-function buildNavItems(
-  variant: 'admin' | 'intranet',
-  isSuperAdmin: boolean,
-  unread: number,
-): NavItem[] {
+function buildNavItems(variant: 'admin' | 'intranet', role: Role, unread: number): NavItem[] {
+  const isSuperAdmin = role === 'super_admin'
   if (variant === 'intranet') {
     return [
       {
@@ -52,6 +50,16 @@ function buildNavItems(
         to: '/intranet/documents',
         icon: <FolderOpen className="size-4" />,
       },
+      ...(role === 'enseignant'
+        ? [
+            {
+              label: 'Messages',
+              to: '/intranet/messages',
+              icon: <Inbox className="size-4" />,
+              badge: unread,
+            },
+          ]
+        : []),
       {
         label: 'Catalogue de formations',
         to: '/formations',
@@ -79,10 +87,11 @@ function buildNavItems(
     { label: 'Utilisateurs', to: '/admin/utilisateurs', icon: <Users className="size-4" /> },
     { label: 'Équipe', to: '/admin/equipe', icon: <UsersRound className="size-4" /> },
     { label: 'Médias', to: '/admin/medias', icon: <ImageIcon className="size-4" /> },
-    { label: 'Paramètres', to: '/admin/parametres', icon: <Settings className="size-4" /> },
+    { label: 'Rôles et droits', to: '/admin/roles', icon: <ShieldCheck className="size-4" /> },
     ...(isSuperAdmin
-      ? [{ label: 'Historique', to: '/admin/historique', icon: <History className="size-4" /> }]
+      ? [{ label: 'Paramètres', to: '/admin/parametres', icon: <Settings className="size-4" /> }]
       : []),
+    { label: 'Historique', to: '/admin/historique', icon: <History className="size-4" /> },
   ]
 }
 
@@ -110,7 +119,7 @@ function SidebarContent({
   }
 
   const unread = database.messages.filter((message) => message.statut === 'nouveau').length
-  const navItems = buildNavItems(variant, user.role === 'super_admin', unread)
+  const navItems = buildNavItems(variant, user.role, unread)
   const isIntranet = variant === 'intranet'
 
   return (

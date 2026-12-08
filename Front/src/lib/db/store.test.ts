@@ -168,6 +168,19 @@ describe('magasin de données du back-office', () => {
     dataStore.reset()
     expect(dataStore.getSnapshot()).toEqual(createSeedDatabase())
   })
+
+  it('modifie les droits d’un rôle et verrouille le super admin', () => {
+    expect(dataStore.getSnapshot().droits.etudiant).toContain('DOCUMENTS:T')
+
+    const done = dataStore.setRolePermissions('etudiant', ['PAGES:V'], 'Test')
+    expect(done).toBe(true)
+    expect(dataStore.getSnapshot().droits.etudiant).toEqual(['PAGES:V'])
+    expect(dataStore.getSnapshot().journal[0]?.action).toBe('Droits modifiés')
+
+    const before = dataStore.getSnapshot().droits.super_admin
+    expect(dataStore.setRolePermissions('super_admin', [], 'Test')).toBe(false)
+    expect(dataStore.getSnapshot().droits.super_admin).toEqual(before)
+  })
 })
 
 function demoRoles() {

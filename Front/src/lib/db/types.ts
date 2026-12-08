@@ -180,4 +180,6 @@ export type Database = {
   medias: MediaRecord[]
   parametres: Parametres
   journal: JournalEntry[]
+  /** Droits par rôle (codes `FONCTIONNALITE:ACTION`), voir `lib/db/permissions.ts`. */
+  droits: Record<Role, string[]>
 }
