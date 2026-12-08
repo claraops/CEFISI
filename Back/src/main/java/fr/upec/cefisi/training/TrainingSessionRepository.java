@@ -8,5 +8,11 @@ import java.util.List;
 
 public interface TrainingSessionRepository extends JpaRepository<TrainingSession, Integer> {
 
-	List<TrainingSession> findByStartDateGreaterThanEqualOrderByStartDateAscIdAsc(LocalDate from, Pageable page);
+	List<TrainingSession> findByPublishedTrueAndStartDateGreaterThanEqualOrderByStartDateAscIdAsc(LocalDate from,
+			Pageable page);
+
+	List<TrainingSession> findByTrainingAndPublishedTrueAndStartDateGreaterThanEqualOrderByStartDateAscIdAsc(
+			Training training, LocalDate from);
+
+	boolean existsByTraining(Training training);
 }

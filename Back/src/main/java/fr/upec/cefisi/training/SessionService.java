@@ -32,7 +32,7 @@ public class SessionService {
 		if (size < 1 || size > MAX_LIMIT) {
 			throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "limit must be between 1 and " + MAX_LIMIT);
 		}
-		return sessions.findByStartDateGreaterThanEqualOrderByStartDateAscIdAsc(LocalDate.now(clock), PageRequest.of(0, size))
+		return sessions.findByPublishedTrueAndStartDateGreaterThanEqualOrderByStartDateAscIdAsc(LocalDate.now(clock), PageRequest.of(0, size))
 				.stream().map(NextSessionDto::of).toList();
 	}
 }
