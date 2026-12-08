@@ -244,7 +244,7 @@ export function DocumentsAdminPage({ variant = 'admin' }: { variant?: 'admin' | 
               <legend className="fieldset-legend">Visible par</legend>
               <div className="flex flex-wrap gap-x-4 gap-y-1">
                 {visibilityRoles.map((r) => (
-                  <label key={r.value} className="label cursor-pointer gap-2 text-base-content">
+                  <label key={r.value} className="label cursor-pointer whitespace-normal gap-2 text-base-content">
                     <input type="checkbox" className="checkbox checkbox-sm" checked={form.visibility.includes(r.value)} onChange={() => toggleRole(r.value)} />
                     {r.label}
                   </label>
@@ -252,7 +252,7 @@ export function DocumentsAdminPage({ variant = 'admin' }: { variant?: 'admin' | 
               </div>
               <p className="label">Un étudiant ne voit le document que s’il est inscrit à la formation du dossier.</p>
             </fieldset>
-            <label className="label cursor-pointer justify-start gap-3 text-base-content sm:col-span-2">
+            <label className="label cursor-pointer whitespace-normal justify-start gap-3 text-base-content sm:col-span-2">
               <Toggle checked={form.published} label="Publié" onChange={(v) => set('published', v)} /> Publié (sinon brouillon visible de vous et des administrateurs)
             </label>
           </div>

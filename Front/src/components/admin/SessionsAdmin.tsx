@@ -176,7 +176,7 @@ export function SessionsAdmin() {
             <Field label="Note" htmlFor="s-note" className="sm:col-span-2">
               <textarea id="s-note" className={textareaClassName} maxLength={255} value={form.note} onChange={(e) => set('note', e.target.value)} />
             </Field>
-            <label className="label cursor-pointer justify-start gap-3 text-base-content">
+            <label className="label cursor-pointer whitespace-normal justify-start gap-3 text-base-content">
               <Toggle checked={form.published} label="Publiée" onChange={(v) => set('published', v)} /> Publiée sur le site
             </label>
           </div>

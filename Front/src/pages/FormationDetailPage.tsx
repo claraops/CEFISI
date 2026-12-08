@@ -289,6 +289,11 @@ function FormationDetailContent({ formation }: FormationDetailContentProps) {
             <ButtonLink to="/contact" variant="inverse">
               Poser une question
             </ButtonLink>
+            {formation.brochureUrl ? (
+              <ButtonLink href={formation.brochureUrl} variant="inverse" target="_blank" rel="noopener noreferrer">
+                Télécharger la plaquette
+              </ButtonLink>
+            ) : null}
           </>
         }
       >

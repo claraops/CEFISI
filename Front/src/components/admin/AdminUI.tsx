@@ -132,22 +132,14 @@ export function Modal({
 
   return (
     <dialog open className="modal modal-open modal-bottom z-[80] sm:modal-middle" aria-label={title}>
-      <div className={['modal-box flex flex-col gap-4 p-0', size === 'lg' ? 'max-w-3xl' : 'max-w-xl'].join(' ')}>
-        <div className="sticky top-0 z-10 flex items-start justify-between gap-4 border-b border-base-300 bg-base-100 p-4 sm:p-5">
-          <div>
-            <h2 className="text-lg font-bold">{title}</h2>
-            {description ? <p className="mt-1 text-xs text-base-content/70">{description}</p> : null}
-          </div>
-          <button type="button" onClick={onClose} className="btn btn-ghost btn-sm btn-square" aria-label="Fermer">
-            <X className="size-4" aria-hidden="true" />
-          </button>
-        </div>
-        <div className="flex flex-col gap-4 px-4 sm:px-5">{children}</div>
-        {footer ? (
-          <div className="modal-action sticky bottom-0 mt-0 flex-wrap items-center justify-end gap-2 border-t border-base-300 bg-base-100 p-4">
-            {footer}
-          </div>
-        ) : null}
+      <div className={['modal-box', size === 'lg' ? 'max-w-3xl' : 'max-w-xl'].join(' ')}>
+        <button type="button" onClick={onClose} className="btn btn-sm btn-circle btn-ghost absolute top-3 right-3" aria-label="Fermer">
+          <X className="size-4" aria-hidden="true" />
+        </button>
+        <h3 className="pr-10 text-lg font-bold">{title}</h3>
+        {description ? <p className="pt-1 text-sm text-base-content/70">{description}</p> : null}
+        <div className="flex flex-col gap-4 py-4">{children}</div>
+        {footer ? <div className="modal-action mt-0 flex-wrap items-center">{footer}</div> : null}
       </div>
       <button type="button" className="modal-backdrop" aria-label="Fermer" onClick={onClose} />
     </dialog>
@@ -172,10 +164,10 @@ export function Field({
   className?: string
 }) {
   return (
-    <fieldset className={['fieldset p-0', className].filter(Boolean).join(' ')}>
-      <label htmlFor={htmlFor} className="fieldset-legend">
-        {label}
-      </label>
+    <fieldset className={['fieldset min-w-0 p-0', className].filter(Boolean).join(' ')}>
+      <legend className="fieldset-legend">
+        <label htmlFor={htmlFor}>{label}</label>
+      </legend>
       {children}
       {hint ? <p className="label whitespace-normal">{hint}</p> : null}
     </fieldset>

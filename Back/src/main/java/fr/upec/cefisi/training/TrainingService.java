@@ -28,8 +28,11 @@ public class TrainingService {
 	private final AuditService audit;
 	private final Clock clock;
 
+	private final fr.upec.cefisi.document.MediaLinks links;
+
 	public TrainingService(TrainingRepository trainings, TrainingSessionRepository sessions,
-			EnrollmentRepository enrollments, AuditService audit, Clock clock) {
+			EnrollmentRepository enrollments, AuditService audit, Clock clock, fr.upec.cefisi.document.MediaLinks links) {
+		this.links = links;
 		this.trainings = trainings;
 		this.sessions = sessions;
 		this.enrollments = enrollments;
@@ -66,6 +69,7 @@ public class TrainingService {
 		if (trainings.existsBySlug(slug)) {
 			throw new ResponseStatusException(HttpStatus.CONFLICT, "This slug is already used");
 		}
+		links.requirePublic(form.brochure());
 		Training training = new Training(form.title().trim(), slug, form.level().trim());
 		training.apply(form, LocalDateTime.now(clock));
 		trainings.save(training);
@@ -76,6 +80,7 @@ public class TrainingService {
 	@Transactional
 	public TrainingDto update(String slug, TrainingForm form) {
 		Training training = trainings.findBySlug(slug).orElseThrow(this::notFound);
+		links.requirePublic(form.brochure());
 		String before = snapshot(training);
 		training.apply(form, LocalDateTime.now(clock));
 		audit.record("TRAINING_UPDATED", "training", slug, training.getTitle(), before, snapshot(training));
@@ -112,7 +117,7 @@ public class TrainingService {
 				t.getDescription(), t.getLevel(), t.getLevelBadge(), t.getDuration(), t.getDurationBadge(),
 				t.getPrice(), t.getFunding(), t.getCertification(), t.getObjectives(), t.getTargetAudience(),
 				t.getPrerequisites(), t.getOutcomes(), t.getEvaluation(), t.getBlocks(), t.getCoverAccent(),
-				t.isFeatured(), t.isPublished(), upcoming.isEmpty() ? "SOON" : "OPEN", t.getUpdatedAt(), upcoming);
+				t.getBrochure(), t.isFeatured(), t.isPublished(), upcoming.isEmpty() ? "SOON" : "OPEN", t.getUpdatedAt(), upcoming);
 	}
 
 	private SessionLiteDto toLite(TrainingSession s) {

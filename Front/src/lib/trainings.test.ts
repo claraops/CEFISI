@@ -5,7 +5,7 @@ const base: ApiTraining = {
   id: 1, slug: 'cda', title: 'CDA', shortTitle: null, tagline: null, description: null, level: 'RNCP 6',
   levelBadge: null, duration: null, durationBadge: null, price: null, funding: null, certification: null,
   objectives: [], targetAudience: [], prerequisites: [], outcomes: [], evaluation: [], blocks: [],
-  coverAccent: 'sky', featured: false, published: true, status: 'SOON', updatedAt: null, sessions: [],
+  coverAccent: 'sky', brochure: null, featured: false, published: true, status: 'SOON', updatedAt: null, sessions: [],
 }
 
 describe('trainings', () => {

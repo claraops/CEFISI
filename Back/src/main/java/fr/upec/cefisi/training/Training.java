@@ -39,6 +39,9 @@ public class Training {
 	@Column(columnDefinition = "TEXT")
 	private String description;
 
+	@Column(name = "brochure_path", length = 255)
+	private String brochure;
+
 	@Column(name = "level_badge", length = 80)
 	private String levelBadge;
 
@@ -125,6 +128,7 @@ public class Training {
 				: form.blocks().stream().map(b -> new FormationBlock(b.id(), b.title().trim(),
 						b.description() == null ? "" : b.description().trim())).toList();
 		this.coverAccent = form.coverAccent() == null ? "sky" : form.coverAccent();
+		this.brochure = blankToNull(form.brochure());
 		this.featured = Boolean.TRUE.equals(form.featured());
 		this.published = Boolean.TRUE.equals(form.published());
 		this.updatedAt = now;
@@ -225,6 +229,10 @@ public class Training {
 
 	public String getCoverAccent() {
 		return coverAccent;
+	}
+
+	public String getBrochure() {
+		return brochure;
 	}
 
 	public boolean isFeatured() {

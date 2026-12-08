@@ -23,7 +23,10 @@ public class TeamService {
 	private final TeamMemberRepository members;
 	private final AuditService audit;
 
-	public TeamService(TeamMemberRepository members, AuditService audit) {
+	private final fr.upec.cefisi.document.MediaLinks links;
+
+	public TeamService(TeamMemberRepository members, AuditService audit, fr.upec.cefisi.document.MediaLinks links) {
+		this.links = links;
 		this.members = members;
 		this.audit = audit;
 	}
@@ -40,6 +43,7 @@ public class TeamService {
 
 	@Transactional
 	public TeamMemberDto create(TeamForm form) {
+		links.requirePublic(form.photo());
 		int next = members.findAll().stream().mapToInt(TeamMember::getSortOrder).max().orElse(0) + 1;
 		TeamMember member = members.save(TeamMember.create(form, next));
 		audit.record("TEAM_MEMBER_CREATED", "team-member", String.valueOf(member.getId()), member.getName(), null,
@@ -49,6 +53,7 @@ public class TeamService {
 
 	@Transactional
 	public TeamMemberDto update(Integer id, TeamForm form) {
+		links.requirePublic(form.photo());
 		TeamMember member = find(id);
 		String before = snapshot(member);
 		member.apply(form);

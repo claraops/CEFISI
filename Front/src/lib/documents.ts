@@ -120,9 +120,10 @@ export type ApiMedia = {
   type: string
   fileSize: number
   createdAt: string
+  publicAccess: boolean
 }
 
-export type MediaForm = { name: string; category: string }
+export type MediaForm = { name: string; category: string; publicAccess: boolean }
 
 export const mediaApi = {
   list: () => api.get<ApiMedia[]>('/admin/media'),

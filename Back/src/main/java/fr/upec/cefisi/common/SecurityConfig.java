@@ -109,7 +109,7 @@ public class SecurityConfig {
 								"/api/auth/reset-password", "/api/contact-messages")
 						.permitAll()
 						.requestMatchers(HttpMethod.GET, "/api/auth/csrf", "/api/trainings/**", "/api/team-members",
-								"/api/pages/**", "/api/settings/public", "/api/sessions/next")
+								"/api/pages/**", "/api/settings/public", "/api/sessions/next", "/api/media/*")
 						.permitAll()
 						.anyRequest().authenticated())
 				.exceptionHandling(e -> e.authenticationEntryPoint(JsonErrorHandlers.ENTRY_POINT)

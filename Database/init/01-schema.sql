@@ -155,6 +155,7 @@ CREATE TABLE media (
    file_size BIGINT NOT NULL DEFAULT 0,
    created_at TIMESTAMP NOT NULL DEFAULT now(),
    id_author INT NOT NULL,
+   is_public BOOLEAN NOT NULL DEFAULT false,
    PRIMARY KEY (id_media),
    CONSTRAINT fk_media_author FOREIGN KEY (id_author) REFERENCES app_user (id_user)
 );
