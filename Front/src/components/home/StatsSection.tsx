@@ -1,9 +1,16 @@
 ﻿import { assets } from '@/config/assets'
-import { keyStats } from '@/data/home'
+import { usePublicSettings } from '@/lib/publicSettings'
 import { Container } from '@/components/ui/Container'
 import { SectionHeading } from '@/components/ui/SectionHeading'
 
 export function StatsSection() {
+  const settings = usePublicSettings()
+  const keyStats = settings.data?.keyFigures ?? []
+
+  if (settings.status === 'ready' && keyStats.length === 0) {
+    return null
+  }
+
   return (
     <section id="chiffres-cles" className="scroll-mt-24 bg-ink py-10 text-white md:py-12">
       <Container className="flex flex-col gap-8">
@@ -15,6 +22,24 @@ export function StatsSection() {
 
         <div className="grid gap-8 lg:grid-cols-[1fr_1fr] lg:items-start lg:gap-12">
           <dl className="grid gap-x-8 gap-y-8 sm:grid-cols-2">
+            {settings.status === 'loading'
+              ? Array.from({ length: 4 }).map((_, index) => (
+                  <div
+                    key={index}
+                    className="border-t border-white/20 pt-5"
+                    role="status"
+                    aria-label="Chargement des chiffres clés"
+                  >
+                    <div className="skeleton h-12 w-2/3 bg-white/15" />
+                    <div className="skeleton mt-3 h-4 w-full bg-white/15" />
+                  </div>
+                ))
+              : null}
+            {settings.status === 'error' ? (
+              <p role="alert" className="text-sm text-white/80 sm:col-span-2">
+                Les chiffres clés sont momentanément indisponibles.
+              </p>
+            ) : null}
             {keyStats.map((stat) => (
               <div key={`${stat.label}-${stat.detail}`} className="border-t border-white/20 pt-5">
                 <dd className="text-4xl font-bold tracking-tight md:text-5xl">{stat.value}</dd>

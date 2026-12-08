@@ -1,34 +1,37 @@
-﻿import { useState } from 'react'
 import { Link } from 'react-router-dom'
-import { usePublishedFormations, usePublishedSessions } from '@/lib/content'
+import { api } from '@/lib/api'
 import { formatDate } from '@/lib/format'
-import type { SessionMode } from '@/lib/db/types'
-import { ButtonLink } from '@/components/ui/Button'
+import { sessionStatusLabel, type ApiNextSession } from '@/lib/home'
+import { useAsync } from '@/lib/useAsync'
+import { Button, ButtonLink } from '@/components/ui/Button'
 import { Container } from '@/components/ui/Container'
 import { SectionHeading } from '@/components/ui/SectionHeading'
 
-const allModes = 'Toutes les modalités'
-const modes: Array<SessionMode | typeof allModes> = [
-  allModes,
-  'Présentiel',
-  'Hybride',
-  'Distanciel',
-]
+const loadSessions = () => api.get<ApiNextSession[]>('/sessions/next')
+
+function SessionsSkeleton() {
+  return (
+    <div
+      className="flex flex-col gap-2 rounded-md border border-brand-line bg-white p-4 shadow-card"
+      role="status"
+      aria-label="Chargement des prochaines rentrées"
+    >
+      {Array.from({ length: 3 }).map((_, index) => (
+        <div key={index} className="skeleton h-12 w-full" />
+      ))}
+    </div>
+  )
+}
 
 export function SessionsTable() {
-  const formations = usePublishedFormations()
-  const sessions = usePublishedSessions()
-  const [mode, setMode] = useState<SessionMode | typeof allModes>(allModes)
-
-  const filteredSessions =
-    mode === allModes ? sessions : sessions.filter((session) => session.mode === mode)
+  const sessions = useAsync(loadSessions)
 
   return (
     <section id="rentrees" className="scroll-mt-24 py-10 md:py-12">
       <Container className="flex flex-col gap-6">
         <SectionHeading
           title="Prochaines rentrées"
-          description="Les dates et modalités des prochaines sessions. Les places indiquées sont mises à jour au fil des inscriptions."
+          description="Les dates des prochaines sessions et l’état du recrutement."
           actions={
             <ButtonLink to="/contact" variant="secondary">
               Poser une question
@@ -36,39 +39,39 @@ export function SessionsTable() {
           }
         />
 
-        <div className="flex flex-col gap-3 rounded-md border border-brand-line bg-brand-surface p-2 sm:flex-row sm:items-center sm:justify-between">
-          <div className="flex flex-wrap gap-1" aria-label="Filtrer les sessions par modalité">
-            {modes.map((option) => {
-              const isActive = option === mode
+        {sessions.status === 'loading' ? <SessionsSkeleton /> : null}
 
-              return (
-                <button
-                  key={option}
-                  type="button"
-                  aria-pressed={isActive}
-                  onClick={() => setMode(option)}
-                  className={[
-                    'rounded px-3 py-2 text-xs font-semibold transition-colors',
-                    isActive
-                      ? 'bg-white text-primary shadow-soft'
-                      : 'text-brand-muted hover:bg-white/60 hover:text-ink',
-                  ].join(' ')}
-                >
-                  {option}
-                </button>
-              )
-            })}
+        {sessions.status === 'error' ? (
+          <div role="alert" className="alert alert-error alert-soft items-start text-sm">
+            <div className="flex flex-col gap-2">
+              <span>Impossible de charger les prochaines rentrées pour le moment.</span>
+              <div>
+                <Button variant="secondary" size="sm" onClick={sessions.retry}>
+                  Réessayer
+                </Button>
+              </div>
+            </div>
           </div>
-          <p className="px-2 text-xs text-brand-muted sm:px-0" aria-live="polite">
-            {filteredSessions.length}{' '}
-            {filteredSessions.length > 1 ? 'sessions programmées' : 'session programmée'}
-          </p>
-        </div>
+        ) : null}
 
-        {filteredSessions.length > 0 ? (
+        {sessions.status === 'ready' && sessions.data.length === 0 ? (
+          <div className="rounded-md border border-brand-line bg-white px-6 py-12 text-center shadow-card">
+            <h3 className="text-lg font-bold text-ink">Aucune rentrée programmée pour le moment</h3>
+            <p className="mx-auto mt-2 max-w-md text-sm leading-6 text-brand-muted">
+              De nouvelles dates sont publiées régulièrement. Écrivez-nous pour être prévenu de la
+              prochaine ouverture.
+            </p>
+            <ButtonLink to="/contact" className="mt-5">
+              Nous contacter
+            </ButtonLink>
+          </div>
+        ) : null}
+
+        {sessions.status === 'ready' && sessions.data.length > 0 ? (
           <div className="overflow-hidden rounded-md border border-brand-line bg-white shadow-card">
             <div className="overflow-x-auto">
-              <table className="w-full min-w-[760px] text-left text-sm">
+              <table className="w-full min-w-[40rem] text-left text-sm">
+                <caption className="sr-only">Prochaines rentrées</caption>
                 <thead className="bg-ink text-white">
                   <tr>
                     <th scope="col" className="px-5 py-3.5 text-xs font-semibold text-white/70">
@@ -78,72 +81,61 @@ export function SessionsTable() {
                       Formation
                     </th>
                     <th scope="col" className="px-5 py-3.5 text-xs font-semibold text-white/70">
-                      Modalité
+                      Lieu
                     </th>
                     <th scope="col" className="px-5 py-3.5 text-xs font-semibold text-white/70">
-                      Places
+                      Recrutement
                     </th>
-                    <th scope="col" className="px-5 py-3.5 text-right text-xs font-semibold text-white/70">
+                    <th
+                      scope="col"
+                      className="px-5 py-3.5 text-right text-xs font-semibold text-white/70"
+                    >
                       Détail
                     </th>
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-brand-line">
-                  {filteredSessions.map((session) => {
-                    const formation = formations.find(
-                      (item) => item.slug === session.formationSlug,
-                    )
-                    const remaining = Math.max(0, session.places - session.inscrits)
-                    const placesLabel =
-                      session.statut === 'ouverte'
-                        ? `${remaining} ${remaining > 1 ? 'places restantes' : 'place restante'}`
-                        : session.statut === 'complete'
-                          ? 'Complet'
-                          : 'Liste d’attente'
-
-                    return (
-                      <tr key={session.id} className="transition-colors hover:bg-brand-surface">
-                        <td className="px-5 py-4 whitespace-nowrap font-semibold text-ink">
-                          {formatDate(session.date)}
-                        </td>
-                        <td className="px-5 py-4">
-                          {formation ? (
-                            <Link
-                              to={`/formations/${formation.slug}`}
-                              className="font-medium text-ink transition-colors hover:text-primary"
-                            >
-                              {formation.shortTitle}
-                            </Link>
-                          ) : (
-                            <span className="font-medium text-ink">{session.label}</span>
-                          )}
-                        </td>
-                        <td className="px-5 py-4 text-brand-muted">{session.mode}</td>
-                        <td className="px-5 py-4">
-                          <span
-                            className={[
-                              'inline-flex rounded px-2 py-1 text-xs font-semibold',
-                              session.statut === 'ouverte'
-                                ? 'bg-sky-soft text-primary'
-                                : 'bg-brand-surface text-brand-muted',
-                            ].join(' ')}
-                          >
-                            {placesLabel}
-                          </span>
-                        </td>
-                        <td className="px-5 py-4 text-right">
-                          {formation ? (
-                            <Link
-                              to={`/formations/${formation.slug}`}
-                              className="text-xs font-semibold text-primary hover:underline"
-                            >
-                              Voir la fiche
-                            </Link>
-                          ) : null}
-                        </td>
-                      </tr>
-                    )
-                  })}
+                  {sessions.data.map((session) => (
+                    <tr key={session.id} className="transition-colors hover:bg-brand-surface">
+                      <td className="px-5 py-4 font-semibold whitespace-nowrap text-ink">
+                        {formatDate(session.startDate)}
+                      </td>
+                      <td className="px-5 py-4">
+                        <Link
+                          to={`/formations/${session.training.slug}`}
+                          className="font-medium text-ink transition-colors hover:text-primary"
+                        >
+                          {session.training.title}
+                        </Link>
+                        <span className="block text-xs text-brand-muted">
+                          {session.training.level}
+                        </span>
+                      </td>
+                      <td className="px-5 py-4 text-brand-muted">
+                        {session.location ?? 'À préciser'}
+                      </td>
+                      <td className="px-5 py-4">
+                        <span
+                          className={[
+                            'inline-flex rounded px-2 py-1 text-xs font-semibold',
+                            session.status === 'OPEN'
+                              ? 'bg-sky-soft text-primary'
+                              : 'bg-brand-surface text-brand-muted',
+                          ].join(' ')}
+                        >
+                          {sessionStatusLabel(session.status)}
+                        </span>
+                      </td>
+                      <td className="px-5 py-4 text-right">
+                        <Link
+                          to={`/formations/${session.training.slug}`}
+                          className="text-xs font-semibold text-primary hover:underline"
+                        >
+                          Voir la fiche
+                        </Link>
+                      </td>
+                    </tr>
+                  ))}
                 </tbody>
               </table>
             </div>
@@ -152,15 +144,7 @@ export function SessionsTable() {
               organisé avec l’équipe pédagogique.
             </p>
           </div>
-        ) : (
-          <div className="rounded-md border border-brand-line bg-white px-6 py-12 text-center shadow-card">
-            <h3 className="text-lg font-bold text-ink">Aucune session pour cette modalité</h3>
-            <p className="mx-auto mt-2 max-w-md text-sm leading-6 text-brand-muted">
-              Choisissez une autre modalité ou consultez le catalogue pour connaître les prochaines
-              ouvertures.
-            </p>
-          </div>
-        )}
+        ) : null}
       </Container>
     </section>
   )

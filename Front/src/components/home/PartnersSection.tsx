@@ -1,6 +1,8 @@
 import { useEffect, useState } from 'react'
 import { X } from 'lucide-react'
-import { certificationLabels, partners } from '@/data/home'
+import { certificationLabels } from '@/data/home'
+import { partnerLogos } from '@/lib/home'
+import { usePublicSettings } from '@/lib/publicSettings'
 import { Container } from '@/components/ui/Container'
 
 type PartnerLogo = {
@@ -10,10 +12,13 @@ type PartnerLogo = {
   height: number
 }
 
-const allLogos: PartnerLogo[] = [...partners, ...certificationLabels]
-
 export function PartnersSection() {
   const [activeLogo, setActiveLogo] = useState<PartnerLogo | null>(null)
+  const settings = usePublicSettings()
+  const allLogos: PartnerLogo[] = [
+    ...partnerLogos(settings.data?.partners ?? []),
+    ...certificationLabels,
+  ]
 
   useEffect(() => {
     if (!activeLogo) {

@@ -42,11 +42,15 @@ export function TeamPreviewSection() {
                 </span>
                 <div className="absolute inset-x-0 bottom-0 bg-ink/80 px-4 py-2.5">
                   <h3 className="text-[14px] leading-tight font-bold text-white">{member.name}</h3>
-                  <p className="mt-0.5 truncate text-[12px] leading-4 text-white/70">{member.role}</p>
+                  <p className="mt-0.5 truncate text-[12px] leading-4 text-white/70">
+                    {member.role}
+                  </p>
                 </div>
               </div>
               <div className="flex flex-1 items-start justify-between gap-2 p-4">
-                <p className="line-clamp-2 text-[12.5px] leading-5 text-brand-muted">{member.focus}</p>
+                <p className="line-clamp-2 text-[12.5px] leading-5 text-brand-muted">
+                  {member.focus}
+                </p>
                 <ChevronRight
                   className="mt-0.5 size-4 shrink-0 text-slate-300 transition-colors group-hover:text-primary"
                   aria-hidden="true"

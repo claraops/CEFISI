@@ -1,9 +1,12 @@
 ﻿import { useSettings } from '@/lib/content'
+import { usePublicSettings } from '@/lib/publicSettings'
 import { ButtonLink } from '@/components/ui/Button'
 import { Container } from '@/components/ui/Container'
 
 export function InfoMeetingSection() {
   const settings = useSettings()
+  const publicSettings = usePublicSettings()
+  const meetingUrl = publicSettings.data?.infoMeetingUrl || settings.infoMeetingUrl
 
   return (
     <section className="py-10 md:py-12">
@@ -19,7 +22,7 @@ export function InfoMeetingSection() {
                 présentation des parcours et un temps d’échange avec l’équipe pédagogique.
               </p>
               <div className="mt-1 flex flex-col gap-3 sm:flex-row">
-                <ButtonLink href={settings.infoMeetingUrl} variant="light">
+                <ButtonLink href={meetingUrl} variant="light">
                   S’inscrire à une réunion
                 </ButtonLink>
                 <ButtonLink to="/contact" variant="inverse">
@@ -37,7 +40,10 @@ export function InfoMeetingSection() {
                 <div>
                   <dt className="text-white/55">Téléphone</dt>
                   <dd className="mt-1 font-medium text-white">
-                    <a href={`tel:${settings.telephone.replace(/\s/g, '')}`} className="hover:underline">
+                    <a
+                      href={`tel:${settings.telephone.replace(/\s/g, '')}`}
+                      className="hover:underline"
+                    >
                       {settings.telephone}
                     </a>
                   </dd>

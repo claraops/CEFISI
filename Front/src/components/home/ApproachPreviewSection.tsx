@@ -11,10 +11,7 @@ export function ApproachPreviewSection() {
       <Container className="flex flex-col gap-8">
         <div className="grid gap-8 lg:grid-cols-[1fr_1fr] lg:items-center lg:gap-10">
           <div className="flex flex-col gap-6">
-            <SectionHeading
-              title="Notre approche"
-              description={approachMethod.paragraphs[0]}
-            />
+            <SectionHeading title="Notre approche" description={approachMethod.paragraphs[0]} />
 
             <div className="flex flex-col gap-5">
               {approachValues.map((value) => (
