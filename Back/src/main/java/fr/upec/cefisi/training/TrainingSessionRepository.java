@@ -15,4 +15,6 @@ public interface TrainingSessionRepository extends JpaRepository<TrainingSession
 			Training training, LocalDate from);
 
 	boolean existsByTraining(Training training);
+
+	List<TrainingSession> findAllByOrderByStartDateDescIdDesc();
 }
