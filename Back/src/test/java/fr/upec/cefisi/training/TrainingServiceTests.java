@@ -39,13 +39,16 @@ class TrainingServiceTests {
 	@Mock
 	private AuditService audit;
 
+	@Mock
+	private fr.upec.cefisi.document.MediaLinks links;
+
 	private TrainingService service() {
-		return new TrainingService(trainings, sessions, enrollments, audit, CLOCK);
+		return new TrainingService(trainings, sessions, enrollments, audit, CLOCK, links);
 	}
 
 	private static TrainingForm form(String title, String slug) {
 		return new TrainingForm(title, slug, "RNCP 6", null, null, null, null, null, null, null, null, null,
-				List.of(" goal "), List.of(), List.of(), List.of(), List.of(), List.of(), "sky", false, true);
+				List.of(" goal "), List.of(), List.of(), List.of(), List.of(), List.of(), "sky", null, false, true);
 	}
 
 	@Test

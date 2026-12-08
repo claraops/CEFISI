@@ -13,10 +13,10 @@ public final class TeamDtos {
 	}
 
 	/** Portrait: a bundled key (lowercase, digits, dashes) or an https URL, nothing else (no javascript:, no data:). */
-	static final String PHOTO = "^$|^[a-z0-9-]{1,80}$|^https://[^\\s\"'<>]{1,240}$";
+	static final String PHOTO = "^$|^[a-z0-9-]{1,80}$|^https://[^\\s\"'<>]{1,240}$|^media:[0-9]{1,9}$";
 
 	public record TeamForm(@NotBlank @Size(max = 100) String name, @NotBlank @Size(max = 100) String position,
-			@Size(max = 3000) String biography, @Pattern(regexp = PHOTO, message = "must be a portrait key or an https URL") @Size(max = 255) String photo,
+			@Size(max = 3000) String biography, @Pattern(regexp = PHOTO, message = "must be a portrait key, an https URL or media:{id}") @Size(max = 255) String photo,
 			@Size(max = 255) String focus, @Size(max = 12) List<@Size(max = 60) String> expertise, Boolean leadership,
 			Boolean published) {
 	}

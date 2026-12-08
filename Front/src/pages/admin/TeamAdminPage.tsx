@@ -10,6 +10,7 @@ import {
   fieldClassName,
   textareaClassName,
 } from '@/components/admin/AdminUI'
+import { PublicMediaSelect } from '@/components/admin/PublicMediaSelect'
 import { AsyncBoundary } from '@/components/ui/AsyncBoundary'
 import { useAsync } from '@/lib/useAsync'
 import { useMutation } from '@/lib/useMutation'
@@ -185,7 +186,8 @@ export function TeamAdminPage() {
             <Field label="Expertises" htmlFor="m-exp" hint="Séparées par des virgules.">
               <input id="m-exp" className={fieldClassName} value={form.expertise.join(', ')} onChange={(e) => set('expertise', e.target.value.split(',').map((v) => v.trim()).filter(Boolean))} />
             </Field>
-            <Field label="Portrait" htmlFor="m-photo" hint="Clé (michel-plasse) ou adresse https.">
+            <PublicMediaSelect id="m-media" label="Portrait depuis la bibliothèque" kind="image" value={form.photo.startsWith('media:') ? form.photo : ''} onChange={(ref) => set('photo', ref)} />
+            <Field label="Portrait" htmlFor="m-photo" hint="Clé (michel-plasse), adresse https ou media:identifiant.">
               <input id="m-photo" className={fieldClassName} maxLength={255} value={form.photo} onChange={(e) => set('photo', e.target.value)} />
             </Field>
             <label className="label cursor-pointer justify-start gap-3 text-base-content">

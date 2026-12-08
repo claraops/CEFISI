@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { ExternalLink, Layers, Pencil, Star, Trash2 } from 'lucide-react'
 import { Link } from 'react-router-dom'
 import { Field, EmptyState, Modal, Panel, Toggle, fieldClassName, selectClassName, textareaClassName } from '@/components/admin/AdminUI'
+import { PublicMediaSelect } from '@/components/admin/PublicMediaSelect'
 import { AsyncBoundary } from '@/components/ui/AsyncBoundary'
 import { Badge } from '@/components/ui/Badge'
 import { Button } from '@/components/ui/Button'
@@ -260,6 +261,7 @@ export function TrainingsAdmin({ createSignal }: { createSignal?: number }) {
 
             {section === 'publication' ? (
               <div className="grid gap-x-4 sm:grid-cols-2">
+                <PublicMediaSelect id="t-brochure" label="Plaquette (PDF public)" kind="pdf" className="sm:col-span-2" value={form.brochure} onChange={(ref) => set('brochure', ref)} />
                 <Field label="Couleur de couverture" htmlFor="t-accent" className="sm:col-span-2">
                   <select id="t-accent" className={selectClassName} value={form.coverAccent} onChange={(e) => set('coverAccent', e.target.value as TrainingForm['coverAccent'])}>
                     {accents.map((a) => <option key={a} value={a}>{a}</option>)}

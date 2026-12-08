@@ -27,8 +27,10 @@ public class MediaService {
 	private final FileStorage storage;
 	private final AuditService audit;
 	private final Clock clock;
+	private final MediaLinks links;
 
-	public MediaService(MediaRepository media, FileStorage storage, AuditService audit, Clock clock) {
+	public MediaService(MediaRepository media, FileStorage storage, AuditService audit, Clock clock, MediaLinks links) {
+		this.links = links;
 		this.media = media;
 		this.storage = storage;
 		this.audit = audit;
@@ -58,6 +60,7 @@ public class MediaService {
 		}
 		Media saved = media.save(new Media(form.name().trim(), stored, extension, form.category().trim(),
 				file.getSize(), userId, LocalDateTime.now(clock)));
+		saved.update(saved.getName(), saved.getCategory(), Boolean.TRUE.equals(form.publicAccess()));
 		audit.record("MEDIA_CREATED", "media", String.valueOf(saved.getId()), saved.getName());
 		return MediaDto.of(saved);
 	}
@@ -65,7 +68,10 @@ public class MediaService {
 	@Transactional
 	public MediaDto update(Integer id, MediaForm form) {
 		Media m = find(id);
-		m.rename(form.name().trim(), form.category().trim());
+		if (!Boolean.TRUE.equals(form.publicAccess()) && m.isPublicAccess() && links.isUsed(id)) {
+			throw new ResponseStatusException(HttpStatus.CONFLICT, "This media is used by a team member or a training, it must stay public");
+		}
+		m.update(form.name().trim(), form.category().trim(), Boolean.TRUE.equals(form.publicAccess()));
 		audit.record("MEDIA_UPDATED", "media", String.valueOf(id), m.getName());
 		return MediaDto.of(m);
 	}
@@ -73,6 +79,9 @@ public class MediaService {
 	@Transactional
 	public void delete(Integer id) {
 		Media m = find(id);
+		if (links.isUsed(id)) {
+			throw new ResponseStatusException(HttpStatus.CONFLICT, "This media is used by a team member or a training");
+		}
 		media.delete(m);
 		audit.record("MEDIA_DELETED", "media", String.valueOf(id), m.getName());
 		try {
@@ -88,6 +97,15 @@ public class MediaService {
 		Media m = find(id);
 		return new Download(new FileSystemResource(storage.resolve(m.getStoredName())),
 				FileKind.MEDIA.get(m.getType()).contentType(), m.getName() + "." + m.getType());
+	}
+
+	@Transactional(readOnly = true)
+	public Download publicFile(Integer id) {
+		Media m = find(id);
+		if (!m.isPublicAccess()) {
+			throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Media not found");
+		}
+		return file(id);
 	}
 
 	private Media find(Integer id) {

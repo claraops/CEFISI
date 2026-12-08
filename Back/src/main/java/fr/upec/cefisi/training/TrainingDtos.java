@@ -30,6 +30,7 @@ public final class TrainingDtos {
 			@Size(max = 20) List<@Size(max = 300) String> outcomes,
 			@Size(max = 20) List<@Size(max = 300) String> evaluation, @Size(max = 20) List<@Valid BlockForm> blocks,
 			@Pattern(regexp = "^(sky|teal|amber|violet)?$", message = "must be sky, teal, amber or violet") String coverAccent,
+			@Pattern(regexp = "^$|^media:[0-9]{1,9}$", message = "must be empty or media:{id}") String brochure,
 			Boolean featured, Boolean published) {
 
 		static TrainingForm of(Training t) {
@@ -38,7 +39,7 @@ public final class TrainingDtos {
 					t.getFunding(), t.getCertification(), t.getObjectives(), t.getTargetAudience(),
 					t.getPrerequisites(), t.getOutcomes(), t.getEvaluation(),
 					t.getBlocks().stream().map(b -> new BlockForm(b.id(), b.title(), b.description())).toList(),
-					t.getCoverAccent(), t.isFeatured(), t.isPublished());
+					t.getCoverAccent(), t.getBrochure(), t.isFeatured(), t.isPublished());
 		}
 	}
 
@@ -54,7 +55,7 @@ public final class TrainingDtos {
 			String description, String level, String levelBadge, String duration, String durationBadge, String price,
 			String funding, String certification, List<String> objectives, List<String> targetAudience,
 			List<String> prerequisites, List<String> outcomes, List<String> evaluation, List<FormationBlock> blocks,
-			String coverAccent, boolean featured, boolean published, String status, LocalDateTime updatedAt,
+			String coverAccent, String brochure, boolean featured, boolean published, String status, LocalDateTime updatedAt,
 			List<SessionLiteDto> sessions) {
 	}
 }

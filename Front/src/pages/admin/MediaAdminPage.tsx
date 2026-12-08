@@ -74,7 +74,7 @@ export function MediaAdminPage() {
         title="Médias"
         description="La bibliothèque d’images et de plaquettes PDF du site. Les SVG sont refusés par sécurité."
         actions={
-          <button type="button" className="btn btn-primary btn-sm" onClick={() => { setEditing(null); setForm({ name: '', category: 'General' }) }}>
+          <button type="button" className="btn btn-primary btn-sm" onClick={() => { setEditing(null); setForm({ name: '', category: 'General', publicAccess: false }) }}>
             <ImagePlus className="size-4" aria-hidden="true" />Ajouter un média
           </button>
         }
@@ -109,9 +109,10 @@ export function MediaAdminPage() {
                 <div className="card-body gap-1">
                   <h2 className="card-title truncate text-sm">{m.name}</h2>
                   <p className="text-xs opacity-70">{m.category} · {m.type.toUpperCase()} · {formatFileSize(m.fileSize)} · {formatDate(m.createdAt)}</p>
+                  <div><span className={['badge badge-sm', m.publicAccess ? 'badge-success badge-soft' : 'badge-ghost'].join(' ')}>{m.publicAccess ? 'Public' : 'Privé'}</span></div>
                   <div className="card-actions justify-end">
                     <button type="button" className="btn btn-ghost btn-square btn-sm" aria-label={`Télécharger ${m.name}`} disabled={download.saving} onClick={() => download.run(m)}><Download className="size-4" aria-hidden="true" /></button>
-                    <button type="button" className="btn btn-ghost btn-square btn-sm" aria-label={`Renommer ${m.name}`} onClick={() => { setEditing(m); setForm({ name: m.name, category: m.category }) }}><Pencil className="size-4" aria-hidden="true" /></button>
+                    <button type="button" className="btn btn-ghost btn-square btn-sm" aria-label={`Renommer ${m.name}`} onClick={() => { setEditing(m); setForm({ name: m.name, category: m.category, publicAccess: m.publicAccess }) }}><Pencil className="size-4" aria-hidden="true" /></button>
                     <button type="button" className="btn btn-ghost btn-square btn-sm text-error" aria-label={`Supprimer ${m.name}`} onClick={() => setToDelete(m)}><Trash2 className="size-4" aria-hidden="true" /></button>
                   </div>
                 </div>
@@ -145,6 +146,10 @@ export function MediaAdminPage() {
             ) : null}
             <Field label="Nom *" htmlFor="m-name"><input id="m-name" className={fieldClassName} maxLength={150} value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })} /></Field>
             <Field label="Catégorie *" htmlFor="m-cat"><input id="m-cat" className={fieldClassName} maxLength={50} value={form.category} onChange={(e) => setForm({ ...form, category: e.target.value })} /></Field>
+            <label className="label cursor-pointer justify-start gap-3 text-base-content sm:col-span-2">
+              <input type="checkbox" className="toggle toggle-primary" checked={form.publicAccess} onChange={(e) => setForm({ ...form, publicAccess: e.target.checked })} />
+              Public : accessible sans connexion, pour la plaquette d’une formation ou le portrait d’un membre
+            </label>
           </div>
         ) : null}
       </Modal>

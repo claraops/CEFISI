@@ -46,14 +46,15 @@ public final class DocumentDtos {
 			List<DocumentDto> documents, boolean canManage) {
 	}
 
-	public record MediaForm(@NotBlank @Size(max = 150) String name, @NotBlank @Size(max = 50) String category) {
+	public record MediaForm(@NotBlank @Size(max = 150) String name, @NotBlank @Size(max = 50) String category,
+			Boolean publicAccess) {
 	}
 
 	public record MediaDto(Integer id, String name, String category, String type, long fileSize,
-			LocalDateTime createdAt) {
+			LocalDateTime createdAt, boolean publicAccess) {
 
 		static MediaDto of(Media m) {
-			return new MediaDto(m.getId(), m.getName(), m.getCategory(), m.getType(), m.getFileSize(), m.getCreatedAt());
+			return new MediaDto(m.getId(), m.getName(), m.getCategory(), m.getType(), m.getFileSize(), m.getCreatedAt(), m.isPublicAccess());
 		}
 	}
 }

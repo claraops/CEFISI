@@ -1,3 +1,4 @@
+import { env } from '@/config/env'
 import { api } from '@/lib/api'
 import { assets, teamPhotos } from '@/config/assets'
 import { useAsync } from '@/lib/useAsync'
@@ -31,6 +32,7 @@ export type TeamView = {
 export function resolvePhoto(photo: string | null): string {
   if (!photo) return assets.logo
   if (photo.startsWith('https://')) return photo
+  if (photo.startsWith('media:')) return `${env.apiBaseUrl}/media/${photo.slice('media:'.length)}`
   return (teamPhotos as Record<string, string>)[photo] ?? assets.logo
 }
 

@@ -1,3 +1,4 @@
+import { env } from '@/config/env'
 import { api, ApiError } from '@/lib/api'
 import type { Formation } from '@/data/formations'
 import { formatDate, formatShortDate } from '@/lib/format'
@@ -36,6 +37,7 @@ export type ApiTraining = {
   evaluation: string[]
   blocks: { id: string; title: string; description: string }[]
   coverAccent: 'sky' | 'teal' | 'amber' | 'violet'
+  brochure: string | null
   featured: boolean
   published: boolean
   status: 'OPEN' | 'SOON'
@@ -44,6 +46,8 @@ export type ApiTraining = {
 }
 
 export type CatalogFormation = Formation & {
+  /** Adresse de la plaquette PDF publique, absente si aucune n'est liée. */
+  brochureUrl: string | null
   featured: boolean
   sessions: ApiSessionLite[]
 }
@@ -52,6 +56,7 @@ export function toFormation(t: ApiTraining): CatalogFormation {
   const next = t.sessions[0]
   const open = t.status === 'OPEN'
   return {
+    brochureUrl: t.brochure?.startsWith('media:') ? `${env.apiBaseUrl}/media/${t.brochure.slice('media:'.length)}` : null,
     slug: t.slug,
     title: t.title,
     shortTitle: t.shortTitle ?? t.title,
@@ -139,6 +144,7 @@ export type TrainingForm = {
   evaluation: string[]
   blocks: { id: string; title: string; description: string }[]
   coverAccent: ApiTraining['coverAccent']
+  brochure: string
   featured: boolean
   published: boolean
 }
@@ -164,6 +170,7 @@ export function toForm(t: ApiTraining): TrainingForm {
     evaluation: t.evaluation,
     blocks: t.blocks,
     coverAccent: t.coverAccent,
+    brochure: t.brochure ?? '',
     featured: t.featured,
     published: t.published,
   }
@@ -189,6 +196,7 @@ export const emptyTrainingForm: TrainingForm = {
   evaluation: [],
   blocks: [],
   coverAccent: 'sky',
+  brochure: '',
   featured: false,
   published: false,
 }

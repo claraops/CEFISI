@@ -223,4 +223,37 @@ class DocumentTests {
 	void mediaAcceptsPdfBrochures() throws Exception {
 		mockMvc.perform(withCsrf(upload("/api/admin/media", "{\"name\":\"Plaquette\",\"category\":\"Plaquettes\"}", "plaquette.pdf", PDF)).with(as(admin))).andExpect(status().isCreated());
 	}
+
+	@Autowired
+	private org.springframework.jdbc.core.JdbcTemplate jdbc;
+
+	private Integer newMedia(boolean publicAccess) throws Exception {
+		String body = mockMvc.perform(withCsrf(upload("/api/admin/media", "{\"name\":\"Logo\",\"category\":\"General\",\"publicAccess\":" + publicAccess + "}", "logo.png", PNG)).with(as(admin)))
+				.andExpect(status().isCreated()).andReturn().getResponse().getContentAsString();
+		return Integer.valueOf(body.replaceAll(".*\"id\":([0-9]+).*", "$1"));
+	}
+
+	private String mediaBody(boolean publicAccess) {
+		return "{\"name\":\"Logo\",\"category\":\"General\",\"publicAccess\":" + publicAccess + "}";
+	}
+
+	@Test
+	void mediaIsPrivateByDefaultAndServedWithoutLoginOnlyOnceMadePublic() throws Exception {
+		Integer id = newMedia(false);
+		mockMvc.perform(get("/api/media/" + id)).andExpect(status().isNotFound());
+		mockMvc.perform(withCsrf(org.springframework.test.web.servlet.request.MockMvcRequestBuilders.put("/api/admin/media/" + id).contentType(MediaType.APPLICATION_JSON).content(mediaBody(true))).with(as(admin))).andExpect(status().isOk());
+		mockMvc.perform(get("/api/media/" + id)).andExpect(status().isOk()).andExpect(header().string("X-Content-Type-Options", "nosniff"))
+				.andExpect(header().string("Content-Disposition", org.hamcrest.Matchers.startsWith("inline")));
+		mockMvc.perform(get("/api/media/999999")).andExpect(status().isNotFound());
+	}
+
+	@Test
+	void aMediaLinkedToATrainingCannotBeDeletedOrMadePrivate() throws Exception {
+		Integer id = newMedia(true);
+		jdbc.update("update training set brochure_path = ? where slug = ?", "media:" + id, "t-doc");
+		mockMvc.perform(withCsrf(delete("/api/admin/media/" + id)).with(as(admin))).andExpect(status().isConflict());
+		mockMvc.perform(withCsrf(org.springframework.test.web.servlet.request.MockMvcRequestBuilders.put("/api/admin/media/" + id).contentType(MediaType.APPLICATION_JSON).content(mediaBody(false))).with(as(admin))).andExpect(status().isConflict());
+		jdbc.update("update training set brochure_path = null where slug = ?", "t-doc");
+		mockMvc.perform(withCsrf(delete("/api/admin/media/" + id)).with(as(admin))).andExpect(status().isNoContent());
+	}
 }

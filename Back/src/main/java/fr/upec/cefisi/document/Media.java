@@ -39,6 +39,10 @@ public class Media {
 	@Column(name = "id_author", nullable = false)
 	private Integer authorId;
 
+	/** Off by default: only a media an admin explicitly publishes is served without login. */
+	@Column(name = "is_public", nullable = false)
+	private boolean publicAccess;
+
 	protected Media() {
 	}
 
@@ -53,9 +57,14 @@ public class Media {
 		this.createdAt = now;
 	}
 
-	public void rename(String name, String category) {
+	public void update(String name, String category, boolean publicAccess) {
 		this.name = name;
 		this.category = category;
+		this.publicAccess = publicAccess;
+	}
+
+	public boolean isPublicAccess() {
+		return publicAccess;
 	}
 
 	public Integer getId() {
