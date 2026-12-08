@@ -92,6 +92,7 @@ class HomeControllerTests {
 				.andExpect(jsonPath("$.applicationUrl").value("https://candidatures-cefisi.com"))
 				.andExpect(jsonPath("$.keyFigures.length()").value(4))
 				.andExpect(jsonPath("$.partners[0].name").value("France Travail"))
+				.andExpect(jsonPath("$.keyFigures[0].label").value("Taux de r\u00e9ussite et d'insertion \u00e0 6 mois"))
 				.andExpect(content().string(not(containsString("max-failures"))))
 				.andExpect(content().string(not(containsString("upload"))));
 	}
