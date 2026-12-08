@@ -15,6 +15,8 @@ public final class AuthDtos {
 
 	public record BlockedLoginDto(Integer userId, String username, String ipAddress, LocalDateTime blockedAt,
 			LocalDateTime blockedUntil) {
+	}
+
 	public record ForgotPasswordRequest(@NotBlank @Email String email) {
 	}
 
