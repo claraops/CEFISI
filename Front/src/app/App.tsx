@@ -69,8 +69,22 @@ export function App() {
             <Route path="utilisateurs" element={<UsersAdminPage />} />
             <Route path="equipe" element={<TeamAdminPage />} />
             <Route path="medias" element={<MediaAdminPage />} />
-            <Route path="parametres" element={<SettingsAdminPage />} />
-            <Route path="historique" element={<JournalAdminPage />} />
+            <Route
+              path="parametres"
+              element={
+                <RequireRole roles={['super_admin']}>
+                  <SettingsAdminPage />
+                </RequireRole>
+              }
+            />
+            <Route
+              path="historique"
+              element={
+                <RequireRole roles={['super_admin', 'admin']}>
+                  <JournalAdminPage />
+                </RequireRole>
+              }
+            />
           </Route>
 
           <Route
@@ -83,6 +97,14 @@ export function App() {
           >
             <Route index element={<IntranetHomePage />} />
             <Route path="documents" element={<DocumentsAdminPage variant="intranet" />} />
+            <Route
+              path="messages"
+              element={
+                <RequireRole roles={['enseignant']}>
+                  <MessagesAdminPage />
+                </RequireRole>
+              }
+            />
           </Route>
         </Routes>
       </BrowserRouter>

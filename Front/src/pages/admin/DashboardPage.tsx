@@ -98,12 +98,14 @@ export function DashboardPage() {
                 : 'Aucun nouveau message. Le site est à jour et les documents publiés sont accessibles.'}
             </p>
           </div>
-          <Link
-            to="/admin/parametres"
-            className="inline-flex w-fit items-center gap-1.5 rounded-full border border-white/20 bg-white/10 px-3 py-1.5 text-xs font-semibold text-white transition hover:bg-white/20"
-          >
-            Configurer le site
-          </Link>
+          {user?.role === 'super_admin' ? (
+            <Link
+              to="/admin/parametres"
+              className="inline-flex w-fit items-center gap-1.5 rounded-full border border-white/20 bg-white/10 px-3 py-1.5 text-xs font-semibold text-white transition hover:bg-white/20"
+            >
+              Configurer le site
+            </Link>
+          ) : null}
         </div>
       </div>
 
