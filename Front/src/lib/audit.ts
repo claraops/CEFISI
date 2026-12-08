@@ -26,6 +26,7 @@ export const targetTypeLabels: Record<string, string> = {
   content: 'Contenu',
   document: 'Document',
   training: 'Formation',
+  session: 'Rentrée',
 }
 
 export const actionLabels: Record<string, string> = {
@@ -36,6 +37,9 @@ export const actionLabels: Record<string, string> = {
   TRAINING_PUBLISHED: 'Formation publiée',
   TRAINING_UNPUBLISHED: 'Formation dépubliée',
   TRAINING_DELETED: 'Formation supprimée',
+  SESSION_CREATED: 'Rentrée créée',
+  SESSION_UPDATED: 'Rentrée modifiée',
+  SESSION_DELETED: 'Rentrée supprimée',
   USER_UNLOCKED: 'Compte débloqué',
   PASSWORD_RESET: 'Mot de passe réinitialisé',
   PASSWORD_RESET_REQUESTED: 'Réinitialisation demandée',

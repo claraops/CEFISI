@@ -99,6 +99,10 @@ Les tests Vitest tournent en environnement node (`src/**/*.test.ts`) : on teste 
 
 `lib/trainings.ts` charge `GET /api/trainings` (une requête partagée par le menu, l'accueil, la recherche et le catalogue) et `GET /api/trainings/{slug}`, puis `toFormation` adapte la réponse au type d'affichage `Formation` (statut `open` ou `soon`, prochaine rentrée, places restantes). Le catalogue, l'accueil et la fiche affichent un squelette, une erreur avec Réessayer ou un état vide. `components/admin/TrainingsAdmin.tsx` (onglet Formations de `/admin/contenus`) crée, modifie, publie, met à la une et supprime via `/api/admin/trainings` : l'écran attend la réponse du serveur avant de se rafraîchir.
 
+### Rentrées (back-office)
+
+`components/admin/SessionsAdmin.tsx` (onglet Rentrées de `/admin/contenus`) liste, crée, modifie et supprime via `/api/admin/sessions`. Les erreurs du serveur (capacité inférieure aux inscrits, dates incohérentes, rentrée avec inscrits) s'affichent dans la fenêtre. `ContentAdminPage` ne contient plus que les deux onglets.
+
 ## 10. Reste à brancher sur l'API
 
-Contenus (rentrées), documents, messages, utilisateurs, équipe, médias et configuration du site lisent encore le faux store (`lib/db`). Pour brancher une page : remplacer l'appel au store par `api.get` dans un `useEffect`, gérer chargement (skeleton), erreur et état vide comme dans `RolesAdminPage` ou `SecuritySettingsPage`, puis supprimer la partie correspondante du store et de `seed.ts`.
+Contenus, documents, messages, utilisateurs, équipe, médias et configuration du site lisent encore le faux store (`lib/db`). Pour brancher une page : remplacer l'appel au store par `api.get` dans un `useEffect`, gérer chargement (skeleton), erreur et état vide comme dans `RolesAdminPage` ou `SecuritySettingsPage`, puis supprimer la partie correspondante du store et de `seed.ts`.

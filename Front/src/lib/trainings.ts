@@ -221,3 +221,47 @@ export function availabilityLabel(session: ApiSessionLite): string {
   if (session.placesLeft === null) return 'Places disponibles'
   return `${session.placesLeft} ${session.placesLeft > 1 ? 'places restantes' : 'place restante'}`
 }
+
+export type AdminSession = {
+  id: number
+  trainingSlug: string
+  trainingTitle: string
+  startDate: string
+  endDate: string | null
+  location: string | null
+  status: 'OPEN' | 'WAITLIST' | 'FULL'
+  mode: 'ONSITE' | 'HYBRID' | 'REMOTE'
+  capacity: number
+  enrolled: number
+  note: string | null
+  published: boolean
+}
+
+export type SessionForm = {
+  trainingSlug: string
+  startDate: string
+  endDate: string
+  location: string
+  status: AdminSession['status']
+  mode: AdminSession['mode']
+  capacity: number
+  note: string
+  published: boolean
+}
+
+export const sessionAdmin = {
+  list: () => api.get<AdminSession[]>('/admin/sessions'),
+  create: (f: SessionForm) => api.post<AdminSession>('/admin/sessions', toBody(f)),
+  update: (id: number, f: SessionForm) => api.put<AdminSession>(`/admin/sessions/${id}`, toBody(f)),
+  remove: (id: number) => api.delete(`/admin/sessions/${id}`),
+}
+
+// Les champs date vides doivent partir en null, pas en chaîne vide.
+const toBody = (f: SessionForm) => ({ ...f, endDate: f.endDate || null })
+
+export const sessionStatusLabels: Record<AdminSession['status'], string> = {
+  OPEN: 'Ouverte',
+  WAITLIST: 'Liste d’attente',
+  FULL: 'Complète',
+}
+export const sessionModes: AdminSession['mode'][] = ['ONSITE', 'HYBRID', 'REMOTE']
