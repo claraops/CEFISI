@@ -9,6 +9,7 @@ import {
   History,
   Image as ImageIcon,
   Inbox,
+  LockKeyhole,
   LayoutDashboard,
   LogOut,
   Menu,
@@ -89,7 +90,10 @@ function buildNavItems(variant: 'admin' | 'intranet', role: Role, unread: number
     { label: 'Médias', to: '/admin/medias', icon: <ImageIcon className="size-4" /> },
     { label: 'Rôles et droits', to: '/admin/roles', icon: <ShieldCheck className="size-4" /> },
     ...(isSuperAdmin
-      ? [{ label: 'Paramètres', to: '/admin/parametres', icon: <Settings className="size-4" /> }]
+      ? [
+          { label: 'Configuration du site', to: '/admin/parametres', icon: <Settings className="size-4" /> },
+          { label: 'Paramètres et sécurité', to: '/admin/securite', icon: <LockKeyhole className="size-4" /> },
+        ]
       : []),
     { label: 'Historique', to: '/admin/historique', icon: <History className="size-4" /> },
   ]
