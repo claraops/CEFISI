@@ -6,6 +6,9 @@ import { env } from '@/config/env'
  */
 
 export const SESSION_EXPIRED_EVENT = 'cefisi:session-expired'
+/** Un 403 sur une lecture ou un 5xx : la page affiche Accès refusé ou Erreur serveur. */
+export const FORBIDDEN_EVENT = 'cefisi:forbidden'
+export const SERVER_ERROR_EVENT = 'cefisi:server-error'
 
 export class ApiError extends Error {
   readonly status: number
@@ -83,6 +86,14 @@ export async function apiRequest<T>(path: string, options: RequestOptions = {}):
 
     if (response.status === 401 && !quiet401 && typeof window !== 'undefined') {
       window.dispatchEvent(new Event(SESSION_EXPIRED_EVENT))
+    }
+
+    if (typeof window !== 'undefined') {
+      if (response.status === 403 && method === 'GET') {
+        window.dispatchEvent(new Event(FORBIDDEN_EVENT))
+      } else if (response.status >= 500) {
+        window.dispatchEvent(new Event(SERVER_ERROR_EVENT))
+      }
     }
 
     throw new ApiError(

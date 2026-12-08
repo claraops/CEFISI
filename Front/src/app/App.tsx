@@ -1,11 +1,14 @@
 import { BrowserRouter, Route, Routes } from 'react-router-dom'
 import { AuthProvider } from '@/lib/auth/AuthProvider'
+import { RouteErrorListener } from '@/lib/auth/RouteErrorListener'
 import { RequireRole } from '@/lib/auth/RequireRole'
 import { AdminLayout } from '@/components/admin/AdminLayout'
 import { Layout } from '@/components/layout/Layout'
 import { ApprochePage } from '@/pages/ApprochePage'
 import { ComingSoonPage } from '@/pages/ComingSoonPage'
 import { ContactPage } from '@/pages/ContactPage'
+import { ForgotPasswordPage } from '@/pages/admin/ForgotPasswordPage'
+import { ResetPasswordPage } from '@/pages/admin/ResetPasswordPage'
 import { ForbiddenPage, ServerErrorPage, SessionExpiredPage } from '@/pages/ErrorPages'
 import { EquipePage } from '@/pages/EquipePage'
 import { FormationDetailPage } from '@/pages/FormationDetailPage'
@@ -38,6 +41,7 @@ export function App() {
   return (
     <AuthProvider>
       <BrowserRouter>
+        <RouteErrorListener />
         <Routes>
           <Route element={<Layout />}>
             <Route index element={<HomePage />} />
@@ -55,14 +59,12 @@ export function App() {
             <Route path="403" element={<ForbiddenPage />} />
             <Route path="500" element={<ServerErrorPage />} />
             <Route path="session-expiree" element={<SessionExpiredPage />} />
-            <Route
-              path="admin/mot-de-passe-oublie"
-              element={<ComingSoonPage title="Mot de passe oublié" />}
-            />
             <Route path="*" element={<NotFoundPage />} />
           </Route>
 
           <Route path="admin/login" element={<LoginPage />} />
+          <Route path="admin/mot-de-passe-oublie" element={<ForgotPasswordPage />} />
+          <Route path="admin/reinitialiser-mot-de-passe" element={<ResetPasswordPage />} />
 
           <Route
             path="admin"

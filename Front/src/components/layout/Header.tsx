@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
-import { ChevronDown, Mail, MapPin, Menu, Phone, Search, UserRound, X } from 'lucide-react'
+import { ChevronDown, LogOut, Mail, MapPin, Menu, Phone, Search, UserRound, X } from 'lucide-react'
 import { Link, NavLink, useLocation } from 'react-router-dom'
 import { assets } from '@/config/assets'
 import { env } from '@/config/env'
@@ -29,7 +29,7 @@ export function Header() {
   const location = useLocation()
   const settings = useSettings()
   const formations = usePublishedFormations()
-  const { user } = useAuth()
+  const { user, logout } = useAuth()
 
   useEffect(() => {
     setIsOpen(false)
@@ -75,7 +75,11 @@ export function Header() {
   const closeMenu = () => setIsOpen(false)
   const closeFormations = () => setIsFormationsOpen(false)
   const accountHref = user ? landingForRole(user.role) : '/admin/login'
-  const accountLabel = user ? 'Mon espace' : 'Espace pro'
+  const accountLabel = user
+    ? user.role === 'super_admin' || user.role === 'admin'
+      ? 'Administration'
+      : 'Mon espace'
+    : 'Connexion'
   const isFormationsActive = location.pathname.startsWith('/formations')
 
   return (
@@ -280,6 +284,16 @@ export function Header() {
                 <UserRound className="size-4" aria-hidden="true" />
                 {accountLabel}
               </Link>
+              {user ? (
+                <button
+                  type="button"
+                  onClick={() => void logout()}
+                  className="inline-flex items-center gap-1.5 rounded px-2.5 py-2 text-sm font-semibold text-brand-ink transition-colors hover:bg-brand-surface hover:text-primary"
+                >
+                  <LogOut className="size-4" aria-hidden="true" />
+                  Déconnexion
+                </button>
+              ) : null}
               <ButtonLink href={env.candidatureUrl} size="sm">
                 Candidater
               </ButtonLink>
@@ -383,6 +397,19 @@ export function Header() {
                 <ButtonLink to={accountHref} variant="secondary" fullWidth onClick={closeMenu}>
                   {accountLabel}
                 </ButtonLink>
+                {user ? (
+                  <ButtonLink
+                    to="/"
+                    variant="secondary"
+                    fullWidth
+                    onClick={() => {
+                      closeMenu()
+                      void logout()
+                    }}
+                  >
+                    Déconnexion
+                  </ButtonLink>
+                ) : null}
                 <ButtonLink href={env.candidatureUrl} fullWidth onClick={closeMenu}>
                   Candidater
                 </ButtonLink>
