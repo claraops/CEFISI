@@ -8,6 +8,8 @@ import java.util.List;
 
 public interface FolderRepository extends JpaRepository<Folder, Integer> {
 
+	List<Folder> findAllByOrderByNameAsc();
+
 	@Query("select distinct f.training from Folder f where f.creatorId = :userId order by f.training.title")
 	List<Training> trainingsOf(@Param("userId") Integer userId);
 }

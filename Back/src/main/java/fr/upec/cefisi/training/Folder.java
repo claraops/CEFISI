@@ -48,4 +48,16 @@ public class Folder {
 	public Integer getId() {
 		return id;
 	}
+
+	public String getName() {
+		return name;
+	}
+
+	public Training getTraining() {
+		return training;
+	}
+
+	public Integer getCreatorId() {
+		return creatorId;
+	}
 }
