@@ -5,7 +5,8 @@ import { assets } from '@/config/assets'
 import { env } from '@/config/env'
 import { navigation } from '@/data/home'
 import { landingForRole, useAuth } from '@/lib/auth/AuthProvider'
-import { usePublishedFormations, useSettings } from '@/lib/content'
+import { useSettings } from '@/lib/content'
+import { usePublishedTrainings } from '@/lib/trainings'
 import { ButtonLink } from '@/components/ui/Button'
 import { Container } from '@/components/ui/Container'
 import { SiteSearch } from '@/components/layout/SiteSearch'
@@ -28,7 +29,7 @@ export function Header() {
   const dropdownRef = useRef<HTMLDivElement>(null)
   const location = useLocation()
   const settings = useSettings()
-  const formations = usePublishedFormations()
+  const formations = usePublishedTrainings().data ?? []
   const { user, logout } = useAuth()
 
   useEffect(() => {

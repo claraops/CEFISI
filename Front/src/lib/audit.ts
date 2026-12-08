@@ -25,11 +25,17 @@ export const targetTypeLabels: Record<string, string> = {
   user: 'Compte',
   content: 'Contenu',
   document: 'Document',
+  training: 'Formation',
 }
 
 export const actionLabels: Record<string, string> = {
   ROLE_PERMISSIONS_UPDATED: 'Droits d’un rôle modifiés',
   SETTING_UPDATED: 'Réglage modifié',
+  TRAINING_CREATED: 'Formation créée',
+  TRAINING_UPDATED: 'Formation modifiée',
+  TRAINING_PUBLISHED: 'Formation publiée',
+  TRAINING_UNPUBLISHED: 'Formation dépubliée',
+  TRAINING_DELETED: 'Formation supprimée',
   USER_UNLOCKED: 'Compte débloqué',
   PASSWORD_RESET: 'Mot de passe réinitialisé',
   PASSWORD_RESET_REQUESTED: 'Réinitialisation demandée',

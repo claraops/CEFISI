@@ -1,6 +1,6 @@
 import { Link } from 'react-router-dom'
 import { navigation } from '@/data/home'
-import { usePublishedFormations } from '@/lib/content'
+import { usePublishedTrainings } from '@/lib/trainings'
 import { usePageMeta } from '@/lib/usePageMeta'
 import { Container } from '@/components/ui/Container'
 import { PageHeader } from '@/components/ui/PageHeader'
@@ -11,7 +11,7 @@ export function SiteMapPage() {
     description: 'Retrouvez toutes les pages et formations du site CEFISI.',
   })
 
-  const formations = usePublishedFormations()
+  const formations = usePublishedTrainings().data ?? []
 
   const sections = [
     {

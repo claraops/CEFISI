@@ -1,28 +1,13 @@
-import type { Formation } from '@/data/formations'
-import type { SessionRecord } from '@/lib/db/types'
 import { formatShortDate } from '@/lib/format'
+import { availabilityLabel, modeLabel, type CatalogFormation } from '@/lib/trainings'
 import { Link } from 'react-router-dom'
 
 type FormationCardProps = {
-  formation: Formation
-  session?: SessionRecord
+  formation: CatalogFormation
 }
 
-function sessionAvailability(session: SessionRecord) {
-  const remaining = Math.max(0, session.places - session.inscrits)
-
-  if (session.statut === 'complete') {
-    return 'Complet'
-  }
-
-  if (session.statut === 'bientot') {
-    return 'Liste d’attente'
-  }
-
-  return `${remaining} ${remaining > 1 ? 'places restantes' : 'place restante'}`
-}
-
-export function FormationCard({ formation, session }: FormationCardProps) {
+export function FormationCard({ formation }: FormationCardProps) {
+  const session = formation.sessions[0]
   const isSoon = formation.status === 'soon'
 
   return (
@@ -51,7 +36,7 @@ export function FormationCard({ formation, session }: FormationCardProps) {
           <div>
             <dt className="text-brand-muted">Rentrée</dt>
             <dd className="mt-0.5 font-semibold text-ink">
-              {session ? formatShortDate(session.date) : formation.nextSessionShort}
+              {session ? formatShortDate(session.startDate) : formation.nextSessionShort}
             </dd>
           </div>
           <div>
@@ -62,8 +47,8 @@ export function FormationCard({ formation, session }: FormationCardProps) {
 
         {session ? (
           <p className="mt-3 flex items-center justify-between gap-3 text-xs text-brand-muted">
-            <span>{session.mode}</span>
-            <span className="font-medium text-ink">{sessionAvailability(session)}</span>
+            <span>{modeLabel(session.mode)}</span>
+            <span className="font-medium text-ink">{availabilityLabel(session)}</span>
           </p>
         ) : null}
 

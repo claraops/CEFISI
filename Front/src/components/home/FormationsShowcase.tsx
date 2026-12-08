@@ -1,6 +1,7 @@
 ﻿import { useEffect, useRef, useState } from 'react'
 import { ChevronLeft, ChevronRight } from 'lucide-react'
-import { usePublishedFormations, usePublishedSessions } from '@/lib/content'
+import { usePublishedTrainings } from '@/lib/trainings'
+import { CatalogState } from '@/components/formations/CatalogState'
 import { ButtonLink } from '@/components/ui/Button'
 import { Container } from '@/components/ui/Container'
 import { SectionHeading } from '@/components/ui/SectionHeading'
@@ -9,8 +10,8 @@ import { FormationCard } from '@/components/formations/FormationCard'
 const allLevels = 'Tous les niveaux'
 
 export function FormationsShowcase() {
-  const formations = usePublishedFormations()
-  const sessions = usePublishedSessions()
+  const catalog = usePublishedTrainings()
+  const formations = catalog.data ?? []
   const [level, setLevel] = useState(allLevels)
   const [canScrollBack, setCanScrollBack] = useState(false)
   const [canScrollForward, setCanScrollForward] = useState(false)
@@ -132,21 +133,22 @@ export function FormationsShowcase() {
           ref={scrollerRef}
           className="scrollbar-none -mx-1 flex snap-x snap-mandatory gap-5 overflow-x-auto px-1 pt-1 pb-4"
         >
+          {catalog.status !== 'ready' ? (
+            <CatalogState status={catalog.status} retry={catalog.retry} />
+          ) : null}
           {visibleFormations.map((formation) => {
-            const session = sessions.find((item) => item.formationSlug === formation.slug)
-
             return (
               <div
                 key={formation.slug}
                 className="w-[86%] shrink-0 snap-start sm:w-[47%] xl:w-[32%]"
               >
-                <FormationCard formation={formation} session={session} />
+                <FormationCard formation={formation} />
               </div>
             )
           })}
         </div>
 
-        {visibleFormations.length === 0 ? (
+        {catalog.status === 'ready' && visibleFormations.length === 0 ? (
           <p className="rounded-md border border-brand-line bg-white px-5 py-6 text-sm text-brand-muted shadow-card">
             Aucun parcours ne correspond à ce niveau pour le moment. Consultez l’ensemble du
             catalogue pour découvrir les prochaines ouvertures.

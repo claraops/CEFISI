@@ -2,7 +2,7 @@
 import { Link, useParams } from 'react-router-dom'
 import { env } from '@/config/env'
 import { getFaqItems } from '@/data/faq'
-import { useFormationBySlug, usePublishedSessions } from '@/lib/content'
+import { availabilityLabel, modeLabel, useTraining, type CatalogFormation } from '@/lib/trainings'
 import { formatDate } from '@/lib/format'
 import { usePageMeta } from '@/lib/usePageMeta'
 import { ButtonLink } from '@/components/ui/Button'
@@ -14,12 +14,37 @@ import { NotFoundPage } from '@/pages/NotFoundPage'
 
 export function FormationDetailPage() {
   const { slug } = useParams()
-  const formation = useFormationBySlug(slug)
+  const state = useTraining(slug)
+  const formation = state.data
 
   usePageMeta({
-    title: formation ? formation.shortTitle : 'Formation introuvable',
+    title: formation ? formation.shortTitle : 'Formation',
     description: formation?.tagline,
   })
+
+  if (state.status === 'loading') {
+    return (
+      <Container className="py-16" >
+        <div aria-busy="true" aria-label="Chargement de la formation" className="flex flex-col gap-4">
+          <div className="h-10 w-2/3 animate-pulse rounded bg-slate-100" />
+          <div className="h-64 animate-pulse rounded bg-slate-100" />
+        </div>
+      </Container>
+    )
+  }
+
+  if (state.status === 'error') {
+    return (
+      <Container className="py-16">
+        <div role="alert" className="rounded-md border border-brand-line bg-white px-6 py-10 text-center shadow-card">
+          <p className="text-sm text-ink">Impossible de charger cette formation pour le moment.</p>
+          <button type="button" onClick={state.retry} className="mt-4 text-sm font-semibold text-primary">
+            Réessayer
+          </button>
+        </div>
+      </Container>
+    )
+  }
 
   if (!formation) {
     return <NotFoundPage />
@@ -29,14 +54,12 @@ export function FormationDetailPage() {
 }
 
 type FormationDetailContentProps = {
-  formation: NonNullable<ReturnType<typeof useFormationBySlug>>
+  formation: CatalogFormation
 }
 
 function FormationDetailContent({ formation }: FormationDetailContentProps) {
   const isSoon = formation.status === 'soon'
-  const sessions = usePublishedSessions().filter(
-    (session) => session.formationSlug === formation.slug,
-  )
+  const sessions = formation.sessions
 
   const keyInfo = [
     { label: 'Durée', value: formation.duration },
@@ -348,24 +371,16 @@ function FormationDetailContent({ formation }: FormationDetailContentProps) {
                   <h3 className="text-sm font-bold text-ink">Rentrées programmées</h3>
                   <ul className="mt-2 flex flex-col gap-3">
                     {sessions.map((session) => {
-                      const remaining = Math.max(0, session.places - session.inscrits)
-                      const availability =
-                        session.statut === 'ouverte'
-                          ? `${remaining} ${remaining > 1 ? 'places restantes' : 'place restante'}`
-                          : session.statut === 'complete'
-                            ? 'Complet'
-                            : 'Liste d’attente'
-
                       return (
                         <li
                           key={session.id}
                           className="rounded-md bg-brand-surface px-3 py-2.5"
                         >
                           <p className="text-sm font-semibold text-ink">
-                            {formatDate(session.date)}
+                            {formatDate(session.startDate)}
                           </p>
                           <p className="mt-0.5 text-xs text-brand-muted">
-                            {session.mode}, {availability}
+                            {modeLabel(session.mode)}, {availabilityLabel(session)}
                           </p>
                         </li>
                       )
