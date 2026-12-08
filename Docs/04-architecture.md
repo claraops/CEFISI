@@ -204,6 +204,11 @@ Deux routes publiques, sans connexion, identiques pour tous les rôles :
 - `GET /api/sessions/next?limit=6` : prochaines rentrées, aujourd'hui compris, de la plus proche à la plus lointaine, jamais de session passée. `limit` entre 1 et 20 (6 par défaut), sinon 400. Liste vide `[]` quand aucune rentrée n'est programmée. Réponse : `[{"id", "startDate", "endDate", "location", "status", "training": {"id", "slug", "title", "level"}}]` avec `status` valant `OPEN`, `WAITLIST` ou `FULL` (colonne `recruitment_status`). Aucune donnée personnelle (pas d'inscrit).
 - `GET /api/settings/public` : `{"site": {name, tagline, email, phone, whatsapp, address, latitude, longitude, linkedinUrl, bannerActive, bannerText, maintenance}, "applicationUrl", "infoMeetingUrl", "keyFigures": [{"value", "label", "detail"}], "partners": [{"name", "logo"}]}`. Liste blanche : les réglages `login.*` et `upload.*` ne sont jamais exposés. Un JSON mal formé en base donne une liste vide, jamais une erreur 500.
 
+### Équipe (F4, F16)
+
+- `GET /api/team-members` : publique, membres publiés dans l'ordre d'affichage (`sortOrder`).
+- `GET/POST /api/admin/team-members`, `PUT/DELETE /api/admin/team-members/{id}`, `PUT /api/admin/team-members/order` (corps `{"ids": [...]}`, liste complète sans doublon sinon 400) : ADMIN et SUPER_ADMIN. Le portrait est une clé d'image livrée avec le site ou une URL `https://` ; `javascript:`, `data:` et `http:` sont refusés (400). Historisé (`TEAM_*`).
+
 ### Rentrées, back-office (F16)
 
 `GET/POST /api/admin/sessions`, `PUT/DELETE /api/admin/sessions/{id}` : ADMIN et SUPER_ADMIN. Champs : `trainingSlug`, `startDate`, `endDate`, `location`, `status` (`OPEN`, `WAITLIST`, `FULL`), `mode` (`ONSITE`, `HYBRID`, `REMOTE`), `capacity` (0 à 500), `note`, `published`. Règles : fin après le début (400), formation inconnue (400), capacité inférieure aux inscrits (409), suppression refusée s'il existe des inscriptions (409). Le nombre d'inscrits (`enrolled`) est calculé, jamais saisi. Historisé (`SESSION_*`).

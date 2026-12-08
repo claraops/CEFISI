@@ -161,6 +161,10 @@ Sans profil, le back utilise H2 en mémoire : c'est le cas des tests et de la CI
 
 `Training` (colonnes de contenu, listes en JSON via `StringListConverter`, programme via `FormationBlockListConverter`), `TrainingService` (catalogue public, CRUD admin, slug, statut `OPEN`/`SOON` dérivé des rentrées, audit avant et après), `TrainingController` (public) et `AdminTrainingController` (`@PreAuthorize` ADMIN et SUPER_ADMIN). Les DTO d'écriture utilisent des `Boolean` pour que `featured` et `published` absents valent faux.
 
+### Package `team`
+
+`TeamMember` (table `team_member`, expertises en JSON), `TeamService` (liste publique, CRUD, réordonnancement atomique qui exige la liste complète, audit avant et après), `TeamController` (public) et `AdminTeamController` (ADMIN, SUPER_ADMIN). Le portrait est validé par expression régulière : clé ou `https://` uniquement.
+
 ## 8. Décisions encore ouvertes
 
 - Limitation de débit sur `forgot-password` : pas faite, à ajouter si l'envoi d'e-mails devient un risque.
