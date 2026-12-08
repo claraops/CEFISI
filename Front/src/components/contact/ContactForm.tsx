@@ -3,7 +3,7 @@ import type { FormEvent } from 'react'
 import { Link } from 'react-router-dom'
 import { contactDetails } from '@/data/home'
 import { contactFormNote, contactSubjects } from '@/data/contact'
-import { dataStore } from '@/lib/db/store'
+import { api, ApiError } from '@/lib/api'
 import { Button } from '@/components/ui/Button'
 
 type FormValues = {
@@ -87,6 +87,8 @@ export function ContactForm() {
   const [values, setValues] = useState<FormValues>(initialValues)
   const [errors, setErrors] = useState<FormErrors>({})
   const [isSubmitted, setIsSubmitted] = useState(false)
+  const [isSending, setIsSending] = useState(false)
+  const [sendError, setSendError] = useState('')
 
   function update<K extends keyof FormValues>(key: K, value: FormValues[K]) {
     setValues((current) => ({ ...current, [key]: value }))
@@ -100,7 +102,7 @@ export function ContactForm() {
     setIsSubmitted(false)
   }
 
-  function handleSubmit(event: FormEvent<HTMLFormElement>) {
+  async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
 
     // Champ piège : un robot le remplit, un humain ne le voit pas.
@@ -119,16 +121,21 @@ export function ContactForm() {
       return
     }
 
-    dataStore.addMessage({
-      nom: values.name.trim(),
-      email: values.email.trim(),
-      telephone: values.phone.trim() || undefined,
-      sujet: values.subject,
-      message: values.message.trim(),
-    })
-
-    setIsSubmitted(true)
-    setValues(initialValues)
+    setIsSending(true)
+    setSendError('')
+    try {
+      await api.post('/contact-messages', { ...values, phone: values.phone.trim() })
+      setIsSubmitted(true)
+      setValues(initialValues)
+    } catch (error) {
+      setSendError(
+        error instanceof ApiError && error.status === 429
+          ? 'Vous avez envoyé trop de messages. Réessayez dans une heure ou appelez-nous.'
+          : 'Votre message n’a pas pu être envoyé. Vérifiez les champs puis réessayez.',
+      )
+    } finally {
+      setIsSending(false)
+    }
   }
 
   return (
@@ -152,9 +159,14 @@ export function ContactForm() {
             Merci, votre message a bien été enregistré.
           </p>
           <p className="mt-1 text-xs leading-4 text-brand-muted">
-            Il apparaît immédiatement dans la messagerie du secrétariat. Nous répondons sous 48 h
-            ouvrées.
+            Il a été transmis au secrétariat. Nous répondons sous 48 h ouvrées.
           </p>
+        </div>
+      ) : null}
+
+      {sendError ? (
+        <div role="alert" className="alert alert-error alert-soft text-sm">
+          {sendError}
         </div>
       ) : null}
 
@@ -303,7 +315,9 @@ export function ContactForm() {
       <p className="text-xs leading-4 text-brand-muted">{contactFormNote}</p>
 
       <div className="flex flex-col gap-3 sm:flex-row sm:items-center">
-        <Button type="submit">Envoyer le message</Button>
+        <Button type="submit" disabled={isSending}>
+          {isSending ? 'Envoi en cours' : 'Envoyer le message'}
+        </Button>
         <Button type="button" variant="ghost" onClick={resetForm}>
           Réinitialiser
         </Button>
