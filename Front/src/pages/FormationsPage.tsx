@@ -1,6 +1,7 @@
 import { useId, useMemo, useState } from 'react'
 import { env } from '@/config/env'
-import { usePublishedFormations, usePublishedSessions } from '@/lib/content'
+import { usePublishedTrainings } from '@/lib/trainings'
+import { CatalogState } from '@/components/formations/CatalogState'
 import { usePageMeta } from '@/lib/usePageMeta'
 import { FormationCard } from '@/components/formations/FormationCard'
 import { Button, ButtonLink } from '@/components/ui/Button'
@@ -30,8 +31,8 @@ export function FormationsPage() {
       'Catalogue des formations CEFISI : MOA en SI, concepteur développeur d’applications, No Code et chef de projet Blockchain. Certifications RNCP, financement CPF.',
   })
 
-  const formations = usePublishedFormations()
-  const sessions = usePublishedSessions()
+  const catalog = usePublishedTrainings()
+  const formations = useMemo(() => catalog.data ?? [], [catalog.data])
   const [query, setQuery] = useState('')
   const [level, setLevel] = useState<string>(allLevels)
   const [status, setStatus] = useState<StatusFilter>('all')
@@ -267,17 +268,13 @@ export function FormationsPage() {
               </div>
             </div>
 
-            {filteredFormations.length > 0 ? (
+            {catalog.status !== 'ready' ? (
+              <CatalogState status={catalog.status} retry={catalog.retry} />
+            ) : filteredFormations.length > 0 ? (
               <div className="grid gap-5 xl:grid-cols-2">
-                {filteredFormations.map((formation) => {
-                  const session = sessions.find(
-                    (item) => item.formationSlug === formation.slug,
-                  )
-
-                  return (
-                    <FormationCard key={formation.slug} formation={formation} session={session} />
-                  )
-                })}
+                {filteredFormations.map((formation) => (
+                  <FormationCard key={formation.slug} formation={formation} />
+                ))}
               </div>
             ) : (
               <div className="rounded-md border border-brand-line bg-white px-6 py-12 text-center shadow-card">

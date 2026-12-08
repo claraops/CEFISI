@@ -34,6 +34,19 @@ public class TrainingSession {
 	@Column(name = "recruitment_status", nullable = false, length = 30)
 	private String recruitmentStatus;
 
+	/** ONSITE, HYBRID or REMOTE. */
+	@Column(nullable = false, length = 20)
+	private String mode = "ONSITE";
+
+	@Column(nullable = false)
+	private int capacity;
+
+	@Column(length = 255)
+	private String note;
+
+	@Column(nullable = false)
+	private boolean published = true;
+
 	@ManyToOne(fetch = FetchType.EAGER, optional = false)
 	@JoinColumn(name = "id_training")
 	private Training training;
@@ -68,6 +81,22 @@ public class TrainingSession {
 
 	public String getRecruitmentStatus() {
 		return recruitmentStatus;
+	}
+
+	public String getMode() {
+		return mode;
+	}
+
+	public int getCapacity() {
+		return capacity;
+	}
+
+	public String getNote() {
+		return note;
+	}
+
+	public boolean isPublished() {
+		return published;
 	}
 
 	public Training getTraining() {

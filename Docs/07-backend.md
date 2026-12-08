@@ -157,6 +157,10 @@ cd Back && ./mvnw spring-boot:run
 
 Sans profil, le back utilise H2 en mémoire : c'est le cas des tests et de la CI. Le schéma appartient à `Database/init/` : Hibernate ne fait que le vérifier (`ddl-auto=validate`).
 
+### Package `training`
+
+`Training` (colonnes de contenu, listes en JSON via `StringListConverter`, programme via `FormationBlockListConverter`), `TrainingService` (catalogue public, CRUD admin, slug, statut `OPEN`/`SOON` dérivé des rentrées, audit avant et après), `TrainingController` (public) et `AdminTrainingController` (`@PreAuthorize` ADMIN et SUPER_ADMIN). Les DTO d'écriture utilisent des `Boolean` pour que `featured` et `published` absents valent faux.
+
 ## 8. Décisions encore ouvertes
 
 - Limitation de débit sur `forgot-password` : pas faite, à ajouter si l'envoi d'e-mails devient un risque.

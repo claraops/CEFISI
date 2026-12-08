@@ -38,13 +38,13 @@ class SessionServiceTests {
 	@Test
 	void usesTodayAsLowerBoundAndTheDefaultLimit() {
 		Training training = new Training("MOA SI", "moa-si", "RNCP 7");
-		when(sessions.findByStartDateGreaterThanEqualOrderByStartDateAscIdAsc(any(), any()))
+		when(sessions.findByPublishedTrueAndStartDateGreaterThanEqualOrderByStartDateAscIdAsc(any(), any()))
 				.thenReturn(List.of(new TrainingSession(LocalDate.of(2026, 12, 8), null, "Creteil", "OPEN", training)));
 
 		List<NextSessionDto> result = service().next(null);
 
 		ArgumentCaptor<Pageable> page = ArgumentCaptor.forClass(Pageable.class);
-		verify(sessions).findByStartDateGreaterThanEqualOrderByStartDateAscIdAsc(
+		verify(sessions).findByPublishedTrueAndStartDateGreaterThanEqualOrderByStartDateAscIdAsc(
 				org.mockito.ArgumentMatchers.eq(LocalDate.of(2026, 12, 8)), page.capture());
 		assertEquals(6, page.getValue().getPageSize());
 		assertEquals("moa-si", result.get(0).training().slug());
@@ -53,7 +53,7 @@ class SessionServiceTests {
 
 	@Test
 	void noUpcomingSessionGivesAnEmptyList() {
-		when(sessions.findByStartDateGreaterThanEqualOrderByStartDateAscIdAsc(any(), any())).thenReturn(List.of());
+		when(sessions.findByPublishedTrueAndStartDateGreaterThanEqualOrderByStartDateAscIdAsc(any(), any())).thenReturn(List.of());
 
 		assertTrue(service().next(3).isEmpty());
 	}
