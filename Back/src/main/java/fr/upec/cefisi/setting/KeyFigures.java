@@ -7,7 +7,7 @@ import java.util.List;
 import java.util.Optional;
 
 /** The home page key figures are stored as a JSON array of {value, label, detail}. */
-final class KeyFigures {
+public final class KeyFigures {
 
 	static final int MAX_ITEMS = 6;
 	private static final JsonMapper MAPPER = JsonMapper.builder().build();
@@ -15,7 +15,17 @@ final class KeyFigures {
 	private KeyFigures() {
 	}
 
-	record Figure(String value, String label, String detail) {
+	public record Figure(String value, String label, String detail) {
+	}
+
+	static List<Figure> parse(String json) {
+		try {
+			return MAPPER.readValue(json, new TypeReference<List<Figure>>() {
+			});
+		}
+		catch (RuntimeException e) {
+			return List.of();
+		}
 	}
 
 	static Optional<String> validate(String json) {

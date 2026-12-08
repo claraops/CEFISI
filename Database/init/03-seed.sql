@@ -108,3 +108,15 @@ SELECT r.id_role, p.id_permission FROM (VALUES
  ('SUPER_ADMIN', 'SETTINGS:V'),
  ('SUPER_ADMIN', 'SETTINGS:M')
 ) AS g (role_label, code) JOIN role r ON r.label = g.role_label JOIN permission p ON p.code = g.code;
+
+-- Formations et prochaines rentrees affichees sur l'accueil (donnees d'exemple, a remplacer par la cliente)
+INSERT INTO training (title, slug, level, duration) VALUES
+ ('Spécialiste en maîtrise d''ouvrage des systèmes d''information (MOA SI)', 'moa-si', 'RNCP 7', '9 mois'),
+ ('Concepteur Développeur d''Applications (CDA et CDA No Code)', 'cda', 'RNCP 6', '9 mois'),
+ ('Chef de projet de solutions Blockchain', 'blockchain', 'Sur demande', NULL);
+
+INSERT INTO training_session (start_date, end_date, location, recruitment_status, id_training)
+SELECT DATE '2026-10-26', DATE '2027-07-30', 'Créteil', 'OPEN', id_training FROM training WHERE slug = 'moa-si'
+UNION ALL
+SELECT DATE '2026-11-07', DATE '2027-08-27', 'Créteil', 'OPEN', id_training FROM training WHERE slug = 'cda';
+

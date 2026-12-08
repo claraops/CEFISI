@@ -17,6 +17,10 @@ public final class SettingDtos {
 	public record SettingsDto(List<SettingDto> settings, int uploadCeilingMb) {
 	}
 
+	public record PublicSettingsDto(String applicationUrl, String infoMeetingUrl, List<KeyFigures.Figure> keyFigures,
+			List<Partners.Partner> partners) {
+	}
+
 	public record UpdateSettingRequest(@NotNull String value) {
 	}
 }
