@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { Plus } from 'lucide-react'
 import { AdminPageHeader } from '@/components/admin/AdminUI'
+import { PagesAdmin } from '@/components/admin/PagesAdmin'
 import { SessionsAdmin } from '@/components/admin/SessionsAdmin'
 import { TrainingsAdmin } from '@/components/admin/TrainingsAdmin'
 import { Button } from '@/components/ui/Button'
@@ -8,6 +9,7 @@ import { Button } from '@/components/ui/Button'
 const tabs = [
   { id: 'formations', label: 'Formations' },
   { id: 'sessions', label: 'Rentrées' },
+  { id: 'pages', label: 'Pages' },
 ] as const
 
 export function ContentAdminPage() {
@@ -17,8 +19,8 @@ export function ContentAdminPage() {
   return (
     <div className="flex flex-col gap-6">
       <AdminPageHeader
-        title="Formations et rentrées"
-        description="Publiez les parcours, mettez-les en avant et tenez à jour le calendrier des sessions."
+        title="Formations, rentrées et pages"
+        description="Publiez les parcours, mettez-les en avant et tenez à jour le calendrier des sessions et les pages éditoriales."
         actions={
           tab === 'formations' ? (
             <Button size="sm" onClick={() => setCreateTraining((n) => n + 1)}>
@@ -46,7 +48,9 @@ export function ContentAdminPage() {
         ))}
       </div>
 
-      {tab === 'formations' ? <TrainingsAdmin createSignal={createTraining} /> : <SessionsAdmin />}
+      {tab === 'formations' ? <TrainingsAdmin createSignal={createTraining} /> : null}
+      {tab === 'sessions' ? <SessionsAdmin /> : null}
+      {tab === 'pages' ? <PagesAdmin /> : null}
     </div>
   )
 }

@@ -5,7 +5,7 @@ import { RequireRole } from '@/lib/auth/RequireRole'
 import { AdminLayout } from '@/components/admin/AdminLayout'
 import { Layout } from '@/components/layout/Layout'
 import { ApprochePage } from '@/pages/ApprochePage'
-import { ComingSoonPage } from '@/pages/ComingSoonPage'
+import { PageBySlug, PublicPage } from '@/pages/PublicPage'
 import { ContactPage } from '@/pages/ContactPage'
 import { ForgotPasswordPage } from '@/pages/admin/ForgotPasswordPage'
 import { ResetPasswordPage } from '@/pages/admin/ResetPasswordPage'
@@ -53,11 +53,9 @@ export function App() {
             <Route path="approche" element={<ApprochePage />} />
             <Route path="equipe" element={<EquipePage />} />
             <Route path="contact" element={<ContactPage />} />
-            <Route path="mentions-legales" element={<ComingSoonPage title="Mentions légales" />} />
-            <Route
-              path="politique-de-confidentialite"
-              element={<ComingSoonPage title="Politique de confidentialité" />}
-            />
+            <Route path="mentions-legales" element={<PublicPage slug="legal-notice" />} />
+            <Route path="politique-de-confidentialite" element={<PublicPage slug="privacy-policy" />} />
+            <Route path="pages/:slug" element={<PageBySlug />} />
             <Route path="plan-du-site" element={<SiteMapPage />} />
             <Route path="403" element={<ForbiddenPage />} />
             <Route path="500" element={<ServerErrorPage />} />
