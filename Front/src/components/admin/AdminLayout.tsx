@@ -22,7 +22,7 @@ import {
 import { Link, NavLink, Outlet, useLocation } from 'react-router-dom'
 import { assets } from '@/config/assets'
 import { landingForRole, useAuth } from '@/lib/auth/AuthProvider'
-import { useDatabase } from '@/lib/db/useDatabase'
+import { useUnreadCount } from '@/lib/messages'
 import { roleLabels, type Role } from '@/lib/db/types'
 import { initials } from '@/lib/format'
 import { ScrollToTop } from '@/components/layout/ScrollToTop'
@@ -116,13 +116,12 @@ function SidebarContent({
   onNavigate?: () => void
 }) {
   const { user, logout } = useAuth()
-  const database = useDatabase()
+  const location = useLocation()
+  const unread = useUnreadCount(user?.role !== 'etudiant' && Boolean(user), location.pathname)
 
   if (!user) {
     return null
   }
-
-  const unread = database.messages.filter((message) => message.statut === 'nouveau').length
   const navItems = buildNavItems(variant, user.role, unread)
   const isIntranet = variant === 'intranet'
 
@@ -207,7 +206,6 @@ function SidebarContent({
 export function AdminLayout({ variant }: { variant: 'admin' | 'intranet' }) {
   const [isOpen, setIsOpen] = useState(false)
   const { user, logout } = useAuth()
-  const database = useDatabase()
   const location = useLocation()
 
   useEffect(() => {
@@ -215,7 +213,7 @@ export function AdminLayout({ variant }: { variant: 'admin' | 'intranet' }) {
   }, [location.pathname])
 
   const displayName = user ? `${user.prenom} ${user.nom}` : ''
-  const unread = database.messages.filter((message) => message.statut === 'nouveau').length
+  const unread = useUnreadCount(user?.role !== 'etudiant' && Boolean(user), location.pathname)
 
   return (
     <div className="min-h-screen bg-slate-50 lg:flex">

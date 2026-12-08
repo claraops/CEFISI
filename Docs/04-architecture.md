@@ -204,6 +204,11 @@ Deux routes publiques, sans connexion, identiques pour tous les rôles :
 - `GET /api/sessions/next?limit=6` : prochaines rentrées, aujourd'hui compris, de la plus proche à la plus lointaine, jamais de session passée. `limit` entre 1 et 20 (6 par défaut), sinon 400. Liste vide `[]` quand aucune rentrée n'est programmée. Réponse : `[{"id", "startDate", "endDate", "location", "status", "training": {"id", "slug", "title", "level"}}]` avec `status` valant `OPEN`, `WAITLIST` ou `FULL` (colonne `recruitment_status`). Aucune donnée personnelle (pas d'inscrit).
 - `GET /api/settings/public` : `{"site": {name, tagline, email, phone, whatsapp, address, latitude, longitude, linkedinUrl, bannerActive, bannerText, maintenance}, "applicationUrl", "infoMeetingUrl", "keyFigures": [{"value", "label", "detail"}], "partners": [{"name", "logo"}]}`. Liste blanche : les réglages `login.*` et `upload.*` ne sont jamais exposés. Un JSON mal formé en base donne une liste vide, jamais une erreur 500.
 
+### Contact et messages (F5, F18)
+
+- `POST /api/contact-messages` : publique. Corps `name`, `email`, `phone` (facultatif), `subject` (liste blanche des 5 objets du formulaire), `message` (20 à 4000 caractères), `consent` (doit valoir vrai, sinon 400) et `website` (champ piège : rempli, rien n'est enregistré mais la réponse reste 201). Statut, date et identifiant ne sont jamais pilotables. Limite de 5 messages par heure et par adresse IP (429 avec `Retry-After`, mémoire du serveur, perdue au redémarrage). Historisé sans le contenu ni l'identité de l'expéditeur.
+- `GET /api/admin/contact-messages?status=&q=&page=&size=` (taille bornée à 100, réponse avec `unread`), `GET .../unread-count`, `PATCH .../{id}` (`NEW`, `READ`, `ARCHIVED`), `DELETE .../{id}` : rôles TEACHER, ADMIN, SUPER_ADMIN. Aucune réponse n'est stockée : le bouton Répondre ouvre le client e-mail. Décision à confirmer par la cliente : durée de conservation des messages (non implémentée).
+
 ### Équipe (F4, F16)
 
 - `GET /api/team-members` : publique, membres publiés dans l'ordre d'affichage (`sortOrder`).

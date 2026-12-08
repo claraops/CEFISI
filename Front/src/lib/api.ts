@@ -75,7 +75,8 @@ export async function apiRequest<T>(path: string, options: RequestOptions = {}):
     })
 
     if (response.ok) {
-      return (response.status === 204 ? undefined : await response.json()) as T
+      const text = response.status === 204 ? '' : await response.text()
+      return (text ? JSON.parse(text) : undefined) as T
     }
 
     const data = (await response.json().catch(() => null)) as {
