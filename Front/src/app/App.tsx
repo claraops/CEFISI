@@ -20,6 +20,7 @@ import { JournalAdminPage } from '@/pages/admin/JournalAdminPage'
 import { LoginPage } from '@/pages/admin/LoginPage'
 import { MediaAdminPage } from '@/pages/admin/MediaAdminPage'
 import { MessagesAdminPage } from '@/pages/admin/MessagesAdminPage'
+import { RolesAdminPage } from '@/pages/admin/RolesAdminPage'
 import { SettingsAdminPage } from '@/pages/admin/SettingsAdminPage'
 import { TeamAdminPage } from '@/pages/admin/TeamAdminPage'
 import { UsersAdminPage } from '@/pages/admin/UsersAdminPage'
@@ -69,6 +70,14 @@ export function App() {
             <Route path="utilisateurs" element={<UsersAdminPage />} />
             <Route path="equipe" element={<TeamAdminPage />} />
             <Route path="medias" element={<MediaAdminPage />} />
+            <Route
+              path="roles"
+              element={
+                <RequireRole roles={['super_admin', 'admin']}>
+                  <RolesAdminPage />
+                </RequireRole>
+              }
+            />
             <Route
               path="parametres"
               element={

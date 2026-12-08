@@ -13,6 +13,7 @@ import {
   LogOut,
   Menu,
   Settings,
+  ShieldCheck,
   Users,
   UsersRound,
   X,
@@ -86,6 +87,7 @@ function buildNavItems(variant: 'admin' | 'intranet', role: Role, unread: number
     { label: 'Utilisateurs', to: '/admin/utilisateurs', icon: <Users className="size-4" /> },
     { label: 'Équipe', to: '/admin/equipe', icon: <UsersRound className="size-4" /> },
     { label: 'Médias', to: '/admin/medias', icon: <ImageIcon className="size-4" /> },
+    { label: 'Rôles et droits', to: '/admin/roles', icon: <ShieldCheck className="size-4" /> },
     ...(isSuperAdmin
       ? [{ label: 'Paramètres', to: '/admin/parametres', icon: <Settings className="size-4" /> }]
       : []),

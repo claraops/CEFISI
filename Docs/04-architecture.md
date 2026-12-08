@@ -166,7 +166,7 @@ Les rôles Spring sont `SUPER_ADMIN`, `ADMIN`, `TEACHER`, `STUDENT` (`hasRole` a
 | `/intranet/messages` (même page que `/admin/messages`) | enseignant |
 | `/admin/historique` | super admin, admin (lecture, `GET /api/admin/audit`) |
 | `/admin/parametres` | super admin |
-| Rôles et droits (page à créer) | admin en lecture, super admin en modification |
+| `/admin/roles` (matrice des droits) | admin en lecture seule, super admin en modification |
 
 Tant que le Back n'a pas de connexion, la session du Front est simulée en `localStorage` : ces gardes ne sont pas de la sécurité, seulement le comportement attendu.
 
