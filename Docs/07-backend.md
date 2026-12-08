@@ -55,6 +55,7 @@ Chaque dossier contient ses `XxxController`, `XxxService`, `XxxRepository`, l'en
 | `role` | `RoleController`, `RoleService`, `Role`, `Permission` | Matrice des droits ; seul le super admin modifie, le rôle `SUPER_ADMIN` est verrouillé |
 | `setting` | `SettingController`, `PublicSettingsController`, `SettingService`, `SettingDefinition`, `KeyFigures`, `Partners` | Réglages : défaut dans `application.properties`, surcharge dans la table `setting`, validation par clé |
 | `training` | `SessionController`, `SessionService`, `Training`, `TrainingSession` | Rentrées à venir de l'accueil (`GET /api/sessions/next`, public). Le catalogue des formations arrivera avec son ticket |
+| `common` (socle) | `StringListConverter`, `FileStorage`, `DiskFileStorage` | Listes de textes stockées en JSON (colonne `TEXT`) ; stockage des fichiers déposés sous un nom aléatoire (dossier `app.storage.path`, volume Docker `back-storage` monté sur `/data/storage`), jamais de chemin fourni par le client |
 | `audit` | `AuditService` | `audit.record(action, type, id, détail)` à appeler pour toute action sensible |
 
 ### Ajouter une route (marche à suivre)
@@ -118,7 +119,7 @@ Le job `back` de `.github/workflows/ci.yml` s'exécute à chaque push et pull re
 
 ## 7. Base de données
 
-Le docker PostgreSQL est dans `Database/`. Les scripts de `Database/init/` s'exécutent dans l'ordre à la création du volume : `01-schema.sql` (12 tables, clés auto-générées, valeurs par défaut), `02-indexes.sql` (index des clés étrangères), `03-seed.sql` (les 4 rôles, les droits, trois formations et deux rentrées d'exemple).
+Le docker PostgreSQL est dans `Database/`. Les scripts de `Database/init/` s'exécutent dans l'ordre à la création du volume : `01-schema.sql` (12 tables, clés auto-générées, valeurs par défaut), `02-indexes.sql` (index des clés étrangères), `03-seed.sql` (les 4 rôles, 41 permissions et leurs octrois, quatre formations, trois rentrées et l'équipe issues du contenu de démonstration).
 
 Le schéma de base (fourni par Edmilson, en français) a été repris en anglais, comme le reste du code : tables en `snake_case`, clés `id_<entité>`.
 

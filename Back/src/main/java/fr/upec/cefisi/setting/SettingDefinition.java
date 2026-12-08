@@ -7,11 +7,25 @@ import java.util.Optional;
 public record SettingDefinition(String key, String group, Type type, int min, int max) {
 
 	public enum Type {
-		INT, URL, FIGURES, PARTNERS
+		INT, URL, FIGURES, PARTNERS, TEXT, BOOL, DECIMAL
 	}
 
 	public static SettingDefinition integer(String key, String group, int min, int max) {
 		return new SettingDefinition(key, group, Type.INT, min, max);
+	}
+
+	/** Free text, at most max characters (may be empty). */
+	public static SettingDefinition text(String key, String group, int max) {
+		return new SettingDefinition(key, group, Type.TEXT, 0, max);
+	}
+
+	public static SettingDefinition bool(String key, String group) {
+		return new SettingDefinition(key, group, Type.BOOL, 0, 0);
+	}
+
+	/** Decimal number between min and max (coordinates). */
+	public static SettingDefinition decimal(String key, String group, int min, int max) {
+		return new SettingDefinition(key, group, Type.DECIMAL, min, max);
 	}
 
 	public static SettingDefinition url(String key, String group) {
@@ -26,6 +40,10 @@ public record SettingDefinition(String key, String group, Type type, int min, in
 			case URL -> validateUrl(text);
 			case FIGURES -> KeyFigures.validate(text);
 			case PARTNERS -> Partners.validate(text);
+			case TEXT -> text.length() > max ? Optional.of("Must be at most " + max + " characters") : Optional.empty();
+			case BOOL -> text.equals("true") || text.equals("false") ? Optional.empty()
+					: Optional.of("Must be true or false");
+			case DECIMAL -> validateDecimal(text);
 		};
 	}
 
@@ -40,6 +58,17 @@ public record SettingDefinition(String key, String group, Type type, int min, in
 		}
 		catch (NumberFormatException e) {
 			return Optional.of("Must be a whole number");
+		}
+	}
+
+	private Optional<String> validateDecimal(String text) {
+		try {
+			double number = Double.parseDouble(text);
+			return number >= min && number <= max && Double.isFinite(number) ? Optional.empty()
+					: Optional.of("Must be between " + min + " and " + max);
+		}
+		catch (NumberFormatException e) {
+			return Optional.of("Must be a number");
 		}
 	}
 

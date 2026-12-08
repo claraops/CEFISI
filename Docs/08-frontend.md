@@ -91,6 +91,10 @@ npx vitest run src/lib/api.test.ts
 
 Les tests Vitest tournent en environnement node (`src/**/*.test.ts`) : on teste la logique pure (client API, correspondance des rôles, règle de mot de passe, validation des réglages), pas les composants. La CI exécute typecheck, lint et build.
 
-## 9. Reste à brancher sur l'API
+## 9. Outils communs pour brancher une page
+
+`lib/useAsync.ts` (chargement avec `retry`), `components/ui/AsyncBoundary.tsx` (squelette, erreur avec Réessayer, état vide au même endroit), `lib/useMutation.ts` (écriture qui attend la réponse du serveur, affiche l'erreur lisible, aucune mise à jour optimiste), `lib/mappers.ts` (vocabulaire de l'API vers les libellés, places restantes, identifiants en chaîne).
+
+## 10. Reste à brancher sur l'API
 
 Formations (catalogue et fiches), contenus, documents, messages, utilisateurs, équipe, médias et configuration du site lisent encore le faux store (`lib/db`). Pour brancher une page : remplacer l'appel au store par `api.get` dans un `useEffect`, gérer chargement (skeleton), erreur et état vide comme dans `RolesAdminPage` ou `SecuritySettingsPage`, puis supprimer la partie correspondante du store et de `seed.ts`.

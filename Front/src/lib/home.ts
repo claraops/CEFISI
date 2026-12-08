@@ -15,7 +15,23 @@ export type ApiNextSession = {
 
 export type ApiPartner = { name: string; logo: string }
 
+export type SiteInfo = {
+  name: string
+  tagline: string
+  email: string
+  phone: string
+  whatsapp: string
+  address: string
+  latitude: number | null
+  longitude: number | null
+  linkedinUrl: string
+  bannerActive: boolean
+  bannerText: string
+  maintenance: boolean
+}
+
 export type PublicSettings = {
+  site: SiteInfo
   applicationUrl: string
   infoMeetingUrl: string
   keyFigures: KeyFigure[]

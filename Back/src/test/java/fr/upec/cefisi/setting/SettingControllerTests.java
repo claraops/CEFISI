@@ -58,7 +58,7 @@ class SettingControllerTests {
 	@WithMockUser(roles = "SUPER_ADMIN")
 	void superAdminSeesEverySettingWithItsDefault() throws Exception {
 		mockMvc.perform(get("/api/admin/settings")).andExpect(status().isOk())
-				.andExpect(jsonPath("$.settings.length()").value(8))
+				.andExpect(jsonPath("$.settings.length()").value(20))
 				.andExpect(jsonPath("$.uploadCeilingMb").value(25))
 				.andExpect(jsonPath("$.settings[?(@.key=='login.max-failures')].value").value("5"))
 				.andExpect(jsonPath("$.settings[?(@.key=='upload.max-file-size-mb')].max").value(25));
@@ -93,6 +93,10 @@ class SettingControllerTests {
 		mockMvc.perform(update("site.key-figures", "not json")).andExpect(status().isBadRequest());
 		mockMvc.perform(update("site.key-figures", "[]")).andExpect(status().isBadRequest());
 		mockMvc.perform(update("site.partners", "[]")).andExpect(status().isBadRequest());
+		mockMvc.perform(update("site.maintenance", "yes")).andExpect(status().isBadRequest());
+		mockMvc.perform(update("site.latitude", "95")).andExpect(status().isBadRequest());
+		mockMvc.perform(update("site.latitude", "abc")).andExpect(status().isBadRequest());
+		mockMvc.perform(update("site.name", "x".repeat(101))).andExpect(status().isBadRequest());
 		mockMvc.perform(update("site.partners", "[{\"name\":\"A\",\"logo\":\"http://x.fr/a.png\"}]"))
 				.andExpect(status().isBadRequest());
 		mockMvc.perform(update("site.partners", "[{\"name\":\"\",\"logo\":\"franceTravail\"}]"))
@@ -107,6 +111,8 @@ class SettingControllerTests {
 		mockMvc.perform(update("site.key-figures", "[{\"value\":\"90 %\",\"label\":\"Success\",\"detail\":\"2024\"}]"))
 				.andExpect(status().isOk());
 		mockMvc.perform(update("upload.max-file-size-mb", "25")).andExpect(status().isOk());
+		mockMvc.perform(update("site.maintenance", "true")).andExpect(status().isOk());
+		mockMvc.perform(update("site.latitude", "48.79")).andExpect(status().isOk());
 		mockMvc.perform(update("site.partners",
 				"[{\"name\":\"A\",\"logo\":\"franceTravail\"},{\"name\":\"B\",\"logo\":\"https://example.org/b.png\"}]"))
 				.andExpect(status().isOk());
