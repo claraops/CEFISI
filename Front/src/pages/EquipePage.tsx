@@ -1,7 +1,8 @@
 import { useId, useMemo, useState } from 'react'
 import { ChevronDown, Search } from 'lucide-react'
 import { teamCommitments, teamIntro } from '@/data/equipe'
-import { usePublicTeam } from '@/lib/content'
+import { usePublicTeam } from '@/lib/team'
+import { TeamState } from '@/components/team/TeamState'
 import { usePageMeta } from '@/lib/usePageMeta'
 import { ButtonLink } from '@/components/ui/Button'
 import { Container } from '@/components/ui/Container'
@@ -16,7 +17,8 @@ export function EquipePage() {
       'L’équipe pédagogique du CEFISI : des enseignants et professionnels du numérique engagés auprès de chaque promotion.',
   })
 
-  const team = usePublicTeam()
+  const state = usePublicTeam()
+  const team = useMemo(() => state.data ?? [], [state.data])
   const [filter, setFilter] = useState<TeamFilter>('all')
   const [query, setQuery] = useState('')
   const searchId = useId()
@@ -122,7 +124,9 @@ export function EquipePage() {
             {filteredTeam.length > 1 ? 'intervenants affichés' : 'intervenant affiché'}
           </p>
 
-          {filteredTeam.length > 0 ? (
+          {state.status !== 'ready' ? (
+            <TeamState status={state.status} retry={state.retry} />
+          ) : filteredTeam.length > 0 ? (
             <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
               {filteredTeam.map((member) => (
                 <article

@@ -3,13 +3,6 @@ import type { Role } from '@/lib/db/types'
 
 /** Sélecteurs partagés entre le site public, le back-office et l'intranet. */
 
-export function usePublicTeam() {
-  const database = useDatabase()
-  return [...database.equipe]
-    .filter((member) => member.publie)
-    .sort((a, b) => a.ordre - b.ordre)
-}
-
 export function useSettings() {
   const database = useDatabase()
   return database.parametres

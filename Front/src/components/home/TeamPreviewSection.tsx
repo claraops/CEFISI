@@ -1,14 +1,15 @@
 ﻿import { ChevronRight } from 'lucide-react'
 import { Link } from 'react-router-dom'
-import { usePublicTeam } from '@/lib/content'
+import { usePublicTeam } from '@/lib/team'
+import { TeamState } from '@/components/team/TeamState'
 import { teamCommitments, teamIntro } from '@/data/equipe'
 import { ButtonLink } from '@/components/ui/Button'
 import { Container } from '@/components/ui/Container'
 import { SectionHeading } from '@/components/ui/SectionHeading'
 
 export function TeamPreviewSection() {
-  const team = usePublicTeam()
-  const featured = team.slice(0, 4)
+  const state = usePublicTeam()
+  const featured = (state.data ?? []).slice(0, 4)
 
   return (
     <section id="equipe" className="scroll-mt-24 py-10 md:py-12">
@@ -23,6 +24,7 @@ export function TeamPreviewSection() {
           }
         />
 
+        {state.status !== 'ready' ? <TeamState status={state.status} retry={state.retry} /> : null}
         <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
           {featured.map((member) => (
             <Link
