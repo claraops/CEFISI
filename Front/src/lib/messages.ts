@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react'
 import { api } from '@/lib/api'
 
-export type MessageStatus = 'NEW' | 'READ' | 'ARCHIVED'
+export type MessageStatus = 'NEW' | 'READ' | 'HANDLED'
 
 export type ApiMessage = {
   id: number
@@ -27,7 +27,7 @@ export type MessagePage = {
 export const messageStatusLabels: Record<MessageStatus, string> = {
   NEW: 'Nouveau',
   READ: 'Lu',
-  ARCHIVED: 'Archivé',
+  HANDLED: 'Traité',
 }
 
 export const messagesApi = {

@@ -16,13 +16,13 @@ const filters: Array<{ id: MessageStatus | null; label: string }> = [
   { id: null, label: 'Tous' },
   { id: 'NEW', label: 'Non lus' },
   { id: 'READ', label: 'Lus' },
-  { id: 'ARCHIVED', label: 'Archivés' },
+  { id: 'HANDLED', label: 'Traités' },
 ]
 
 const badgeClass: Record<MessageStatus, string> = {
   NEW: 'badge-primary',
   READ: 'badge-soft',
-  ARCHIVED: 'badge-ghost',
+  HANDLED: 'badge-ghost',
 }
 
 export function MessagesAdminPage() {
@@ -156,8 +156,8 @@ export function MessagesAdminPage() {
                       <MailOpen className="size-4" aria-hidden="true" />Marquer non lu
                     </button>
                   ) : null}
-                  <button type="button" className="btn btn-ghost btn-sm" disabled={setStatus.saving} onClick={() => change(selected, selected.status === 'ARCHIVED' ? 'READ' : 'ARCHIVED')}>
-                    <Archive className="size-4" aria-hidden="true" />{selected.status === 'ARCHIVED' ? 'Désarchiver' : 'Archiver'}
+                  <button type="button" className="btn btn-ghost btn-sm" disabled={setStatus.saving} onClick={() => change(selected, selected.status === 'HANDLED' ? 'READ' : 'HANDLED')}>
+                    <Archive className="size-4" aria-hidden="true" />{selected.status === 'HANDLED' ? 'Désarchiver' : 'Archiver'}
                   </button>
                   <button type="button" className="btn btn-ghost btn-sm text-error sm:ml-auto" onClick={() => setToDelete(selected)}>
                     <Trash2 className="size-4" aria-hidden="true" />Supprimer

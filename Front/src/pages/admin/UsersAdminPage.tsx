@@ -24,6 +24,7 @@ export function UsersAdminPage() {
   const [query, setQuery] = useState('')
   const [debounced, setDebounced] = useState('')
   const [page, setPage] = useState(0)
+  const [blockedOnly, setBlockedOnly] = useState(false)
   const [data, setData] = useState<UserPage | null>(null)
   const [error, setError] = useState(false)
   const [reload, setReload] = useState(0)
@@ -42,26 +43,27 @@ export function UsersAdminPage() {
 
   useEffect(() => {
     let cancelled = false
-    usersApi.list(role, debounced, page).then(
+    usersApi.list(role, debounced, page, blockedOnly).then(
       (result) => { if (!cancelled) { setData(result); setError(false) } },
       () => { if (!cancelled) setError(true) },
     )
     return () => { cancelled = true }
-  }, [role, debounced, page, reload])
+  }, [role, debounced, page, blockedOnly, reload])
 
   const save = useMutation(async () => {
     if (!form) return null
     return editing ? usersApi.update(editing.id, form) : usersApi.create(form)
   })
   const toggle = useMutation((u: ApiUserAdmin) => usersApi.update(u.id, { ...toUserForm(u), active: !u.active }))
+  const unlock = useMutation((u: ApiUserAdmin) => usersApi.unlock(u.id))
   const enroll = useMutation((userId: number, sessionId: number) => usersApi.enroll(userId, sessionId))
   const withdraw = useMutation((userId: number, sessionId: number) => usersApi.withdraw(userId, sessionId))
 
   const refreshList = (message: string) => { setNotice(message); setReload((n) => n + 1) }
   const set = <K extends keyof UserForm>(key: K, value: UserForm[K]) => setForm((c) => (c ? { ...c, [key]: value } : c))
   const valid = form && form.firstName.trim() && form.lastName.trim() && /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(form.email) && (editing || /^[a-zA-Z0-9._-]{3,50}$/.test(form.username))
-  const canTouch = (u: ApiUserAdmin) => isSuper || u.role !== 'SUPER_ADMIN'
-  const roles = roleOptions.filter((r) => isSuper || r.value !== 'SUPER_ADMIN')
+  const canTouch = (u: ApiUserAdmin) => isSuper || (u.role !== 'SUPER_ADMIN' && u.role !== 'ADMIN') || u.id === Number(me?.id)
+  const roles = roleOptions.filter((r) => isSuper || (r.value !== 'SUPER_ADMIN' && r.value !== 'ADMIN') || r.value === editing?.role)
 
   const submit = async () => {
     if (!valid) return
@@ -94,13 +96,17 @@ export function UsersAdminPage() {
       />
 
       {notice ? <p role="status" className="alert alert-info alert-soft py-2 text-sm">{notice}</p> : null}
-      {toggle.error ? <p role="alert" className="alert alert-error alert-soft py-2 text-sm">{toggle.error}</p> : null}
+      {toggle.error || unlock.error ? <p role="alert" className="alert alert-error alert-soft py-2 text-sm">{toggle.error ?? unlock.error}</p> : null}
 
       <div className="flex flex-col gap-3 sm:flex-row sm:items-center">
         <select className={`${selectClassName} sm:max-w-48`} aria-label="Filtrer par rôle" value={role ?? ''} onChange={(e) => { setRole(e.target.value || null); setPage(0) }}>
           <option value="">Tous les rôles</option>
           {roleOptions.map((r) => <option key={r.value} value={r.value}>{r.label}</option>)}
         </select>
+        <label className="label cursor-pointer gap-2 text-base-content">
+          <input type="checkbox" className="toggle toggle-sm" checked={blockedOnly} onChange={(e) => { setBlockedOnly(e.target.checked); setPage(0) }} />
+          Comptes bloqués seulement
+        </label>
         <label className="input w-full sm:ml-auto sm:max-w-xs">
           <Search className="size-4 opacity-60" aria-hidden="true" />
           <input type="search" placeholder="Nom, identifiant, e-mail" aria-label="Rechercher un compte" value={query} onChange={(e) => setQuery(e.target.value)} />
@@ -133,12 +139,20 @@ export function UsersAdminPage() {
                         <p className="font-medium">{u.firstName} {u.lastName}</p>
                         <p className="text-xs opacity-70">{u.username} · {u.email}</p>
                       </td>
-                      <td><span className="badge badge-soft badge-sm">{roleLabel(u.role)}</span></td>
+                      <td>
+                        <span className="badge badge-soft badge-sm">{roleLabel(u.role)}</span>
+                        {u.blocked ? <span className="badge badge-error badge-soft badge-sm ml-1">Bloqué</span> : null}
+                      </td>
                       <td className="hidden text-xs md:table-cell">{u.lastLoginAt ? formatDateTime(u.lastLoginAt) : 'Jamais'}</td>
                       <td>
                         <Toggle checked={u.active} label={`${u.active ? 'Désactiver' : 'Activer'} ${u.username}`} onChange={async () => { if (canTouch(u) && (await toggle.run(u))) refreshList(u.active ? 'Compte désactivé.' : 'Compte activé.') }} />
                       </td>
                       <td className="whitespace-nowrap text-right">
+                        {u.blocked ? (
+                          <button type="button" className="btn btn-ghost btn-sm" disabled={unlock.saving} onClick={async () => { if ((await unlock.run(u)) !== null) refreshList('Compte débloqué.') }}>
+                            <LockOpen className="size-4" aria-hidden="true" />Débloquer
+                          </button>
+                        ) : null}
                         {u.role === 'STUDENT' ? (
                           <button type="button" className="btn btn-ghost btn-square btn-sm" aria-label={`Inscriptions de ${u.username}`} onClick={() => openEnrollments(u)}>
                             <UserPlus className="size-4" aria-hidden="true" />

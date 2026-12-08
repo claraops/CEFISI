@@ -55,7 +55,7 @@ export const actionLabels: Record<string, string> = {
   PASSWORD_CHANGE_REFUSED: 'Changement de mot de passe refusé',
   PROFILE_UPDATED: 'Profil modifié',
   ENROLLMENT_CREATED: 'Inscription ajoutée',
-  ENROLLMENT_DELETED: 'Inscription retirée',
+  ENROLLMENT_WITHDRAWN: 'Inscription retirée',
   TEAM_REORDERED: 'Ordre de l’équipe modifié',
   USER_UNLOCKED: 'Compte débloqué',
   PASSWORD_RESET: 'Mot de passe réinitialisé',

@@ -22,8 +22,10 @@ public interface AppUserRepository extends JpaRepository<AppUser, Integer> {
 	@Query("""
 			select u from AppUser u
 			where (:role is null or u.role.label = :role)
+			  and (:onlyIds = false or u.id in :ids)
 			  and (:q is null or lower(u.username) like :q escape '!' or lower(u.email) like :q escape '!'
 			       or lower(u.firstName) like :q escape '!' or lower(u.lastName) like :q escape '!')
 			""")
-	Page<AppUser> search(@Param("role") String role, @Param("q") String q, Pageable pageable);
+	Page<AppUser> search(@Param("role") String role, @Param("q") String q, @Param("onlyIds") boolean onlyIds,
+			@Param("ids") java.util.Collection<Integer> ids, Pageable pageable);
 }

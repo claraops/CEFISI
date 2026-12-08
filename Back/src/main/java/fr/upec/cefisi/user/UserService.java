@@ -43,11 +43,16 @@ public class UserService {
 	private final EnrollmentService enrollmentService;
 	private final FolderRepository folders;
 	private final java.time.Clock clock;
+	private final fr.upec.cefisi.auth.LoginLogRepository logs;
+	private final fr.upec.cefisi.setting.SettingService settings;
 	private final java.util.Map<Integer, java.util.ArrayDeque<java.time.Instant>> passwordFailures = new java.util.concurrent.ConcurrentHashMap<>();
 
 	public UserService(AppUserRepository users, RoleRepository roles, PasswordEncoder encoder,
 			PasswordResetService passwordReset, AuditService audit, EnrollmentService enrollmentService,
-			FolderRepository folders, java.time.Clock clock) {
+			FolderRepository folders, java.time.Clock clock, fr.upec.cefisi.auth.LoginLogRepository logs,
+			fr.upec.cefisi.setting.SettingService settings) {
+		this.logs = logs;
+		this.settings = settings;
 		this.enrollmentService = enrollmentService;
 		this.folders = folders;
 		this.clock = clock;
@@ -59,13 +64,22 @@ public class UserService {
 	}
 
 	@Transactional(readOnly = true)
-	public UserPageDto search(String role, String q, int page, int size) {
+	public UserPageDto search(String role, String q, boolean blockedOnly, int page, int size) {
+		java.util.Set<Integer> blockedIds = blockedIds();
 		String needle = q == null || q.isBlank() ? null
 				: "%" + q.trim().toLowerCase(Locale.ROOT).replace("!", "!!").replace("%", "!%").replace("_", "!_") + "%";
 		Page<AppUser> result = users.search(role != null && role.matches(UserDtos.ROLE) ? role : null, needle,
+				blockedOnly, blockedOnly && !blockedIds.isEmpty() ? blockedIds : java.util.Set.of(-1),
 				PageRequest.of(Math.max(page, 0), Math.min(Math.max(size, 1), 100), Sort.by("lastName", "firstName")));
-		return new UserPageDto(result.getContent().stream().map(UserAdminDto::of).toList(), result.getNumber(),
+		return new UserPageDto(result.getContent().stream().map(u -> UserAdminDto.of(u, blockedIds.contains(u.getId()))).toList(), result.getNumber(),
 				result.getSize(), result.getTotalElements(), result.getTotalPages());
+	}
+
+	/** Accounts locked right now, as the security page computes them. */
+	private java.util.Set<Integer> blockedIds() {
+		int minutes = settings.getInt("login.lockout-minutes", 15);
+		return logs.currentlyBlocked(java.time.LocalDateTime.now(clock).minusMinutes(minutes)).stream()
+				.map(l -> l.getUser().getId()).collect(java.util.stream.Collectors.toSet());
 	}
 
 	@Transactional
@@ -93,10 +107,11 @@ public class UserService {
 	public UserAdminDto update(Integer id, UpdateUserRequest request, Integer actorId) {
 		AppUser actor = actor(actorId);
 		AppUser user = users.findById(id).orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "User not found"));
-		if (SUPER.equals(user.getRole().getLabel()) && !SUPER.equals(actor.getRole().getLabel())) {
-			throw new ResponseStatusException(HttpStatus.FORBIDDEN, "Only a super admin can edit a super admin");
-		}
 		boolean self = user.getId().equals(actor.getId());
+		boolean adminLevel = SUPER.equals(user.getRole().getLabel()) || "ADMIN".equals(user.getRole().getLabel());
+		if (adminLevel && !self && !SUPER.equals(actor.getRole().getLabel())) {
+			throw new ResponseStatusException(HttpStatus.FORBIDDEN, "Only a super admin can manage administrators");
+		}
 		boolean roleChanges = !user.getRole().getLabel().equals(request.role());
 		if (self && (roleChanges || !request.active())) {
 			throw new ResponseStatusException(HttpStatus.CONFLICT, "You cannot change your own role or deactivate yourself");
@@ -172,8 +187,8 @@ public class UserService {
 
 	/** An admin never hands out a role above their own: only a super admin creates or promotes to SUPER_ADMIN. */
 	private Role grantableRole(AppUser actor, String label) {
-		if (SUPER.equals(label) && !SUPER.equals(actor.getRole().getLabel())) {
-			throw new ResponseStatusException(HttpStatus.FORBIDDEN, "Only a super admin can grant the super admin role");
+		if ((SUPER.equals(label) || "ADMIN".equals(label)) && !SUPER.equals(actor.getRole().getLabel())) {
+			throw new ResponseStatusException(HttpStatus.FORBIDDEN, "Only a super admin can grant the admin roles");
 		}
 		return roles.findByLabel(label).orElseThrow(() -> new ResponseStatusException(HttpStatus.BAD_REQUEST, "Unknown role"));
 	}

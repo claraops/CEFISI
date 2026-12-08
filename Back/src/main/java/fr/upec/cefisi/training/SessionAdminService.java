@@ -86,7 +86,7 @@ public class SessionAdminService {
 	}
 
 	private long enrolled(TrainingSession s) {
-		return enrollments.countByIdSessionIdAndStatusNot(s.getId(), "CANCELLED");
+		return enrollments.countByIdSessionIdAndStatusNot(s.getId(), "WITHDRAWN");
 	}
 
 	private AdminSessionDto toDto(TrainingSession s) {

@@ -117,7 +117,7 @@ public class TrainingService {
 
 	private SessionLiteDto toLite(TrainingSession s) {
 		Integer placesLeft = s.getCapacity() > 0
-				? (int) Math.max(0, s.getCapacity() - enrollments.countByIdSessionIdAndStatusNot(s.getId(), "CANCELLED"))
+				? (int) Math.max(0, s.getCapacity() - enrollments.countByIdSessionIdAndStatusNot(s.getId(), "WITHDRAWN"))
 				: null;
 		return new SessionLiteDto(s.getId(), s.getStartDate(), s.getEndDate(), s.getLocation(), s.getMode(),
 				s.getRecruitmentStatus(), s.getNote(), placesLeft);
