@@ -101,6 +101,8 @@ Les tests Vitest tournent en environnement node (`src/**/*.test.ts`) : on teste 
 
 ### Rentrées (back-office)
 
+`lib/pages.ts` et `pages/PublicPage.tsx` affichent une page publiée (`GET /api/pages/{slug}`) : `/mentions-legales` et `/politique-de-confidentialite` lisent `legal-notice` et `privacy-policy`, les autres pages vivent sous `/pages/{slug}` et une page absente ou non publiée affiche la page 404. `components/ui/PageContent.tsx` rend le texte (titres, puces, paragraphes) sans jamais injecter de HTML. `components/admin/PagesAdmin.tsx` (onglet Pages de `/admin/contenus`) liste, crée, modifie, publie et supprime via `/api/admin/pages`, avec aperçu et confirmation de suppression ; le plan du site lit `GET /api/pages`.
+
 `components/admin/SessionsAdmin.tsx` (onglet Rentrées de `/admin/contenus`) liste, crée, modifie et supprime via `/api/admin/sessions`. Les erreurs du serveur (capacité inférieure aux inscrits, dates incohérentes, rentrée avec inscrits) s'affichent dans la fenêtre. `ContentAdminPage` ne contient plus que les deux onglets.
 
 ### Équipe

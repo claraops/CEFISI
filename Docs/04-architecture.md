@@ -101,7 +101,7 @@ erDiagram
 | `GET`    | `/api/trainings/{slug}`                | public                                | F3                                 |
 | `GET`    | `/api/trainings/{slug}/brochure`       | public                                | F3 (plaquette PDF)                 |
 | `GET`    | `/api/team-members`                    | public                                | F4                                 |
-| `GET`    | `/api/pages/{slug}`                    | public                                | F4, pages légales                  |
+| `GET`    | `/api/pages`, `/api/pages/{slug}`      | public                                | F4, pages légales, plan du site    |
 | `POST`   | `/api/contact-messages`                | public                                | F5                                 |
 | `GET`    | `/api/settings/public`                 | public                                | F1, F6, F7 (liens, chiffres clés)  |
 | `GET`    | `/api/sessions/next`                   | public                                | F1                                 |
@@ -123,6 +123,7 @@ erDiagram
 | `GET`    | `/api/admin/trainings` (CRUD)          | admin                                 | F16                                |
 | `GET`    | `/api/admin/sessions` (CRUD)           | admin                                 | F1, F16                            |
 | `GET`    | `/api/admin/team-members` (CRUD)       | admin                                 | F16                                |
+| `GET`    | `/api/admin/pages` (CRUD)              | admin                                 | F19, pages et contenus             |
 | `GET`    | `/api/admin/media` (liste, dépôt, suppression) | admin                         | F17                                |
 | `GET`    | `/api/admin/contact-messages`          | enseignant / admin                    | F18                                |
 | `PATCH`  | `/api/admin/contact-messages/{id}`     | enseignant / admin                    | F18                                |
@@ -229,6 +230,7 @@ Deux routes publiques, sans connexion, identiques pour tous les rôles :
 
 - `GET /api/team-members` : publique, membres publiés dans l'ordre d'affichage (`sortOrder`).
 - `GET/POST /api/admin/team-members`, `PUT/DELETE /api/admin/team-members/{id}`, `PUT /api/admin/team-members/order` (corps `{"ids": [...]}`, liste complète sans doublon sinon 400) : ADMIN et SUPER_ADMIN. Le portrait est une clé d'image livrée avec le site ou une URL `https://` ; `javascript:`, `data:` et `http:` sont refusés (400). Historisé (`TEAM_*`).
+- `GET /api/pages` (liens des pages publiées) et `GET /api/pages/{slug}` : publics, une page non publiée répond 404. `GET/POST /api/admin/pages`, `PUT/DELETE /api/admin/pages/{id}` : ADMIN et SUPER_ADMIN. Le contenu est du texte brut (`## titre`, `- puce`, paragraphes) : les balises HTML sont retirées à l'écriture et le front le rend avec des composants React, jamais en HTML. L'adresse (`slug`, minuscules, chiffres, tirets) est unique (409) et ne change plus. Les pages `legal-notice` et `privacy-policy` (mentions légales, confidentialité) sont fournies par le seed : modifiables et dépubliables, jamais supprimables (409). Historisé (`PAGE_CREATED`, `PAGE_UPDATED`, `PAGE_PUBLISHED`, `PAGE_UNPUBLISHED`, `PAGE_DELETED`).
 
 ### Rentrées, back-office (F16)
 
