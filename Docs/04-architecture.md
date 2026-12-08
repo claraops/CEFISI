@@ -204,6 +204,10 @@ Deux routes publiques, sans connexion, identiques pour tous les rôles :
 - `GET /api/sessions/next?limit=6` : prochaines rentrées, aujourd'hui compris, de la plus proche à la plus lointaine, jamais de session passée. `limit` entre 1 et 20 (6 par défaut), sinon 400. Liste vide `[]` quand aucune rentrée n'est programmée. Réponse : `[{"id", "startDate", "endDate", "location", "status", "training": {"id", "slug", "title", "level"}}]` avec `status` valant `OPEN`, `WAITLIST` ou `FULL` (colonne `recruitment_status`). Aucune donnée personnelle (pas d'inscrit).
 - `GET /api/settings/public` : `{"site": {name, tagline, email, phone, whatsapp, address, latitude, longitude, linkedinUrl, bannerActive, bannerText, maintenance}, "applicationUrl", "infoMeetingUrl", "keyFigures": [{"value", "label", "detail"}], "partners": [{"name", "logo"}]}`. Liste blanche : les réglages `login.*` et `upload.*` ne sont jamais exposés. Un JSON mal formé en base donne une liste vide, jamais une erreur 500.
 
+### Rentrées, back-office (F16)
+
+`GET/POST /api/admin/sessions`, `PUT/DELETE /api/admin/sessions/{id}` : ADMIN et SUPER_ADMIN. Champs : `trainingSlug`, `startDate`, `endDate`, `location`, `status` (`OPEN`, `WAITLIST`, `FULL`), `mode` (`ONSITE`, `HYBRID`, `REMOTE`), `capacity` (0 à 500), `note`, `published`. Règles : fin après le début (400), formation inconnue (400), capacité inférieure aux inscrits (409), suppression refusée s'il existe des inscriptions (409). Le nombre d'inscrits (`enrolled`) est calculé, jamais saisi. Historisé (`SESSION_*`).
+
 ### Catalogue des formations (F2, F3, F16)
 
 - `GET /api/trainings?q=&level=` et `GET /api/trainings/{slug}` : publiques, uniquement les formations publiées (une formation non publiée ou inconnue donne 404). Chaque formation porte ses champs d'affichage (listes `objectives`, `targetAudience`, `prerequisites`, `outcomes`, `evaluation`, `blocks`), son `status` (`OPEN` s'il existe une rentrée publiée à venir, sinon `SOON`) et ses rentrées à venir avec `placesLeft` calculé (capacité moins inscrits non annulés), sans aucun inscrit.

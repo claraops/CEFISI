@@ -63,6 +63,19 @@ public class TrainingSession {
 		this.training = training;
 	}
 
+	/** Copies the editable fields; the training is chosen by the service. */
+	void apply(SessionAdminDtos.SessionForm form, Training training) {
+		this.training = training;
+		this.startDate = form.startDate();
+		this.endDate = form.endDate();
+		this.location = form.location() == null || form.location().isBlank() ? null : form.location().trim();
+		this.recruitmentStatus = form.status();
+		this.mode = form.mode();
+		this.capacity = form.capacity();
+		this.note = form.note() == null || form.note().isBlank() ? null : form.note().trim();
+		this.published = Boolean.TRUE.equals(form.published());
+	}
+
 	public Integer getId() {
 		return id;
 	}
