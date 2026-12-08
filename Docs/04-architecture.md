@@ -127,7 +127,8 @@ erDiagram
 | `GET`    | `/api/admin/contact-messages`          | enseignant / admin                    | F18                                |
 | `PATCH`  | `/api/admin/contact-messages/{id}`     | enseignant / admin                    | F18                                |
 | `DELETE` | `/api/admin/contact-messages/{id}`     | enseignant / admin                    | F18, N4                            |
-| `GET`    | `/api/admin/audit`                     | admin                                 | F19                                |
+| `GET`    | `/api/admin/audit-logs` (liste, filtres, pages) | admin                        | F19                                |
+| `GET`    | `/api/admin/audit-logs/{id}` (avant et après)   | admin                        | F19                                |
 | `GET`    | `/api/admin/roles`                     | admin (lecture) / super admin         | F9                                 |
 | `PUT`    | `/api/admin/roles/{id}/permissions`    | super admin                           | F9                                 |
 | `GET`    | `/api/admin/settings`                  | super admin                           | F6, N2                             |
@@ -183,7 +184,7 @@ Les rôles Spring sont `SUPER_ADMIN`, `ADMIN`, `TEACHER`, `STUDENT` (`hasRole` a
 | `/intranet`, `/intranet/documents` | super admin, admin, enseignant, étudiant |
 | `/admin` (vue d'ensemble, contenus, documents, messages, utilisateurs, équipe, médias) | super admin, admin |
 | `/intranet/messages` (même page que `/admin/messages`) | enseignant |
-| `/admin/historique` | super admin, admin (lecture, `GET /api/admin/audit`) |
+| `/admin/historique` | super admin, admin (lecture, `GET /api/admin/audit-logs`) |
 | `/admin/parametres` | super admin |
 | `/admin/roles` (matrice des droits) | admin en lecture seule, super admin en modification |
 
@@ -195,6 +196,12 @@ La session du Front vient du back (`GET /api/me` au démarrage, cookie HttpOnly)
 - Dossiers : voir, créer et modifier **les siens** ; la suppression d'un dossier est réservée à l'admin.
 - Messages de contact : voir et supprimer (cahier des charges, section 3, à confirmer par la cliente). Pas d'accès aux utilisateurs, aux inscriptions, aux rôles ni aux paramètres. Profil personnel : voir et modifier.
 - L'admin a les mêmes droits sur tout le contenu et voit les rôles en lecture seule ; le super admin gère en plus les rôles, les paramètres et la sécurité (dont les IP bloquées).
+
+### Historique des modifications (F19)
+
+`GET /api/admin/audit-logs` (admin et super admin) renvoie une page `{content, page, size, totalElements, totalPages}`, de la plus récente à la plus ancienne. Filtres optionnels : `actor` (contient, sans casse), `action`, `targetType`, `from` et `to` (dates `AAAA-MM-JJ`, bornes incluses), `page` (0 par défaut), `size` (20 par défaut, 100 maximum ; sinon 400). `GET /api/admin/audit-logs/{id}` renvoie une entrée avec `before` et `after` (404 si inconnue) pour la comparaison avant et après. Le journal est en lecture seule : aucune route de modification ni de purge.
+
+Pour alimenter l'historique, un service appelle `AuditService.record(action, targetType, targetId, detail, before, after)` ; `before` et `after` sont du texte (une valeur, ou une valeur par ligne pour une liste). Déjà branchés : droits des rôles, réglages, déblocage d'un compte, réinitialisation d'un mot de passe. Les futurs services du back-office (contenus, documents, comptes) doivent faire de même.
 
 ### Réglages modifiables sans redéploiement
 

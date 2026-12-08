@@ -60,7 +60,7 @@ public class RoleService {
 		role.getPermissions().addAll(found);
 		roles.save(role);
 		audit.record("ROLE_PERMISSIONS_UPDATED", "role", String.valueOf(role.getId()),
-				role.getLabel() + ": " + before + " -> " + new TreeSet<>(codes));
+				role.getLabel(), String.join("\n", before), String.join("\n", new TreeSet<>(codes)));
 		return toDto(role);
 	}
 

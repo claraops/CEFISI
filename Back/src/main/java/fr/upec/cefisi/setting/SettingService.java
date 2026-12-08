@@ -78,7 +78,7 @@ public class SettingService {
 		String previous = repository.findById(key).map(Setting::getValue)
 				.orElse(environment.getProperty(key, ""));
 		repository.save(new Setting(key, clean));
-		audit.record("SETTING_UPDATED", "setting", key, previous + " -> " + clean);
+		audit.record("SETTING_UPDATED", "setting", key, key, previous, clean);
 		return list().settings().stream().filter(s -> s.key().equals(key)).findFirst().orElseThrow();
 	}
 }
