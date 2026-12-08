@@ -117,6 +117,10 @@ Les tests Vitest tournent en environnement node (`src/**/*.test.ts`) : on teste 
 
 `ProfilePage` affiche la carte d'identité, les inscriptions (étudiant) ou les formations animées (enseignant), le formulaire d'informations et le changement de mot de passe avec confirmation et règles visibles.
 
+### Documents, dossiers et médias
+
+`DossiersPage` (`/intranet/dossiers`) liste les dossiers par formation, avec état vide expliqué pour un étudiant sans inscription. `DossierPage` (`/intranet/dossiers/:id`) affiche fil d'Ariane, sous-dossiers et tableau des documents (type, auteur, date) avec téléchargement et indicateur. `DocumentsAdminPage` gère l'envoi (contrôle du format et de la taille côté navigateur, le serveur refait les contrôles), `MediaAdminPage` la bibliothèque. Composants partagés convertis en daisyUI : `Button`, `Card`, `Badge`, `Tabs`, `Breadcrumbs`, `Panel`, `StatCard`, `EmptyState`.
+
 ## 10. Reste à brancher sur l'API
 
 Contenus, documents, médias et configuration du site lisent encore le faux store (`lib/db`). Pour brancher une page : remplacer l'appel au store par `api.get` dans un `useEffect`, gérer chargement (skeleton), erreur et état vide comme dans `RolesAdminPage` ou `SecuritySettingsPage`, puis supprimer la partie correspondante du store et de `seed.ts`.

@@ -1,5 +1,5 @@
 ﻿import { useEffect, useState } from 'react'
-import { Download, ImagePlus, Images, Pencil, Trash2 } from 'lucide-react'
+import { Download, FileText, ImagePlus, Images, Pencil, Trash2 } from 'lucide-react'
 import {
   AdminPageHeader,
   EmptyState,
@@ -10,7 +10,7 @@ import {
 } from '@/components/admin/AdminUI'
 import { env } from '@/config/env'
 import {
-  ALLOWED_IMAGE_EXTENSIONS,
+  ALLOWED_MEDIA_EXTENSIONS,
   fileProblem,
   formatFileSize,
   mediaApi,
@@ -54,7 +54,7 @@ export function MediaAdminPage() {
 
   const pickFile = (picked: File | null) => {
     setFile(picked)
-    setFileError(picked ? (fileProblem(picked, ALLOWED_IMAGE_EXTENSIONS, MAX_MB) ?? '') : '')
+    setFileError(picked ? (fileProblem(picked, ALLOWED_MEDIA_EXTENSIONS, MAX_MB) ?? '') : '')
     if (picked && form && form.name.trim() === '') setForm({ ...form, name: picked.name.replace(/\.[^.]+$/, '') })
   }
 
@@ -72,10 +72,10 @@ export function MediaAdminPage() {
     <div className="flex flex-col gap-6">
       <AdminPageHeader
         title="Médias"
-        description="La bibliothèque d’images du site (PNG, JPEG ou WebP). Les SVG sont refusés par sécurité."
+        description="La bibliothèque d’images et de plaquettes PDF du site. Les SVG sont refusés par sécurité."
         actions={
           <button type="button" className="btn btn-primary btn-sm" onClick={() => { setEditing(null); setForm({ name: '', category: 'General' }) }}>
-            <ImagePlus className="size-4" aria-hidden="true" />Ajouter une image
+            <ImagePlus className="size-4" aria-hidden="true" />Ajouter un média
           </button>
         }
       />
@@ -100,7 +100,11 @@ export function MediaAdminPage() {
             {items.map((m) => (
               <li key={m.id} className="card card-border card-sm bg-base-100">
                 <figure className="aspect-video bg-base-200">
-                  <img src={`${env.apiBaseUrl}/admin/media/${m.id}/file`} alt={m.name} loading="lazy" className="size-full object-cover" />
+                  {m.type === 'pdf' ? (
+                    <div className="flex size-full items-center justify-center text-base-content/50"><FileText className="size-10" aria-hidden="true" /></div>
+                  ) : (
+                    <img src={`${env.apiBaseUrl}/admin/media/${m.id}/file`} alt={m.name} loading="lazy" className="size-full object-cover" />
+                  )}
                 </figure>
                 <div className="card-body gap-1">
                   <h2 className="card-title truncate text-sm">{m.name}</h2>
@@ -119,8 +123,8 @@ export function MediaAdminPage() {
 
       <Modal
         open={form !== null}
-        title={editing ? 'Modifier l’image' : 'Ajouter une image'}
-        description={editing ? undefined : `PNG, JPEG ou WebP, ${MAX_MB} Mo maximum.`}
+        title={editing ? 'Modifier le média' : 'Ajouter un média'}
+        description={editing ? undefined : `Image (PNG, JPEG, WebP) ou plaquette PDF, ${MAX_MB} Mo maximum.`}
         onClose={close}
         footer={
           <>
@@ -136,7 +140,7 @@ export function MediaAdminPage() {
           <div className="grid gap-x-4 sm:grid-cols-2">
             {!editing ? (
               <Field label="Image *" htmlFor="m-file" className="sm:col-span-2" hint={fileError || (file ? `${file.name}, ${formatFileSize(file.size)}` : undefined)}>
-                <input id="m-file" type="file" className="file-input w-full" accept=".png,.jpg,.jpeg,.webp" onChange={(e) => pickFile(e.target.files?.[0] ?? null)} />
+                <input id="m-file" type="file" className="file-input w-full" accept=".png,.jpg,.jpeg,.webp,.pdf" onChange={(e) => pickFile(e.target.files?.[0] ?? null)} />
               </Field>
             ) : null}
             <Field label="Nom *" htmlFor="m-name"><input id="m-name" className={fieldClassName} maxLength={150} value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })} /></Field>

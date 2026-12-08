@@ -20,7 +20,7 @@ export const visibilityRoles = [
 ] as const
 
 export const ALLOWED_DOCUMENT_EXTENSIONS = ['pdf', 'docx', 'xlsx', 'pptx']
-export const ALLOWED_IMAGE_EXTENSIONS = ['png', 'jpg', 'jpeg', 'webp']
+export const ALLOWED_MEDIA_EXTENSIONS = ['png', 'jpg', 'jpeg', 'webp', 'pdf']
 
 export type ApiDocument = {
   id: number
@@ -33,6 +33,7 @@ export type ApiDocument = {
   folderId: number
   folderName: string
   authorId: number
+  authorName: string | null
   visibility: string[]
   published: boolean
   downloadCount: number
@@ -40,7 +41,15 @@ export type ApiDocument = {
   updatedAt: string | null
 }
 
-export type ApiFolder = { id: number; name: string; trainingId: number; trainingTitle: string }
+export type ApiFolder = { id: number; name: string; trainingId: number; trainingTitle: string; parentId: number | null }
+
+export type FolderContent = {
+  folder: ApiFolder
+  path: ApiFolder[]
+  children: ApiFolder[]
+  documents: ApiDocument[]
+  canManage: boolean
+}
 
 export type DocumentForm = {
   title: string
@@ -95,7 +104,9 @@ const payload = (f: DocumentForm) => ({ ...f, description: f.description.trim() 
 export const documentsApi = {
   list: () => api.get<ApiDocument[]>('/documents'),
   folders: () => api.get<ApiFolder[]>('/folders'),
-  createFolder: (name: string, trainingId: number) => api.post<ApiFolder>('/folders', { name, trainingId }),
+  folder: (id: number) => api.get<FolderContent>(`/folders/${id}`),
+  createFolder: (name: string, trainingId: number, parentId: number | null = null) =>
+    api.post<ApiFolder>('/folders', { name, trainingId, parentId }),
   upload: (f: DocumentForm, file: File) => api.post<ApiDocument>('/documents', multipart(payload(f), file)),
   update: (id: number, f: DocumentForm) => api.put<ApiDocument>(`/documents/${id}`, payload(f)),
   remove: (id: number) => api.delete(`/documents/${id}`),

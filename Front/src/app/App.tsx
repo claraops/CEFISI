@@ -17,6 +17,8 @@ import { HomePage } from '@/pages/HomePage'
 import { NotFoundPage } from '@/pages/NotFoundPage'
 import { SiteMapPage } from '@/pages/SiteMapPage'
 import { ContentAdminPage } from '@/pages/admin/ContentAdminPage'
+import { DossierPage } from '@/pages/admin/DossierPage'
+import { DossiersPage } from '@/pages/admin/DossiersPage'
 import { DashboardPage } from '@/pages/admin/DashboardPage'
 import { DocumentsAdminPage } from '@/pages/admin/DocumentsAdminPage'
 import { IntranetHomePage } from '@/pages/admin/IntranetHomePage'
@@ -127,6 +129,8 @@ export function App() {
           >
             <Route index element={<IntranetHomePage />} />
             <Route path="profil" element={<ProfilePage />} />
+            <Route path="dossiers" element={<DossiersPage />} />
+            <Route path="dossiers/:id" element={<DossierPage />} />
             <Route path="documents" element={<DocumentsAdminPage variant="intranet" />} />
             <Route
               path="messages"

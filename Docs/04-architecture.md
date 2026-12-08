@@ -212,6 +212,13 @@ Deux routes publiques, sans connexion, identiques pour tous les rôles :
 
 - `GET /api/me/profile` : identité, inscriptions (étudiant) ou formations animées (enseignant, via les dossiers qu'il a créés). `POST /api/me/password` : ancien mot de passe obligatoire, politique de mot de passe (12 caractères, minuscule, majuscule, chiffre), nouveau différent de l'ancien ; 5 erreurs en 15 minutes bloquent le changement (429). Historisé (`PASSWORD_CHANGED`, `PASSWORD_CHANGE_REFUSED`), jamais de mot de passe dans le journal.
 
+### Documents, dossiers et médias (F12 à F14, F17)
+
+- `GET /api/folders` : dossiers que l'appelant peut ouvrir (étudiant : formations où il a une inscription active ; enseignant : formations où il a créé un dossier ; admin : tous). `GET /api/folders/{id}` : chemin, sous-dossiers, documents visibles et `canManage` ; 403 si non autorisé, 404 si inexistant. `POST /api/folders` (enseignant, admin) avec `parentId` optionnel : un sous-dossier reste dans la formation de son parent et un enseignant ne crée que dans ses propres dossiers.
+- `GET /api/documents` (documents visibles de l'appelant), `POST /api/documents` (multipart : partie JSON `data` et partie `file`), `PUT` et `DELETE /api/documents/{id}`, `GET /api/documents/{id}/download` (flux protégé, `Content-Disposition: attachment`, `nosniff`, compteur incrémenté côté serveur, historisé). Un enseignant dépose et modifie uniquement dans ses dossiers et sur ses documents ; document non visible : 404.
+- Contrôles d'envoi : extensions pdf, docx, xlsx, pptx, signature du contenu vérifiée, taille limitée par `upload.max-file-size-mb` (plafond 25 Mo), nom d'origine nettoyé, nom stocké aléatoire hors dossier public.
+- Médias, ADMIN et SUPER_ADMIN seulement : `GET/POST /api/admin/media`, `PUT` et `DELETE /api/admin/media/{id}`, `GET /api/admin/media/{id}/file`. Images png, jpg, webp et PDF (plaquettes) de 5 Mo maximum, SVG refusé.
+
 ### Contact et messages (F5, F18)
 
 - `POST /api/contact-messages` : publique. Corps `name`, `email`, `phone` (facultatif), `subject` (liste blanche des 5 objets du formulaire), `message` (20 à 4000 caractères), `consent` (doit valoir vrai, sinon 400) et `website` (champ piège : rempli, rien n'est enregistré mais la réponse reste 201). Statut, date et identifiant ne sont jamais pilotables. Limite de 5 messages par heure et par adresse IP (429 avec `Retry-After`, mémoire du serveur, perdue au redémarrage). Historisé sans le contenu ni l'identité de l'expéditeur.
