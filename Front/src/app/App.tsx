@@ -1,5 +1,6 @@
 import { BrowserRouter, Route, Routes } from 'react-router-dom'
 import { AuthProvider } from '@/lib/auth/AuthProvider'
+import { RouteErrorListener } from '@/lib/auth/RouteErrorListener'
 import { RequireRole } from '@/lib/auth/RequireRole'
 import { AdminLayout } from '@/components/admin/AdminLayout'
 import { Layout } from '@/components/layout/Layout'
@@ -37,6 +38,7 @@ export function App() {
   return (
     <AuthProvider>
       <BrowserRouter>
+        <RouteErrorListener />
         <Routes>
           <Route element={<Layout />}>
             <Route index element={<HomePage />} />
