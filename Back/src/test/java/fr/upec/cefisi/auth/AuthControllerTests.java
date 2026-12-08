@@ -56,6 +56,8 @@ class AuthControllerTests {
 	private PasswordEncoder encoder;
 	@Autowired
 	private JwtEncoder jwtEncoder;
+	@Autowired
+	private fr.upec.cefisi.setting.SettingRepository settingRepository;
 
 	private Integer teacherRoleId;
 	private Integer teacherUserId;
@@ -143,6 +145,30 @@ class AuthControllerTests {
 				.andExpect(status().isNoContent());
 
 		assertTrue(login("teach", PASSWORD).getResponse().getStatus() == 200);
+	}
+
+	@Test
+	void superAdminSeesTheLockedAccountUntilItIsUnlocked() throws Exception {
+		for (int i = 0; i < 5; i++) {
+			login("teach", "bad");
+		}
+		Cookie root = tokenOf("root");
+		mockMvc.perform(get("/api/admin/security/blocked-logins").cookie(root)).andExpect(status().isOk())
+				.andExpect(jsonPath("$.length()").value(1)).andExpect(jsonPath("$[0].username").value("teach"))
+				.andExpect(jsonPath("$[0].ipAddress").exists());
+
+		mockMvc.perform(withCsrf(post("/api/admin/users/{id}/unlock", teacherUserId)).cookie(root))
+				.andExpect(status().isNoContent());
+		mockMvc.perform(get("/api/admin/security/blocked-logins").cookie(root))
+				.andExpect(jsonPath("$.length()").value(0));
+	}
+
+	@Test
+	void loweringTheThresholdInTheSettingsAppliesToTheNextAttempt() throws Exception {
+		settingRepository.save(new fr.upec.cefisi.setting.Setting("login.max-failures", "2"));
+
+		assertTrue(login("teach", "bad").getResponse().getStatus() == 401);
+		assertTrue(login("teach", "bad").getResponse().getStatus() == 429);
 	}
 
 	@Test

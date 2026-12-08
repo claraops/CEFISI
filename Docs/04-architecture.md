@@ -117,6 +117,7 @@ erDiagram
 | `GET`    | `/api/admin/users` (liste, création)   | admin                                 | F11                                |
 | `PATCH`  | `/api/admin/users/{id}` (activer, désactiver) | admin                          | F11                                |
 | `POST`   | `/api/admin/users/{id}/unlock`         | admin                                 | F10                                |
+| `GET`    | `/api/admin/security/blocked-logins`   | super admin                           | F10                                |
 | `GET`    | `/api/admin/enrollments` (CRUD)        | admin                                 | F11                                |
 | `GET`    | `/api/admin/pages` (CRUD)              | admin                                 | F16                                |
 | `GET`    | `/api/admin/trainings` (CRUD)          | admin                                 | F16                                |
@@ -198,8 +199,13 @@ Ces valeurs ont un défaut dans `application.properties` et sont surchargées pa
 | `login.failure-window-minutes` | 15     | Fenêtre dans laquelle les échecs sont comptés                  |
 | `login.lockout-minutes`        | 15     | Durée du blocage (un admin peut débloquer avant)               |
 | `upload.max-file-size-mb`      | 20     | Taille maximale d'un PDF déposé (valeur provisoire, à valider) |
+| `site.application-url`         | URL    | Lien Candidater (https obligatoire)                            |
+| `site.info-meeting-url`        | URL    | Lien de la réunion d'information (https obligatoire)           |
+| `site.key-figures`             | JSON   | Chiffres clés de l'accueil : 1 à 6 objets `{value, label, detail}` |
 
-La limite Spring (`spring.servlet.multipart.max-file-size`) est un plafond technique fixe, supérieur à `upload.max-file-size-mb` ; la valeur modifiable est contrôlée par l'API et ne peut pas dépasser ce plafond.
+La limite Spring (`spring.servlet.multipart.max-file-size`, 25 Mo, repris par `app.upload.ceiling-mb`) est un plafond technique fixe, supérieur à `upload.max-file-size-mb` ; la valeur modifiable est contrôlée par l'API et ne peut pas dépasser ce plafond.
+
+`GET /api/admin/settings` renvoie chaque réglage avec sa valeur courante, son défaut, son groupe (`links`, `figures`, `security`, `uploads`) et ses bornes. `PUT /api/admin/settings/{key}` `{"value"}` : 404 clé inconnue, 400 valeur invalide, 403 pour un ADMIN ; chaque changement est écrit dans le journal d'audit et s'applique à la tentative de connexion suivante. `GET /api/admin/security/blocked-logins` (super admin) liste les comptes bloqués avec l'adresse IP de l'échec bloquant ; le déblocage utilise `POST /api/admin/users/{id}/unlock`. Le blocage est par compte, l'IP est une information pour l'administrateur.
 
 ## 6. Configuration (variables d'environnement)
 

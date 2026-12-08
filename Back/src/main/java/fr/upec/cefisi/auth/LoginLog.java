@@ -53,6 +53,14 @@ public class LoginLog {
 		this.user = user;
 	}
 
+	public String getIpAddress() {
+		return ipAddress;
+	}
+
+	public AppUser getUser() {
+		return user;
+	}
+
 	public LocalDateTime getLoggedAt() {
 		return loggedAt;
 	}
