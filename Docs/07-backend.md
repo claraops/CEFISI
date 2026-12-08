@@ -21,14 +21,16 @@ On découpe d'abord par fonctionnalité, puis par couche à l'intérieur :
 
 ```
 fr.upec.cefisi
-├── auth/        connexion, blocage après échecs répétés
-├── user/        Utilisateur, Role, Inscription
+├── auth/        connexion JWT, blocage, déblocage, mot de passe oublié, premier super admin   (fait)
+├── role/        rôles, droits (matrice), mise à jour par le super admin                      (fait)
+├── setting/     réglages modifiables sans redéploiement                                      (fait)
+├── audit/       journal d'audit (qui a fait quoi)                                            (fait)
+├── common/      sécurité, erreurs JSON, CSRF, sécurité des méthodes                          (fait)
+├── user/        comptes (liste, création, activation)
 ├── formation/   Formation, Session
 ├── intranet/    Dossier, Document, stockage des fichiers
-├── content/     Page, MembreEquipe, Parametre
-├── contact/     MessageContact
-├── audit/       JournalConnexion, historique des modifications
-└── common/      configuration, gestion des erreurs, sécurité
+├── content/     Page, MembreEquipe
+└── contact/     MessageContact
 ```
 
 Chaque dossier contient ses `XxxController`, `XxxService`, `XxxRepository`, l'entité et ses DTO.
@@ -43,6 +45,33 @@ Chaque dossier contient ses `XxxController`, `XxxService`, `XxxRepository`, l'en
 - **Recherche** de formations : `Specification` JPA.
 - Pas d'abstraction « au cas où » : pas d'interface `ServiceImpl` sans seconde implémentation.
 - Les secrets viennent de variables d'environnement, jamais du code.
+
+### Ce qui existe déjà dans le back
+
+| Package | Classes principales | Rôle |
+| --- | --- | --- |
+| `common` | `SecurityConfig`, `CsrfCookieFilter`, `JsonErrorHandlers`, `GlobalExceptionHandler`, `ApiError`, `MethodSecurityConfig` | Chaîne de sécurité, erreurs JSON uniques (401, 403, 400, 429), `@PreAuthorize` activé |
+| `auth` | `AuthController`, `AuthService`, `JwtService`, `PasswordResetService`, `ResetMailer`, `BootstrapAdminRunner`, `LoginLog` | Connexion, blocage, reset du mot de passe, création du premier super admin |
+| `role` | `RoleController`, `RoleService`, `Role`, `Permission` | Matrice des droits ; seul le super admin modifie, le rôle `SUPER_ADMIN` est verrouillé |
+| `setting` | `SettingController`, `SettingService`, `SettingDefinition`, `KeyFigures` | Réglages : défaut dans `application.properties`, surcharge dans la table `setting`, validation par clé |
+| `audit` | `AuditService` | `audit.record(action, type, id, détail)` à appeler pour toute action sensible |
+
+### Ajouter une route (marche à suivre)
+
+1. Créer le DTO en `record` avec ses contraintes Bean Validation.
+2. Le service porte la règle de gestion ; il lève `ResponseStatusException(HttpStatus.X, "message anglais")`, le `GlobalExceptionHandler` fabrique le JSON.
+3. Le controller déclare le rôle autorisé avec `@PreAuthorize("hasRole('ADMIN')")` ou `hasAnyRole(...)`. Une route publique doit être ajoutée explicitement dans `SecurityConfig` ; tout le reste exige une connexion.
+4. Une action sensible appelle `AuditService.record(...)`.
+5. Écrire les tests : service (Mockito), puis MockMvc avec un utilisateur autorisé, un interdit (403) et sans connexion (401). Les écritures utilisent `CsrfTestSupport.withCsrf`.
+6. Ajouter la route à `Docs/04-architecture.md`.
+
+### Sécurité en bref
+
+- JWT HS512 dans le cookie HttpOnly `CEFISI_TOKEN`, CSRF par double cookie (`XSRF-TOKEN` et en-tête `X-XSRF-TOKEN`), sessions sans état. Le détail est dans `Docs/04-architecture.md`.
+- Pièges connus : `oauth2ResourceServer()` désactive le CSRF pour toute requête portant un jeton, d'où le filtre `BearerTokenAuthenticationFilter` ajouté à la main dans `SecurityConfig`. Ne pas le remplacer. Le `csrf()` de Spring Test pollue le contexte partagé : utiliser `CsrfTestSupport`.
+- Le back refuse de démarrer sans `JWT_SECRET` d'au moins 64 caractères.
+- Un compte inconnu, un mauvais mot de passe et un compte inactif renvoient la même réponse 401 ; le temps de réponse est égalisé par un hachage factice.
+- Variables : `JWT_SECRET`, `COOKIE_SECURE`, `PUBLIC_URL`, `MAIL_FROM`, `SMTP_*`, `BOOTSTRAP_ADMIN_*` (voir `Docker/.env.example`).
 
 ## 4. Tests
 
@@ -128,6 +157,8 @@ Sans profil, le back utilise H2 en mémoire : c'est le cas des tests et de la CI
 
 ## 8. Décisions encore ouvertes
 
+- Limitation de débit sur `forgot-password` : pas faite, à ajouter si l'envoi d'e-mails devient un risque.
+- Jeton de rafraîchissement : pas fait, la session dure 30 minutes puis le front demande de se reconnecter.
 - ~~Session ou JWT~~ : tranché, JWT (HS512, Spring Security) dans un cookie HttpOnly avec CSRF, voir [Architecture](./04-architecture.md).
 - Seuil de couverture de tests.
 - Migrations de base (Flyway) : à décider avec le responsable `Database/`.
