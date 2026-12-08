@@ -23,6 +23,7 @@ import { IntranetHomePage } from '@/pages/admin/IntranetHomePage'
 import { JournalAdminPage } from '@/pages/admin/JournalAdminPage'
 import { LoginPage } from '@/pages/admin/LoginPage'
 import { MediaAdminPage } from '@/pages/admin/MediaAdminPage'
+import { ProfilePage } from '@/pages/admin/ProfilePage'
 import { MessagesAdminPage } from '@/pages/admin/MessagesAdminPage'
 import { RolesAdminPage } from '@/pages/admin/RolesAdminPage'
 import { SecuritySettingsPage } from '@/pages/admin/SecuritySettingsPage'
@@ -81,6 +82,7 @@ export function App() {
             <Route path="utilisateurs" element={<UsersAdminPage />} />
             <Route path="equipe" element={<TeamAdminPage />} />
             <Route path="medias" element={<MediaAdminPage />} />
+            <Route path="profil" element={<ProfilePage />} />
             <Route
               path="roles"
               element={
@@ -124,6 +126,7 @@ export function App() {
             }
           >
             <Route index element={<IntranetHomePage />} />
+            <Route path="profil" element={<ProfilePage />} />
             <Route path="documents" element={<DocumentsAdminPage variant="intranet" />} />
             <Route
               path="messages"

@@ -82,6 +82,7 @@ public class AuthService {
 		}
 
 		logs.save(new LoginLog(ip, now, LoginLog.SUCCESS, false, user));
+		user.setLastLoginAt(now);
 		audit.recordAs(actorOf(user), "LOGIN_SUCCEEDED", "user", String.valueOf(user.getId()), "ip " + ip);
 		return new LoginResult(user, jwt.issue(user));
 	}

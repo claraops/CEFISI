@@ -29,6 +29,7 @@ export const targetTypeLabels: Record<string, string> = {
   session: 'Rentrée',
   'team-member': 'Équipe',
   'contact-message': 'Message de contact',
+  enrollment: 'Inscription',
 }
 
 export const actionLabels: Record<string, string> = {
@@ -48,6 +49,13 @@ export const actionLabels: Record<string, string> = {
   CONTACT_MESSAGE_RECEIVED: 'Message de contact reçu',
   CONTACT_MESSAGE_STATUS_CHANGED: 'Statut d’un message modifié',
   CONTACT_MESSAGE_DELETED: 'Message de contact supprimé',
+  USER_CREATED: 'Compte créé',
+  USER_UPDATED: 'Compte modifié',
+  PASSWORD_CHANGED: 'Mot de passe modifié',
+  PASSWORD_CHANGE_REFUSED: 'Changement de mot de passe refusé',
+  PROFILE_UPDATED: 'Profil modifié',
+  ENROLLMENT_CREATED: 'Inscription ajoutée',
+  ENROLLMENT_DELETED: 'Inscription retirée',
   TEAM_REORDERED: 'Ordre de l’équipe modifié',
   USER_UNLOCKED: 'Compte débloqué',
   PASSWORD_RESET: 'Mot de passe réinitialisé',

@@ -20,6 +20,8 @@ type AuthContextValue = {
   login: (identifier: string, password: string) => Promise<LoginResult>
   logout: () => Promise<void>
   hasRole: (...roles: Role[]) => boolean
+  /** Met à jour l'identité affichée après une modification du profil. */
+  applyApiUser: (apiUser: ApiUser) => void
 }
 
 const AuthContext = createContext<AuthContextValue | null>(null)
@@ -107,6 +109,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       login,
       logout,
       hasRole: (...roles: Role[]) => (user ? roles.includes(user.role) : false),
+      applyApiUser: (apiUser: ApiUser) => setUser(toAuthUser(apiUser)),
     }),
     [user, ready, sessionExpired, login, logout],
   )
