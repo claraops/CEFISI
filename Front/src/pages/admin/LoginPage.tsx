@@ -1,10 +1,9 @@
-﻿import { useId, useState } from 'react'
+﻿import { useEffect, useId, useState } from 'react'
 import type { FormEvent } from 'react'
-import { ArrowLeft, Eye, EyeOff, Lock, Mail } from 'lucide-react'
+import { ArrowLeft, Eye, EyeOff, Lock, User } from 'lucide-react'
 import { Link, Navigate, useLocation, useNavigate } from 'react-router-dom'
 import { assets } from '@/config/assets'
 import { landingForRole, useAuth } from '@/lib/auth/AuthProvider'
-import { DEMO_PASSWORD, demoAccounts } from '@/lib/db/seed'
 import { Button } from '@/components/ui/Button'
 
 export function LoginPage() {
@@ -14,10 +13,31 @@ export function LoginPage() {
   const emailId = useId()
   const passwordId = useId()
 
-  const [email, setEmail] = useState('')
+  const [identifier, setIdentifier] = useState('')
   const [password, setPassword] = useState('')
   const [showPassword, setShowPassword] = useState(false)
   const [error, setError] = useState('')
+  const [submitting, setSubmitting] = useState(false)
+  const [lockedUntil, setLockedUntil] = useState<number | null>(null)
+  const [now, setNow] = useState(() => Date.now())
+
+  useEffect(() => {
+    if (lockedUntil === null) {
+      return
+    }
+    const timer = window.setInterval(() => {
+      const current = Date.now()
+      setNow(current)
+      if (current >= lockedUntil) {
+        setLockedUntil(null)
+        setError('')
+      }
+    }, 1000)
+    return () => window.clearInterval(timer)
+  }, [lockedUntil])
+
+  const remainingSeconds = lockedUntil === null ? 0 : Math.max(0, Math.ceil((lockedUntil - now) / 1000))
+  const locked = remainingSeconds > 0
 
   const from = (location.state as { from?: string } | null)?.from
 
@@ -26,18 +46,22 @@ export function LoginPage() {
     return <Navigate to={isAllowedFrom ? from! : landingForRole(user.role)} replace />
   }
 
-  function fillDemo(demoEmail: string) {
-    setEmail(demoEmail)
-    setPassword(DEMO_PASSWORD)
-    setError('')
-  }
-
-  function handleSubmit(event: FormEvent<HTMLFormElement>) {
+  async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
-    const result = login(email, password)
+    if (locked || submitting) {
+      return
+    }
+    setSubmitting(true)
+    const result = await login(identifier, password)
+    setSubmitting(false)
 
     if (!result.ok) {
+      setPassword('')
       setError(result.error)
+      if (result.retryAfterSeconds) {
+        setNow(Date.now())
+        setLockedUntil(Date.now() + result.retryAfterSeconds * 1000)
+      }
       return
     }
 
@@ -92,8 +116,8 @@ export function LoginPage() {
           <div className="flex flex-col gap-1.5">
             <h1 className="text-2xl font-bold text-ink md:text-3xl">Accéder à mon espace</h1>
             <p className="text-sm leading-6 text-brand-muted">
-              Utilisez vos identifiants CEFISI. Le verrouillage est automatique après 5 tentatives
-              échouées.
+              Utilisez votre identifiant ou votre adresse e-mail. Le compte est bloqué temporairement
+              après plusieurs tentatives échouées.
             </p>
           </div>
 
@@ -104,29 +128,35 @@ export function LoginPage() {
                 className="rounded border border-red-200 bg-red-50 px-3.5 py-3 text-xs leading-5 font-medium text-red-700"
               >
                 {error}
+                {locked ? (
+                  <span className="mt-1 block font-semibold" aria-live="polite">
+                    Réessayez dans {Math.floor(remainingSeconds / 60)} min{' '}
+                    {String(remainingSeconds % 60).padStart(2, '0')} s.
+                  </span>
+                ) : null}
               </p>
             ) : null}
 
             <div className="flex flex-col gap-1.5">
               <label htmlFor={emailId} className="text-xs font-medium text-brand-muted">
-                Adresse e-mail
+                Identifiant ou adresse e-mail
               </label>
               <div className="relative">
-                <Mail
+                <User
                   className="pointer-events-none absolute top-1/2 left-3.5 size-4 -translate-y-1/2 text-slate-400"
                   aria-hidden="true"
                 />
                 <input
                   id={emailId}
-                  type="email"
+                  type="text"
                   autoComplete="username"
                   required
-                  value={email}
+                  value={identifier}
                   onChange={(event) => {
-                    setEmail(event.target.value)
+                    setIdentifier(event.target.value)
                     setError('')
                   }}
-                  placeholder="prenom@cefisi.com"
+                  placeholder="identifiant ou prenom@cefisi.com"
                   className="h-11 w-full rounded border border-brand-line bg-white pr-3 pl-10 text-sm text-ink transition placeholder:text-slate-400 focus:border-primary focus:outline-none"
                 />
               </div>
@@ -169,41 +199,22 @@ export function LoginPage() {
               </div>
             </div>
 
-            <Button type="submit" size="lg" fullWidth className="mt-1">
-              Se connecter
+            <Button type="submit" size="lg" fullWidth className="mt-1" disabled={locked || submitting}>
+              {submitting ? 'Connexion en cours' : 'Se connecter'}
             </Button>
+            <Link
+              to="/admin/mot-de-passe-oublie"
+              className="text-center text-xs font-medium text-primary hover:underline"
+            >
+              Mot de passe oublié ?
+            </Link>
           </form>
-
-          <div className="flex flex-col gap-3 rounded border border-brand-line bg-brand-surface p-4">
-            <div>
-              <p className="text-xs font-medium text-ink">Comptes de démonstration</p>
-              <p className="mt-0.5 text-[11px] leading-4 text-brand-muted">
-                Cliquez sur un profil pour préremplir. Mot de passe :{' '}
-                <code className="rounded bg-white px-1.5 py-0.5 font-mono text-[11px] text-primary">
-                  {DEMO_PASSWORD}
-                </code>
-              </p>
-            </div>
-            <div className="grid grid-cols-2 gap-2">
-              {demoAccounts.map((account) => (
-                <button
-                  key={account.email}
-                  type="button"
-                  onClick={() => fillDemo(account.email)}
-                  className="flex flex-col rounded border border-brand-line bg-white px-3 py-2.5 text-left transition-colors hover:border-slate-400"
-                >
-                  <span className="text-[11px] font-medium text-ink">{account.label}</span>
-                  <span className="truncate text-[10px] text-brand-muted">{account.email}</span>
-                </button>
-              ))}
-            </div>
-          </div>
 
           <p className="text-center text-xs leading-5 text-brand-muted">
             <Link to="/" className="font-medium text-primary hover:underline">
               Retour au site public
-            </Link>{' '}
-            — Besoin d’aide ?{' '}
+            </Link>
+            . Besoin d’aide ?{' '}
             <Link to="/contact" className="font-medium text-primary hover:underline">
               Contactez-nous
             </Link>

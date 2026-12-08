@@ -12,7 +12,7 @@ import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.transaction.annotation.Transactional;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.csrf;
+import static fr.upec.cefisi.CsrfTestSupport.withCsrf;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.put;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
@@ -75,7 +75,7 @@ class RoleControllerTests {
 	@Test
 	@WithMockUser(roles = "ADMIN")
 	void adminCannotUpdatePermissions() throws Exception {
-		mockMvc.perform(put("/api/admin/roles/{id}/permissions", teacherId).with(csrf())
+		mockMvc.perform(withCsrf(put("/api/admin/roles/{id}/permissions", teacherId))
 						.contentType(MediaType.APPLICATION_JSON).content(BODY))
 				.andExpect(status().isForbidden());
 	}
@@ -83,7 +83,7 @@ class RoleControllerTests {
 	@Test
 	@WithMockUser(roles = "TEACHER")
 	void teacherCannotUpdatePermissions() throws Exception {
-		mockMvc.perform(put("/api/admin/roles/{id}/permissions", teacherId).with(csrf())
+		mockMvc.perform(withCsrf(put("/api/admin/roles/{id}/permissions", teacherId))
 						.contentType(MediaType.APPLICATION_JSON).content(BODY))
 				.andExpect(status().isForbidden());
 	}
@@ -91,7 +91,7 @@ class RoleControllerTests {
 	@Test
 	@WithMockUser(username = "root", roles = "SUPER_ADMIN")
 	void superAdminUpdateIsVisibleOnTheNextReadAndAudited() throws Exception {
-		mockMvc.perform(put("/api/admin/roles/{id}/permissions", teacherId).with(csrf())
+		mockMvc.perform(withCsrf(put("/api/admin/roles/{id}/permissions", teacherId))
 						.contentType(MediaType.APPLICATION_JSON).content(BODY))
 				.andExpect(status().isOk())
 				.andExpect(jsonPath("$.permissions.length()").value(2));
@@ -106,7 +106,7 @@ class RoleControllerTests {
 	@Test
 	@WithMockUser(roles = "SUPER_ADMIN")
 	void superAdminRoleIsLocked() throws Exception {
-		mockMvc.perform(put("/api/admin/roles/{id}/permissions", superAdminId).with(csrf())
+		mockMvc.perform(withCsrf(put("/api/admin/roles/{id}/permissions", superAdminId))
 						.contentType(MediaType.APPLICATION_JSON).content(BODY))
 				.andExpect(status().isConflict());
 	}
@@ -114,7 +114,7 @@ class RoleControllerTests {
 	@Test
 	@WithMockUser(roles = "SUPER_ADMIN")
 	void unknownRoleIsNotFound() throws Exception {
-		mockMvc.perform(put("/api/admin/roles/{id}/permissions", 9999).with(csrf())
+		mockMvc.perform(withCsrf(put("/api/admin/roles/{id}/permissions", 9999))
 						.contentType(MediaType.APPLICATION_JSON).content(BODY))
 				.andExpect(status().isNotFound());
 	}
@@ -122,7 +122,7 @@ class RoleControllerTests {
 	@Test
 	@WithMockUser(roles = "SUPER_ADMIN")
 	void unknownPermissionCodeIsABadRequest() throws Exception {
-		mockMvc.perform(put("/api/admin/roles/{id}/permissions", teacherId).with(csrf())
+		mockMvc.perform(withCsrf(put("/api/admin/roles/{id}/permissions", teacherId))
 						.contentType(MediaType.APPLICATION_JSON).content("{\"permissions\":[\"NOPE\"]}"))
 				.andExpect(status().isBadRequest());
 	}
@@ -130,7 +130,7 @@ class RoleControllerTests {
 	@Test
 	@WithMockUser(roles = "SUPER_ADMIN")
 	void missingPermissionsFieldIsABadRequest() throws Exception {
-		mockMvc.perform(put("/api/admin/roles/{id}/permissions", teacherId).with(csrf())
+		mockMvc.perform(withCsrf(put("/api/admin/roles/{id}/permissions", teacherId))
 						.contentType(MediaType.APPLICATION_JSON).content("{}"))
 				.andExpect(status().isBadRequest());
 	}

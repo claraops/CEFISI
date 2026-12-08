@@ -2,7 +2,6 @@
 import { teamMembers } from '@/data/equipe'
 import { formations } from '@/data/formations'
 import { contactDetails, sessions as sessionHighlights } from '@/data/home'
-import { defaultRolePermissions } from '@/lib/db/permissions'
 import type {
   Database,
   DocumentRecord,
@@ -15,22 +14,11 @@ import type {
   Utilisateur,
 } from '@/lib/db/types'
 
-export const DATABASE_VERSION = 3
+export const DATABASE_VERSION = 2
 
 const now = '2026-11-30T09:00:00.000Z'
 
 export const DEMO_PASSWORD = 'Cefisi2026!'
-
-export const demoAccounts = [
-  {
-    role: 'super_admin' as const,
-    email: 'superadmin@cefisi.com',
-    label: 'Super administrateur',
-  },
-  { role: 'admin' as const, email: 'admin@cefisi.com', label: 'Administrateur' },
-  { role: 'enseignant' as const, email: 'enseignant@cefisi.com', label: 'Enseignant' },
-  { role: 'etudiant' as const, email: 'etudiant@cefisi.com', label: 'Étudiant' },
-]
 
 const utilisateurs: Utilisateur[] = [
   {
@@ -550,9 +538,6 @@ export function createSeedDatabase(): Database {
       updatedAt: now,
     },
     journal: journal.map((entry) => ({ ...entry })),
-    droits: Object.fromEntries(
-      Object.entries(defaultRolePermissions).map(([role, list]) => [role, [...list]]),
-    ) as Database['droits'],
   }
 }
 
