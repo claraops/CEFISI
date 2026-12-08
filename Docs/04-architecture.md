@@ -131,6 +131,10 @@ erDiagram
 | `GET`    | `/api/admin/settings`                  | super admin                           | F6, N2                             |
 | `PUT`    | `/api/admin/settings/{key}`            | super admin                           | F6, N2                             |
 
+### Rôles et droits (F9)
+
+`GET /api/admin/roles` renvoie la matrice : `permissions` (liste des droits, colonnes) et `roles` (`id`, `label`, `editable`, `permissions` = codes). `PUT /api/admin/roles/{id}/permissions` remplace les droits d'un rôle (corps `{"permissions": ["CODE", ...]}`) : 404 rôle inconnu, 400 code inconnu, 409 si le rôle n'est pas modifiable (`SUPER_ADMIN`, qui garde tous les droits). Lecture : admin et super admin ; modification : super admin. Chaque modification est écrite dans `audit_log` (acteur, action, cible, avant et après). Les quatre rôles ne sont pas supprimables (aucune route de suppression). Codes de droits et matrice par défaut (hypothèse) : `Database/init/03-seed.sql`.
+
 ### Droits de l'enseignant (hypothèse du cahier des charges, à confirmer par la cliente)
 
 - Documents : voir, télécharger, créer, modifier et supprimer **les siens** uniquement.
