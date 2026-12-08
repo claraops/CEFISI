@@ -75,6 +75,19 @@ public class AdminUserController {
 		enrollments.withdraw(userId, sessionId);
 	}
 
+	@GetMapping("/api/me/profile")
+	@PreAuthorize("isAuthenticated()")
+	public UserDtos.MyProfileDto myProfile(Authentication auth) {
+		return users.myProfile(Integer.valueOf(auth.getName()));
+	}
+
+	@PostMapping("/api/me/password")
+	@PreAuthorize("isAuthenticated()")
+	@ResponseStatus(HttpStatus.NO_CONTENT)
+	public void changePassword(@Valid @RequestBody UserDtos.PasswordRequest request, Authentication auth) {
+		users.changePassword(Integer.valueOf(auth.getName()), request.currentPassword(), request.newPassword());
+	}
+
 	/** Own profile only: the id comes from the session, never from the request. */
 	@PatchMapping("/api/me")
 	@PreAuthorize("isAuthenticated()")

@@ -175,4 +175,55 @@ class UserAdminTests {
 		mockMvc.perform(get("/api/admin/users").param("size", "100000").with(user(asAdmin, "ADMIN"))).andExpect(jsonPath("$.size").value(100));
 		mockMvc.perform(get("/api/admin/users").param("role", "STUDENT").param("q", "stu").with(user(asAdmin, "ADMIN"))).andExpect(jsonPath("$.content[0].username").value("stu"));
 	}
+
+	@Autowired
+	private org.springframework.security.crypto.password.PasswordEncoder encoder;
+	@Autowired
+	private fr.upec.cefisi.training.FolderRepository folders;
+
+	private AppUser withPassword(String username, String role, String password) {
+		return users.save(new AppUser(username, "P", "W", username + "@example.org", encoder.encode(password), roles.findByLabel(role).orElseThrow()));
+	}
+
+	@Test
+	void passwordChangeNeedsTheOldPasswordAndThePolicyAndIsAudited() throws Exception {
+		AppUser u = withPassword("pwd", "STUDENT", "Ancien-Mdp-12345");
+		String id = String.valueOf(u.getId());
+		String ok = "{\"currentPassword\":\"Ancien-Mdp-12345\",\"newPassword\":\"Nouveau-Mdp-67890\"}";
+		mockMvc.perform(withCsrf(post("/api/me/password").contentType(MediaType.APPLICATION_JSON).content(ok.replace("Ancien-Mdp-12345", "faux"))).with(user(id, "STUDENT"))).andExpect(status().isBadRequest());
+		mockMvc.perform(withCsrf(post("/api/me/password").contentType(MediaType.APPLICATION_JSON).content(ok.replace("Nouveau-Mdp-67890", "court"))).with(user(id, "STUDENT"))).andExpect(status().isBadRequest());
+		mockMvc.perform(withCsrf(post("/api/me/password").contentType(MediaType.APPLICATION_JSON).content(ok.replace("Nouveau-Mdp-67890", "Ancien-Mdp-12345"))).with(user(id, "STUDENT"))).andExpect(status().isBadRequest());
+		mockMvc.perform(withCsrf(post("/api/me/password").contentType(MediaType.APPLICATION_JSON).content(ok)).with(user(id, "STUDENT"))).andExpect(status().isNoContent());
+		assertTrue(encoder.matches("Nouveau-Mdp-67890", users.findById(u.getId()).orElseThrow().getPasswordHash()));
+		var actions = auditLogs.findAll().stream().map(a -> a.getAction() + a.getDetail() + a.getBeforeValue() + a.getAfterValue()).toList();
+		assertTrue(actions.stream().anyMatch(a -> a.startsWith("PASSWORD_CHANGED")));
+		assertFalse(actions.stream().anyMatch(a -> a.contains("Nouveau-Mdp") || a.contains("Ancien-Mdp")));
+	}
+
+	@Test
+	void sixthWrongPasswordIsBlockedWith429() throws Exception {
+		AppUser u = withPassword("brute", "STUDENT", "Ancien-Mdp-12345");
+		String id = String.valueOf(u.getId());
+		String bad = "{\"currentPassword\":\"nope\",\"newPassword\":\"Nouveau-Mdp-67890\"}";
+		for (int i = 0; i < 5; i++) {
+			mockMvc.perform(withCsrf(post("/api/me/password").contentType(MediaType.APPLICATION_JSON).content(bad)).with(user(id, "STUDENT"))).andExpect(status().isBadRequest());
+		}
+		mockMvc.perform(withCsrf(post("/api/me/password").contentType(MediaType.APPLICATION_JSON).content(bad)).with(user(id, "STUDENT"))).andExpect(status().isTooManyRequests());
+	}
+
+	@Test
+	void passwordRouteNeedsLogin() throws Exception {
+		mockMvc.perform(withCsrf(post("/api/me/password").contentType(MediaType.APPLICATION_JSON).content("{\"currentPassword\":\"a\",\"newPassword\":\"b\"}"))).andExpect(status().isUnauthorized());
+	}
+
+	@Test
+	void profileShowsEnrollmentsToAStudentAndTaughtTrainingsToATeacher() throws Exception {
+		Training t = trainings.save(new Training("T", "t-prof", "RNCP 6"));
+		TrainingSession s = sessions.save(new TrainingSession(LocalDate.now().plusDays(5), null, "X", "OPEN", t));
+		mockMvc.perform(withCsrf(post("/api/admin/enrollments").contentType(MediaType.APPLICATION_JSON).content("{\"userId\":" + student.getId() + ",\"sessionId\":" + s.getId() + "}")).with(user(String.valueOf(admin.getId()), "ADMIN"))).andExpect(status().isCreated());
+		mockMvc.perform(get("/api/me/profile").with(user(String.valueOf(student.getId()), "STUDENT"))).andExpect(jsonPath("$.enrollments.length()").value(1)).andExpect(jsonPath("$.taughtTrainings.length()").value(0));
+		AppUser teacher = withPassword("teach", "TEACHER", "Ancien-Mdp-12345");
+		folders.save(new fr.upec.cefisi.training.Folder("Cours", t, teacher.getId(), java.time.LocalDateTime.now()));
+		mockMvc.perform(get("/api/me/profile").with(user(String.valueOf(teacher.getId()), "TEACHER"))).andExpect(jsonPath("$.taughtTrainings[0].slug").value("t-prof")).andExpect(jsonPath("$.enrollments.length()").value(0));
+	}
 }

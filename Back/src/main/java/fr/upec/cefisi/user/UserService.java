@@ -6,7 +6,11 @@ import fr.upec.cefisi.auth.AppUserRepository;
 import fr.upec.cefisi.auth.PasswordResetService;
 import fr.upec.cefisi.role.Role;
 import fr.upec.cefisi.role.RoleRepository;
+import fr.upec.cefisi.common.TooManyAttemptsException;
+import fr.upec.cefisi.training.FolderRepository;
 import fr.upec.cefisi.user.UserDtos.CreateUserRequest;
+import fr.upec.cefisi.user.UserDtos.MyProfileDto;
+import fr.upec.cefisi.user.UserDtos.TrainingRefDto;
 import fr.upec.cefisi.user.UserDtos.ProfileRequest;
 import fr.upec.cefisi.user.UserDtos.UpdateUserRequest;
 import fr.upec.cefisi.user.UserDtos.UserAdminDto;
@@ -36,8 +40,17 @@ public class UserService {
 	private final AuditService audit;
 	private final SecureRandom random = new SecureRandom();
 
+	private final EnrollmentService enrollmentService;
+	private final FolderRepository folders;
+	private final java.time.Clock clock;
+	private final java.util.Map<Integer, java.util.ArrayDeque<java.time.Instant>> passwordFailures = new java.util.concurrent.ConcurrentHashMap<>();
+
 	public UserService(AppUserRepository users, RoleRepository roles, PasswordEncoder encoder,
-			PasswordResetService passwordReset, AuditService audit) {
+			PasswordResetService passwordReset, AuditService audit, EnrollmentService enrollmentService,
+			FolderRepository folders, java.time.Clock clock) {
+		this.enrollmentService = enrollmentService;
+		this.folders = folders;
+		this.clock = clock;
 		this.users = users;
 		this.roles = roles;
 		this.encoder = encoder;
@@ -113,6 +126,48 @@ public class UserService {
 		user.updateProfile(request.firstName().trim(), request.lastName().trim(), blank(request.phone()), blank(request.position()));
 		audit.record("PROFILE_UPDATED", "user", String.valueOf(userId), user.getUsername(), before, snapshot(user));
 		return UserAdminDto.of(user);
+	}
+
+	@Transactional(readOnly = true)
+	public MyProfileDto myProfile(Integer userId) {
+		AppUser user = actor(userId);
+		String role = user.getRole().getLabel();
+		var enrollments = "STUDENT".equals(role) ? enrollmentService.ofUser(userId) : java.util.List.<UserDtos.EnrollmentDto>of();
+		var taught = "TEACHER".equals(role)
+				? folders.trainingsOf(userId).stream().map(t -> new TrainingRefDto(t.getId(), t.getSlug(), t.getTitle())).toList()
+				: java.util.List.<TrainingRefDto>of();
+		return new MyProfileDto(UserAdminDto.of(user), enrollments, taught);
+	}
+
+	/** Old password required; 5 wrong attempts in 15 minutes block the change (shortcut: in memory, per instance). */
+	@Transactional
+	public void changePassword(Integer userId, String current, String next) {
+		AppUser user = actor(userId);
+		java.time.Instant now = clock.instant();
+		var failures = passwordFailures.computeIfAbsent(userId, k -> new java.util.ArrayDeque<>());
+		synchronized (failures) {
+			while (!failures.isEmpty() && failures.peekFirst().isBefore(now.minus(java.time.Duration.ofMinutes(15)))) {
+				failures.pollFirst();
+			}
+			if (failures.size() >= 5) {
+				throw new TooManyAttemptsException("Too many wrong passwords, try again later",
+						java.time.Duration.between(now, failures.peekFirst().plus(java.time.Duration.ofMinutes(15))).toSeconds() + 1);
+			}
+			if (!encoder.matches(current, user.getPasswordHash())) {
+				failures.addLast(now);
+				audit.record("PASSWORD_CHANGE_REFUSED", "user", String.valueOf(userId), user.getUsername());
+				throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "The current password is incorrect");
+			}
+			failures.clear();
+		}
+		if (!PasswordResetService.isStrong(next)) {
+			throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "The new password does not meet the policy");
+		}
+		if (current.equals(next)) {
+			throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "The new password must differ from the current one");
+		}
+		user.setPasswordHash(encoder.encode(next));
+		audit.record("PASSWORD_CHANGED", "user", String.valueOf(userId), user.getUsername());
 	}
 
 	/** An admin never hands out a role above their own: only a super admin creates or promotes to SUPER_ADMIN. */

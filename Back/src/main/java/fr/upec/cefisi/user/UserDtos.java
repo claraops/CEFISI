@@ -36,6 +36,17 @@ public final class UserDtos {
 			@Pattern(regexp = PHONE) String phone, @Size(max = 100) String position) {
 	}
 
+	public record PasswordRequest(@NotBlank @Size(max = 128) String currentPassword,
+			@NotBlank @Size(max = 128) String newPassword) {
+	}
+
+	public record TrainingRefDto(Integer id, String slug, String title) {
+	}
+
+	/** The signed-in person's own page: identity, enrollments (student) or trainings taught (teacher). */
+	public record MyProfileDto(UserAdminDto user, List<EnrollmentDto> enrollments, List<TrainingRefDto> taughtTrainings) {
+	}
+
 	public record EnrollRequest(@NotNull Integer userId, @NotNull Integer sessionId) {
 	}
 

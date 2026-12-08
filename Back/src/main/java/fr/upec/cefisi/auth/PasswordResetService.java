@@ -83,7 +83,7 @@ public class PasswordResetService {
 		audit.recordAs(String.valueOf(user.getId()), "PASSWORD_RESET", "user", String.valueOf(user.getId()), user.getUsername());
 	}
 
-	static boolean isStrong(String password) {
+	public static boolean isStrong(String password) {
 		return password.length() >= 12 && password.length() <= 128 && password.chars().anyMatch(Character::isLowerCase)
 				&& password.chars().anyMatch(Character::isUpperCase) && password.chars().anyMatch(Character::isDigit);
 	}
