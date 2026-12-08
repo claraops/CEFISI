@@ -66,3 +66,33 @@ describe('partenaires', () => {
     expect(validateSetting(setting, '[]')).not.toBeNull()
   })
 })
+
+describe('réglages du site', () => {
+  const base2 = { group: 'site', defaultValue: '', value: '' }
+
+  it('valide texte, booléen et décimal', () => {
+    const text: ApiSetting = { ...base2, key: 'site.name', type: 'TEXT', min: null, max: 5 }
+    const bool: ApiSetting = {
+      ...base2,
+      key: 'site.maintenance',
+      type: 'BOOL',
+      min: null,
+      max: null,
+    }
+    const decimal: ApiSetting = {
+      ...base2,
+      key: 'site.latitude',
+      type: 'DECIMAL',
+      min: -90,
+      max: 90,
+    }
+
+    expect(validateSetting(text, 'abcdef')).not.toBeNull()
+    expect(validateSetting(text, 'abc')).toBeNull()
+    expect(validateSetting(bool, 'true')).toBeNull()
+    expect(validateSetting(bool, 'oui')).not.toBeNull()
+    expect(validateSetting(decimal, '48.79')).toBeNull()
+    expect(validateSetting(decimal, '95')).not.toBeNull()
+    expect(validateSetting(decimal, 'abc')).not.toBeNull()
+  })
+})

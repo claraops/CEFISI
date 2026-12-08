@@ -18,7 +18,13 @@ public final class SettingDtos {
 	}
 
 	public record PublicSettingsDto(String applicationUrl, String infoMeetingUrl, List<KeyFigures.Figure> keyFigures,
-			List<Partners.Partner> partners) {
+			List<Partners.Partner> partners, SiteDto site) {
+	}
+
+	/** Identity and contact details of the site, public by design (footer, contact page, banner, maintenance). */
+	public record SiteDto(String name, String tagline, String email, String phone, String whatsapp, String address,
+			Double latitude, Double longitude, String linkedinUrl, boolean bannerActive, String bannerText,
+			boolean maintenance) {
 	}
 
 	public record UpdateSettingRequest(@NotNull String value) {

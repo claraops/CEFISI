@@ -202,7 +202,7 @@ La session du Front vient du back (`GET /api/me` au démarrage, cookie HttpOnly)
 Deux routes publiques, sans connexion, identiques pour tous les rôles :
 
 - `GET /api/sessions/next?limit=6` : prochaines rentrées, aujourd'hui compris, de la plus proche à la plus lointaine, jamais de session passée. `limit` entre 1 et 20 (6 par défaut), sinon 400. Liste vide `[]` quand aucune rentrée n'est programmée. Réponse : `[{"id", "startDate", "endDate", "location", "status", "training": {"id", "slug", "title", "level"}}]` avec `status` valant `OPEN`, `WAITLIST` ou `FULL` (colonne `recruitment_status`). Aucune donnée personnelle (pas d'inscrit).
-- `GET /api/settings/public` : `{"applicationUrl", "infoMeetingUrl", "keyFigures": [{"value", "label", "detail"}], "partners": [{"name", "logo"}]}`. Liste blanche : les réglages `login.*` et `upload.*` ne sont jamais exposés. Un JSON mal formé en base donne une liste vide, jamais une erreur 500.
+- `GET /api/settings/public` : `{"site": {name, tagline, email, phone, whatsapp, address, latitude, longitude, linkedinUrl, bannerActive, bannerText, maintenance}, "applicationUrl", "infoMeetingUrl", "keyFigures": [{"value", "label", "detail"}], "partners": [{"name", "logo"}]}`. Liste blanche : les réglages `login.*` et `upload.*` ne sont jamais exposés. Un JSON mal formé en base donne une liste vide, jamais une erreur 500.
 
 Les liens, les chiffres clés et les partenaires sont des réglages (`site.application-url`, `site.info-meeting-url`, `site.key-figures`, `site.partners`) que le super admin modifie dans Paramètres et sécurité. Le `logo` d'un partenaire est une clé d'image du front (`franceTravail`, `regionIleDeFrance`, `afmTelethon`, `yogosha`) ou une URL https. Les rentrées viennent des tables `training` (avec `slug`) et `training_session`, remplies par le seed d'exemple puis par le back-office Formations. Le financement, les modules et les labels Qualiopi et Datadock restent des contenus statiques du front.
 
@@ -226,6 +226,10 @@ Ces valeurs ont un défaut dans `application.properties` et sont surchargées pa
 | `site.info-meeting-url`        | URL    | Lien de la réunion d'information (https obligatoire)           |
 | `site.key-figures`             | JSON   | Chiffres clés de l'accueil : 1 à 6 objets `{value, label, detail}` |
 | `site.partners`                | JSON   | Partenaires de l'accueil : 1 à 12 objets `{name, logo}` (clé d'image ou URL https) |
+| `site.name`, `site.tagline`, `site.email`, `site.phone`, `site.whatsapp`, `site.address`, `site.banner-text` | texte | Identité et coordonnées du site (longueur bornée) |
+| `site.latitude`, `site.longitude` | décimal | Coordonnées de la carte (entre -90 et 90, entre -180 et 180) |
+| `site.linkedin-url`            | URL    | Page LinkedIn (https) |
+| `site.banner-active`, `site.maintenance` | booléen | Bandeau d'annonce et mode maintenance (`true` ou `false`) |
 
 La limite Spring (`spring.servlet.multipart.max-file-size`, 25 Mo, repris par `app.upload.ceiling-mb`) est un plafond technique fixe, supérieur à `upload.max-file-size-mb` ; la valeur modifiable est contrôlée par l'API et ne peut pas dépasser ce plafond.
 

@@ -2,7 +2,7 @@
 export type ApiSetting = {
   key: string
   group: string
-  type: 'INT' | 'URL' | 'FIGURES' | 'PARTNERS'
+  type: 'INT' | 'URL' | 'FIGURES' | 'PARTNERS' | 'TEXT' | 'BOOL' | 'DECIMAL'
   value: string
   defaultValue: string
   min: number | null
@@ -68,6 +68,25 @@ export function validateSetting(setting: ApiSetting, value: string): string | nu
     } catch {
       return 'Saisissez un lien valide commençant par https://.'
     }
+  }
+  if (setting.type === 'TEXT') {
+    return setting.max !== null && text.length > setting.max
+      ? `Au plus ${setting.max} caractères.`
+      : null
+  }
+  if (setting.type === 'BOOL') {
+    return text === 'true' || text === 'false' ? null : 'Choisissez oui ou non.'
+  }
+  if (setting.type === 'DECIMAL') {
+    const number = Number(text)
+    if (text === '' || !Number.isFinite(number)) {
+      return 'Saisissez un nombre.'
+    }
+    return setting.min !== null &&
+      setting.max !== null &&
+      (number < setting.min || number > setting.max)
+      ? `La valeur doit être entre ${setting.min} et ${setting.max}.`
+      : null
   }
   if (setting.type === 'PARTNERS') {
     const partners = parsePartners(text)

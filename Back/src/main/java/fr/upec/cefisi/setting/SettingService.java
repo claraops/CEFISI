@@ -23,6 +23,18 @@ public class SettingService {
 			SettingDefinition.url("site.info-meeting-url", "links"),
 			new SettingDefinition("site.key-figures", "figures", SettingDefinition.Type.FIGURES, 0, 0),
 			new SettingDefinition("site.partners", "figures", SettingDefinition.Type.PARTNERS, 0, 0),
+			SettingDefinition.text("site.name", "site", 100),
+			SettingDefinition.text("site.tagline", "site", 200),
+			SettingDefinition.text("site.email", "site", 150),
+			SettingDefinition.text("site.phone", "site", 30),
+			SettingDefinition.text("site.whatsapp", "site", 30),
+			SettingDefinition.text("site.address", "site", 200),
+			SettingDefinition.decimal("site.latitude", "site", -90, 90),
+			SettingDefinition.decimal("site.longitude", "site", -180, 180),
+			SettingDefinition.url("site.linkedin-url", "site"),
+			SettingDefinition.bool("site.banner-active", "site"),
+			SettingDefinition.text("site.banner-text", "site", 250),
+			SettingDefinition.bool("site.maintenance", "site"),
 			SettingDefinition.integer("login.max-failures", "security", 1, 20),
 			SettingDefinition.integer("login.failure-window-minutes", "security", 1, 1440),
 			SettingDefinition.integer("login.lockout-minutes", "security", 1, 1440),
@@ -56,7 +68,24 @@ public class SettingService {
 	@Transactional(readOnly = true)
 	public SettingDtos.PublicSettingsDto publicSettings() {
 		return new SettingDtos.PublicSettingsDto(valueOf("site.application-url"), valueOf("site.info-meeting-url"),
-				KeyFigures.parse(valueOf("site.key-figures")), Partners.parse(valueOf("site.partners")));
+				KeyFigures.parse(valueOf("site.key-figures")), Partners.parse(valueOf("site.partners")), site());
+	}
+
+	private SettingDtos.SiteDto site() {
+		return new SettingDtos.SiteDto(valueOf("site.name"), valueOf("site.tagline"), valueOf("site.email"),
+				valueOf("site.phone"), valueOf("site.whatsapp"), valueOf("site.address"),
+				decimalOf("site.latitude"), decimalOf("site.longitude"), valueOf("site.linkedin-url"),
+				Boolean.parseBoolean(valueOf("site.banner-active")), valueOf("site.banner-text"),
+				Boolean.parseBoolean(valueOf("site.maintenance")));
+	}
+
+	private Double decimalOf(String key) {
+		try {
+			return Double.valueOf(valueOf(key));
+		}
+		catch (NumberFormatException e) {
+			return null;
+		}
 	}
 
 	private String valueOf(String key) {
