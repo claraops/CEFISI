@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { ExternalLink, Layers, Pencil, Star, Trash2 } from 'lucide-react'
 import { Link } from 'react-router-dom'
-import { Field, EmptyState, Modal, Panel, Toggle, fieldClassName, textareaClassName } from '@/components/admin/AdminUI'
+import { Field, EmptyState, Modal, Panel, Toggle, fieldClassName, selectClassName, textareaClassName } from '@/components/admin/AdminUI'
 import { AsyncBoundary } from '@/components/ui/AsyncBoundary'
 import { Badge } from '@/components/ui/Badge'
 import { Button } from '@/components/ui/Button'
@@ -19,6 +19,13 @@ import {
 } from '@/lib/trainings'
 
 const accents = ['sky', 'teal', 'amber', 'violet'] as const
+
+const sections = [
+  { id: 'essential', label: 'Essentiel' },
+  { id: 'content', label: 'Contenu' },
+  { id: 'program', label: 'Programme' },
+  { id: 'publication', label: 'Publication' },
+] as const
 
 const listFields = [
   ['objectives', 'Objectifs'],
@@ -53,11 +60,13 @@ export function TrainingsAdmin({ createSignal }: { createSignal?: number }) {
   const [form, setForm] = useState<TrainingForm | null>(null)
   const [toDelete, setToDelete] = useState<ApiTraining | null>(null)
   const [notice, setNotice] = useState('')
+  const [section, setSection] = useState<(typeof sections)[number]['id']>('essential')
   const [lastSignal, setLastSignal] = useState(createSignal ?? 0)
 
   if ((createSignal ?? 0) !== lastSignal) {
     setLastSignal(createSignal ?? 0)
     setEditing(null)
+    setSection('essential')
     setForm({ ...emptyTrainingForm })
   }
 
@@ -89,12 +98,12 @@ export function TrainingsAdmin({ createSignal }: { createSignal?: number }) {
   return (
     <Panel>
       {notice ? (
-        <p role="status" className="mb-3 rounded bg-sky-soft px-3 py-2 text-xs text-sky-deep">
+        <p role="status" className="alert alert-info alert-soft mb-3 py-2 text-sm">
           {notice}
         </p>
       ) : null}
       {publish.error || remove.error ? (
-        <p role="alert" className="mb-3 rounded bg-red-50 px-3 py-2 text-xs text-red-700">
+        <p role="alert" className="alert alert-error alert-soft mb-3 py-2 text-sm">
           {publish.error ?? remove.error}
         </p>
       ) : null}
@@ -145,7 +154,7 @@ export function TrainingsAdmin({ createSignal }: { createSignal?: number }) {
                         <ExternalLink className="size-4" aria-hidden="true" />
                       </Link>
                     ) : null}
-                    <button type="button" aria-label={`Modifier ${t.title}`} onClick={() => { setEditing(t); setForm(toForm(t)) }} className="inline-flex size-9 items-center justify-center rounded border border-brand-line text-brand-muted hover:text-ink">
+                    <button type="button" aria-label={`Modifier ${t.title}`} onClick={() => { setEditing(t); setSection('essential'); setForm(toForm(t)) }} className="inline-flex size-9 items-center justify-center rounded border border-brand-line text-brand-muted hover:text-ink">
                       <Pencil className="size-4" aria-hidden="true" />
                     </button>
                     <button type="button" aria-label={`Supprimer ${t.title}`} onClick={() => setToDelete(t)} className="inline-flex size-9 items-center justify-center rounded border border-red-200 text-red-600 hover:bg-red-50">
@@ -167,74 +176,104 @@ export function TrainingsAdmin({ createSignal }: { createSignal?: number }) {
         onClose={() => { setForm(null); save.clearError() }}
         footer={
           <>
-            {save.error ? <p role="alert" className="mr-auto text-xs text-red-700">{save.error}</p> : null}
-            <Button variant="secondary" onClick={() => { setForm(null); save.clearError() }}>Annuler</Button>
-            <Button onClick={submit} disabled={save.saving || !form?.title.trim() || !form?.level.trim()}>
-              {save.saving ? 'Enregistrement en cours' : 'Enregistrer'}
-            </Button>
+            {save.error ? <p role="alert" className="mr-auto text-sm text-error">{save.error}</p> : null}
+            <button type="button" className="btn btn-ghost" onClick={() => { setForm(null); save.clearError() }}>Annuler</button>
+            <button type="button" className="btn btn-primary" onClick={submit} disabled={save.saving || !form?.title.trim() || !form?.level.trim()}>
+              {save.saving ? <><span className="loading loading-spinner loading-sm" aria-hidden="true" /> Enregistrement en cours</> : 'Enregistrer'}
+            </button>
           </>
         }
       >
         {form ? (
-          <div className="grid gap-4 sm:grid-cols-2">
-            <Field label="Titre *" htmlFor="t-title" className="sm:col-span-2">
-              <input id="t-title" className={fieldClassName} maxLength={150} value={form.title} onChange={(e) => set('title', e.target.value)} />
-            </Field>
-            <Field label="Titre court" htmlFor="t-short">
-              <input id="t-short" className={fieldClassName} maxLength={100} value={form.shortTitle} onChange={(e) => set('shortTitle', e.target.value)} />
-            </Field>
-            <Field label="Adresse (slug)" htmlFor="t-slug" hint={editing ? 'Non modifiable après création.' : 'Générée depuis le titre si vide.'}>
-              <input id="t-slug" className={fieldClassName} maxLength={100} disabled={editing !== null} value={form.slug} onChange={(e) => set('slug', e.target.value)} />
-            </Field>
-            <Field label="Niveau *" htmlFor="t-level">
-              <input id="t-level" className={fieldClassName} maxLength={50} value={form.level} onChange={(e) => set('level', e.target.value)} />
-            </Field>
-            <Field label="Pastille de niveau" htmlFor="t-badge">
-              <input id="t-badge" className={fieldClassName} maxLength={80} value={form.levelBadge} onChange={(e) => set('levelBadge', e.target.value)} />
-            </Field>
-            <Field label="Durée" htmlFor="t-duration">
-              <input id="t-duration" className={fieldClassName} maxLength={255} value={form.duration} onChange={(e) => set('duration', e.target.value)} />
-            </Field>
-            <Field label="Pastille de durée" htmlFor="t-dbadge">
-              <input id="t-dbadge" className={fieldClassName} maxLength={80} value={form.durationBadge} onChange={(e) => set('durationBadge', e.target.value)} />
-            </Field>
-            <Field label="Coût" htmlFor="t-price">
-              <input id="t-price" className={fieldClassName} maxLength={100} value={form.price} onChange={(e) => set('price', e.target.value)} />
-            </Field>
-            <Field label="Certification" htmlFor="t-cert">
-              <input id="t-cert" className={fieldClassName} maxLength={255} value={form.certification} onChange={(e) => set('certification', e.target.value)} />
-            </Field>
-            <Field label="Financement" htmlFor="t-funding" className="sm:col-span-2">
-              <input id="t-funding" className={fieldClassName} maxLength={2000} value={form.funding} onChange={(e) => set('funding', e.target.value)} />
-            </Field>
-            <Field label="Accroche" htmlFor="t-tagline" className="sm:col-span-2">
-              <input id="t-tagline" className={fieldClassName} maxLength={255} value={form.tagline} onChange={(e) => set('tagline', e.target.value)} />
-            </Field>
-            <Field label="Description" htmlFor="t-desc" className="sm:col-span-2">
-              <textarea id="t-desc" className={textareaClassName} maxLength={5000} value={form.description} onChange={(e) => set('description', e.target.value)} />
-            </Field>
-            {listFields.map(([key, label]) => (
-              <Field key={key} label={label} htmlFor={`t-${key}`}>
-                <textarea id={`t-${key}`} className={textareaClassName} value={toLines(form[key])} onChange={(e) => set(key, fromLines(e.target.value))} />
-              </Field>
-            ))}
-            <Field label="Programme" htmlFor="t-blocks" hint="Une ligne par bloc : Titre :: description" className="sm:col-span-2">
-              <textarea id="t-blocks" className={textareaClassName} value={blocksToText(form.blocks)} onChange={(e) => set('blocks', textToBlocks(e.target.value))} />
-            </Field>
-            <Field label="Couleur de couverture" htmlFor="t-accent">
-              <select id="t-accent" className={fieldClassName} value={form.coverAccent} onChange={(e) => set('coverAccent', e.target.value as TrainingForm['coverAccent'])}>
-                {accents.map((a) => <option key={a} value={a}>{a}</option>)}
-              </select>
-            </Field>
-            <div className="flex items-center gap-6">
-              <label className="flex items-center gap-2 text-xs text-ink">
-                <Toggle checked={form.featured} label="À la une" onChange={(v) => set('featured', v)} /> À la une
-              </label>
-              <label className="flex items-center gap-2 text-xs text-ink">
-                <Toggle checked={form.published} label="Publiée" onChange={(v) => set('published', v)} /> Publiée
-              </label>
+          <>
+            <div role="tablist" className="tabs tabs-border -mt-1 overflow-x-auto">
+              {sections.map((item) => (
+                <button
+                  key={item.id}
+                  type="button"
+                  role="tab"
+                  aria-selected={section === item.id}
+                  className={['tab whitespace-nowrap', section === item.id ? 'tab-active' : ''].join(' ')}
+                  onClick={() => setSection(item.id)}
+                >
+                  {item.label}
+                </button>
+              ))}
             </div>
-          </div>
+
+            {section === 'essential' ? (
+              <div className="grid gap-x-4 sm:grid-cols-2">
+                <Field label="Titre *" htmlFor="t-title" className="sm:col-span-2">
+                  <input id="t-title" className={fieldClassName} maxLength={150} value={form.title} onChange={(e) => set('title', e.target.value)} />
+                </Field>
+                <Field label="Titre court" htmlFor="t-short">
+                  <input id="t-short" className={fieldClassName} maxLength={100} value={form.shortTitle} onChange={(e) => set('shortTitle', e.target.value)} />
+                </Field>
+                <Field label="Adresse (slug)" htmlFor="t-slug" hint={editing ? 'Non modifiable après création.' : 'Générée depuis le titre si vide.'}>
+                  <input id="t-slug" className={fieldClassName} maxLength={100} disabled={editing !== null} value={form.slug} onChange={(e) => set('slug', e.target.value)} />
+                </Field>
+                <Field label="Niveau *" htmlFor="t-level">
+                  <input id="t-level" className={fieldClassName} maxLength={50} value={form.level} onChange={(e) => set('level', e.target.value)} />
+                </Field>
+                <Field label="Pastille de niveau" htmlFor="t-badge">
+                  <input id="t-badge" className={fieldClassName} maxLength={80} value={form.levelBadge} onChange={(e) => set('levelBadge', e.target.value)} />
+                </Field>
+                <Field label="Durée" htmlFor="t-duration">
+                  <input id="t-duration" className={fieldClassName} maxLength={255} value={form.duration} onChange={(e) => set('duration', e.target.value)} />
+                </Field>
+                <Field label="Pastille de durée" htmlFor="t-dbadge">
+                  <input id="t-dbadge" className={fieldClassName} maxLength={80} value={form.durationBadge} onChange={(e) => set('durationBadge', e.target.value)} />
+                </Field>
+                <Field label="Coût" htmlFor="t-price">
+                  <input id="t-price" className={fieldClassName} maxLength={100} value={form.price} onChange={(e) => set('price', e.target.value)} />
+                </Field>
+                <Field label="Certification" htmlFor="t-cert">
+                  <input id="t-cert" className={fieldClassName} maxLength={255} value={form.certification} onChange={(e) => set('certification', e.target.value)} />
+                </Field>
+                <Field label="Financement" htmlFor="t-funding" className="sm:col-span-2">
+                  <input id="t-funding" className={fieldClassName} maxLength={2000} value={form.funding} onChange={(e) => set('funding', e.target.value)} />
+                </Field>
+              </div>
+            ) : null}
+
+            {section === 'content' ? (
+              <div className="grid gap-x-4 sm:grid-cols-2">
+                <Field label="Accroche" htmlFor="t-tagline" className="sm:col-span-2">
+                  <input id="t-tagline" className={fieldClassName} maxLength={255} value={form.tagline} onChange={(e) => set('tagline', e.target.value)} />
+                </Field>
+                <Field label="Description" htmlFor="t-desc" className="sm:col-span-2">
+                  <textarea id="t-desc" className={textareaClassName} maxLength={5000} value={form.description} onChange={(e) => set('description', e.target.value)} />
+                </Field>
+                {listFields.map(([key, label]) => (
+                  <Field key={key} label={label} htmlFor={`t-${key}`} hint="Une ligne par élément.">
+                    <textarea id={`t-${key}`} className={textareaClassName} value={toLines(form[key])} onChange={(e) => set(key, fromLines(e.target.value))} />
+                  </Field>
+                ))}
+              </div>
+            ) : null}
+
+            {section === 'program' ? (
+              <Field label="Programme" htmlFor="t-blocks" hint="Une ligne par bloc : Titre :: description">
+                <textarea id="t-blocks" className={`${textareaClassName} min-h-48`} value={blocksToText(form.blocks)} onChange={(e) => set('blocks', textToBlocks(e.target.value))} />
+              </Field>
+            ) : null}
+
+            {section === 'publication' ? (
+              <div className="grid gap-x-4 sm:grid-cols-2">
+                <Field label="Couleur de couverture" htmlFor="t-accent" className="sm:col-span-2">
+                  <select id="t-accent" className={selectClassName} value={form.coverAccent} onChange={(e) => set('coverAccent', e.target.value as TrainingForm['coverAccent'])}>
+                    {accents.map((a) => <option key={a} value={a}>{a}</option>)}
+                  </select>
+                </Field>
+                <label className="label cursor-pointer justify-start gap-3 text-base-content">
+                  <Toggle checked={form.featured} label="À la une" onChange={(v) => set('featured', v)} /> À la une
+                </label>
+                <label className="label cursor-pointer justify-start gap-3 text-base-content">
+                  <Toggle checked={form.published} label="Publiée" onChange={(v) => set('published', v)} /> Publiée sur le site
+                </label>
+              </div>
+            ) : null}
+          </>
         ) : null}
       </Modal>
 
@@ -245,11 +284,9 @@ export function TrainingsAdmin({ createSignal }: { createSignal?: number }) {
         onClose={() => { setToDelete(null); remove.clearError() }}
         footer={
           <>
-            {remove.error ? <p role="alert" className="mr-auto text-xs text-red-700">{remove.error}</p> : null}
-            <Button variant="secondary" onClick={() => { setToDelete(null); remove.clearError() }}>Annuler</Button>
-            <Button
-              disabled={remove.saving}
-              onClick={async () => {
+            {remove.error ? <p role="alert" className="mr-auto text-sm text-error">{remove.error}</p> : null}
+            <button type="button" className="btn btn-ghost" onClick={() => { setToDelete(null); remove.clearError() }}>Annuler</button>
+            <button type="button" className="btn btn-error" disabled={remove.saving} onClick={async () => {
                 if (toDelete && (await remove.run(toDelete)) !== null) {
                   setToDelete(null)
                   refresh('Formation supprimée.')
@@ -257,7 +294,7 @@ export function TrainingsAdmin({ createSignal }: { createSignal?: number }) {
               }}
             >
               {remove.saving ? 'Suppression en cours' : 'Supprimer'}
-            </Button>
+            </button>
           </>
         }
       >

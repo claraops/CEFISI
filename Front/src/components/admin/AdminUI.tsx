@@ -112,6 +112,7 @@ type ModalProps = {
   size?: 'md' | 'lg'
 }
 
+/** Fenêtre daisyUI : bas d'écran sur mobile, centrée dès `sm`, défilement géré par `modal-box`. */
 export function Modal({
   open,
   title,
@@ -125,20 +126,13 @@ export function Modal({
     if (!open) {
       return
     }
-
     const handleKeyDown = (event: KeyboardEvent) => {
       if (event.key === 'Escape') {
         onClose()
       }
     }
-
-    document.body.style.overflow = 'hidden'
     window.addEventListener('keydown', handleKeyDown)
-
-    return () => {
-      document.body.style.overflow = ''
-      window.removeEventListener('keydown', handleKeyDown)
-    }
+    return () => window.removeEventListener('keydown', handleKeyDown)
   }, [open, onClose])
 
   if (!open) {
@@ -146,50 +140,32 @@ export function Modal({
   }
 
   return (
-    <div className="fixed inset-0 z-[80] flex items-start justify-center overflow-y-auto bg-ink/50 p-4 md:items-center md:p-6">
-      <div
-        role="dialog"
-        aria-modal="true"
-        aria-label={title}
-        className={[
-          'my-4 flex w-full flex-col rounded border border-brand-line bg-white',
-          size === 'lg' ? 'max-w-3xl' : 'max-w-xl',
-        ].join(' ')}
-      >
-        <div className="flex items-start justify-between gap-4 border-b border-brand-line p-5">
+    <dialog open className="modal modal-open modal-bottom z-[80] sm:modal-middle" aria-label={title}>
+      <div className={['modal-box flex flex-col gap-4 p-0', size === 'lg' ? 'max-w-3xl' : 'max-w-xl'].join(' ')}>
+        <div className="sticky top-0 z-10 flex items-start justify-between gap-4 border-b border-base-300 bg-base-100 p-4 sm:p-5">
           <div>
-            <h2 className="text-lg font-bold text-ink">{title}</h2>
-            {description ? (
-              <p className="mt-1 text-xs leading-5 text-brand-muted">{description}</p>
-            ) : null}
+            <h2 className="text-lg font-bold">{title}</h2>
+            {description ? <p className="mt-1 text-xs text-base-content/70">{description}</p> : null}
           </div>
-          <button
-            type="button"
-            onClick={onClose}
-            className="inline-flex size-8 shrink-0 items-center justify-center rounded text-brand-muted transition hover:bg-slate-100 hover:text-ink"
-            aria-label="Fermer"
-          >
+          <button type="button" onClick={onClose} className="btn btn-ghost btn-sm btn-square" aria-label="Fermer">
             <X className="size-4" aria-hidden="true" />
           </button>
         </div>
-
-        <div className="flex flex-col gap-4 p-5">{children}</div>
-
+        <div className="flex flex-col gap-4 px-4 sm:px-5">{children}</div>
         {footer ? (
-          <div className="flex flex-wrap items-center justify-end gap-2 border-t border-brand-line bg-brand-surface p-4">
+          <div className="modal-action sticky bottom-0 mt-0 flex-wrap items-center justify-end gap-2 border-t border-base-300 bg-base-100 p-4">
             {footer}
           </div>
         ) : null}
       </div>
-    </div>
+      <button type="button" className="modal-backdrop" aria-label="Fermer" onClick={onClose} />
+    </dialog>
   )
 }
 
-export const fieldClassName =
-  'h-10 w-full rounded border border-brand-line bg-white px-3 text-sm text-ink transition placeholder:text-slate-400 focus:border-primary focus:outline-none'
-
-export const textareaClassName =
-  'min-h-24 w-full rounded border border-brand-line bg-white px-3 py-2.5 text-sm text-ink transition placeholder:text-slate-400 focus:border-primary focus:outline-none'
+export const fieldClassName = 'input w-full'
+export const selectClassName = 'select w-full'
+export const textareaClassName = 'textarea w-full min-h-24'
 
 export function Field({
   label,
@@ -205,13 +181,13 @@ export function Field({
   className?: string
 }) {
   return (
-    <div className={['flex flex-col gap-1.5', className].filter(Boolean).join(' ')}>
-      <label htmlFor={htmlFor} className="text-xs font-medium text-brand-muted">
+    <fieldset className={['fieldset p-0', className].filter(Boolean).join(' ')}>
+      <label htmlFor={htmlFor} className="fieldset-legend">
         {label}
       </label>
       {children}
-      {hint ? <p className="text-[11px] leading-4 text-brand-muted">{hint}</p> : null}
-    </div>
+      {hint ? <p className="label whitespace-normal">{hint}</p> : null}
+    </fieldset>
   )
 }
 
@@ -225,23 +201,13 @@ export function Toggle({
   label: string
 }) {
   return (
-    <button
-      type="button"
+    <input
+      type="checkbox"
       role="switch"
-      aria-checked={checked}
+      className="toggle toggle-primary"
+      checked={checked}
       aria-label={label}
-      onClick={() => onChange(!checked)}
-      className={[
-        'relative inline-flex h-6 w-11 shrink-0 items-center rounded-full border transition',
-        checked ? 'border-primary bg-primary' : 'border-brand-line bg-slate-200',
-      ].join(' ')}
-    >
-      <span
-        className={[
-          'inline-block size-4 rounded-full bg-white transition',
-          checked ? 'translate-x-6' : 'translate-x-1',
-        ].join(' ')}
-      />
-    </button>
+      onChange={(event) => onChange(event.target.checked)}
+    />
   )
 }

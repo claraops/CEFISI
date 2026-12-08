@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { CalendarDays, Pencil, Plus, Trash2 } from 'lucide-react'
-import { EmptyState, Field, Modal, Panel, Toggle, fieldClassName, textareaClassName } from '@/components/admin/AdminUI'
+import { EmptyState, Field, Modal, Panel, Toggle, fieldClassName, selectClassName, textareaClassName } from '@/components/admin/AdminUI'
 import { AsyncBoundary } from '@/components/ui/AsyncBoundary'
 import { Button } from '@/components/ui/Button'
 import { formatDate } from '@/lib/format'
@@ -88,7 +88,7 @@ export function SessionsAdmin() {
       }
     >
       {notice ? (
-        <p role="status" className="mb-3 rounded bg-sky-soft px-3 py-2 text-xs text-sky-deep">{notice}</p>
+        <p role="status" className="alert alert-info alert-soft mb-3 py-2 text-sm">{notice}</p>
       ) : null}
       <AsyncBoundary
         state={state}
@@ -136,18 +136,18 @@ export function SessionsAdmin() {
         onClose={() => { setForm(null); save.clearError() }}
         footer={
           <>
-            {save.error ? <p role="alert" className="mr-auto text-xs text-red-700">{save.error}</p> : null}
-            <Button variant="secondary" onClick={() => { setForm(null); save.clearError() }}>Annuler</Button>
-            <Button onClick={submit} disabled={save.saving || !form?.startDate || !form?.trainingSlug}>
-              {save.saving ? 'Enregistrement en cours' : 'Enregistrer'}
-            </Button>
+            {save.error ? <p role="alert" className="mr-auto text-sm text-error">{save.error}</p> : null}
+            <button type="button" className="btn btn-ghost" onClick={() => { setForm(null); save.clearError() }}>Annuler</button>
+            <button type="button" className="btn btn-primary" onClick={submit} disabled={save.saving || !form?.startDate || !form?.trainingSlug}>
+              {save.saving ? <><span className="loading loading-spinner loading-sm" aria-hidden="true" /> Enregistrement en cours</> : 'Enregistrer'}
+            </button>
           </>
         }
       >
         {form ? (
           <div className="grid gap-4 sm:grid-cols-2">
             <Field label="Formation *" htmlFor="s-training" className="sm:col-span-2">
-              <select id="s-training" className={fieldClassName} value={form.trainingSlug} onChange={(e) => set('trainingSlug', e.target.value)}>
+              <select id="s-training" className={selectClassName} value={form.trainingSlug} onChange={(e) => set('trainingSlug', e.target.value)}>
                 {state.data?.trainings.map((t) => <option key={t.slug} value={t.slug}>{t.title}</option>)}
               </select>
             </Field>
@@ -161,12 +161,12 @@ export function SessionsAdmin() {
               <input id="s-loc" className={fieldClassName} maxLength={150} value={form.location} onChange={(e) => set('location', e.target.value)} />
             </Field>
             <Field label="Mode" htmlFor="s-mode">
-              <select id="s-mode" className={fieldClassName} value={form.mode} onChange={(e) => set('mode', e.target.value as SessionForm['mode'])}>
+              <select id="s-mode" className={selectClassName} value={form.mode} onChange={(e) => set('mode', e.target.value as SessionForm['mode'])}>
                 {sessionModes.map((m) => <option key={m} value={m}>{modeLabel(m)}</option>)}
               </select>
             </Field>
             <Field label="Statut" htmlFor="s-status">
-              <select id="s-status" className={fieldClassName} value={form.status} onChange={(e) => set('status', e.target.value as SessionForm['status'])}>
+              <select id="s-status" className={selectClassName} value={form.status} onChange={(e) => set('status', e.target.value as SessionForm['status'])}>
                 {Object.entries(sessionStatusLabels).map(([v, l]) => <option key={v} value={v}>{l}</option>)}
               </select>
             </Field>
@@ -176,7 +176,7 @@ export function SessionsAdmin() {
             <Field label="Note" htmlFor="s-note" className="sm:col-span-2">
               <textarea id="s-note" className={textareaClassName} maxLength={255} value={form.note} onChange={(e) => set('note', e.target.value)} />
             </Field>
-            <label className="flex items-center gap-2 text-xs text-ink">
+            <label className="label cursor-pointer justify-start gap-3 text-base-content">
               <Toggle checked={form.published} label="Publiée" onChange={(v) => set('published', v)} /> Publiée sur le site
             </label>
           </div>
@@ -190,11 +190,11 @@ export function SessionsAdmin() {
         onClose={() => { setToDelete(null); remove.clearError() }}
         footer={
           <>
-            {remove.error ? <p role="alert" className="mr-auto text-xs text-red-700">{remove.error}</p> : null}
-            <Button variant="secondary" onClick={() => { setToDelete(null); remove.clearError() }}>Annuler</Button>
-            <Button disabled={remove.saving} onClick={async () => { if (toDelete && (await remove.run(toDelete)) !== null) { setToDelete(null); refresh('Rentrée supprimée.') } }}>
+            {remove.error ? <p role="alert" className="mr-auto text-sm text-error">{remove.error}</p> : null}
+            <button type="button" className="btn btn-ghost" onClick={() => { setToDelete(null); remove.clearError() }}>Annuler</button>
+            <button type="button" className="btn btn-error" disabled={remove.saving} onClick={async () => { if (toDelete && (await remove.run(toDelete)) !== null) { setToDelete(null); refresh('Rentrée supprimée.') } }}>
               {remove.saving ? 'Suppression en cours' : 'Supprimer'}
-            </Button>
+            </button>
           </>
         }
       >
