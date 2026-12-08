@@ -18,6 +18,7 @@ export function LoginPage() {
   const [password, setPassword] = useState('')
   const [showPassword, setShowPassword] = useState(false)
   const [error, setError] = useState('')
+  const [submitting, setSubmitting] = useState(false)
 
   const from = (location.state as { from?: string } | null)?.from
 
@@ -32,17 +33,26 @@ export function LoginPage() {
     setError('')
   }
 
-  function handleSubmit(event: FormEvent<HTMLFormElement>) {
+  async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
-    const result = login(email, password)
-
-    if (!result.ok) {
-      setError(result.error)
+    if (submitting) {
       return
     }
 
-    const landing = landingForRole(result.user.role)
-    navigate(from && from.startsWith(landing) ? from : landing, { replace: true })
+    setSubmitting(true)
+    try {
+      const result = await login(email, password)
+
+      if (!result.ok) {
+        setError(result.error)
+        return
+      }
+
+      const landing = landingForRole(result.user.role)
+      navigate(from && from.startsWith(landing) ? from : landing, { replace: true })
+    } finally {
+      setSubmitting(false)
+    }
   }
 
   return (
@@ -169,8 +179,8 @@ export function LoginPage() {
               </div>
             </div>
 
-            <Button type="submit" size="lg" fullWidth className="mt-1">
-              Se connecter
+            <Button type="submit" size="lg" fullWidth className="mt-1" disabled={submitting}>
+              {submitting ? 'Connexion…' : 'Se connecter'}
             </Button>
           </form>
 

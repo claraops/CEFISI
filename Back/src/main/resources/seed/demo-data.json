@@ -1,0 +1,997 @@
+{
+  "version": 2,
+  "utilisateurs": [
+    {
+      "id": "user-super-admin",
+      "prenom": "Manon",
+      "nom": "Oubekkou",
+      "email": "superadmin@cefisi.com",
+      "motDePasse": "Cefisi2026!",
+      "role": "super_admin",
+      "statut": "actif",
+      "telephone": "01 48 98 94 82",
+      "poste": "Cofondatrice, Directrice",
+      "creeLe": "2024-01-08T09:00:00.000",
+      "derniereConnexion": "2026-11-28T08:42:00.000"
+    },
+    {
+      "id": "user-admin",
+      "prenom": "Christophe",
+      "nom": "Gnaho",
+      "email": "admin@cefisi.com",
+      "motDePasse": "Cefisi2026!",
+      "role": "admin",
+      "statut": "actif",
+      "telephone": "01 48 98 94 82",
+      "poste": "Responsable pédagogique",
+      "creeLe": "2024-01-08T09:10:00.000",
+      "derniereConnexion": "2026-11-29T17:05:00.000"
+    },
+    {
+      "id": "user-enseignant",
+      "prenom": "Michel",
+      "nom": "Plasse",
+      "email": "enseignant@cefisi.com",
+      "motDePasse": "Cefisi2026!",
+      "role": "enseignant",
+      "statut": "actif",
+      "telephone": "06 51 14 85 32",
+      "poste": "Formateur et coach",
+      "creeLe": "2024-02-12T10:00:00.000",
+      "derniereConnexion": "2026-11-27T14:20:00.000"
+    },
+    {
+      "id": "user-etudiant",
+      "prenom": "Clara",
+      "nom": "Djobe",
+      "email": "etudiant@cefisi.com",
+      "motDePasse": "Cefisi2026!",
+      "role": "etudiant",
+      "statut": "actif",
+      "telephone": "06 12 34 56 78",
+      "poste": "Promotion CDA 2026",
+      "creeLe": "2026-09-01T08:00:00.000",
+      "derniereConnexion": "2026-11-29T19:31:00.000"
+    },
+    {
+      "id": "user-yassir",
+      "prenom": "Yassir",
+      "nom": "Kazar",
+      "email": "y.kazar@cefisi.com",
+      "motDePasse": "Cefisi2026!",
+      "role": "enseignant",
+      "statut": "actif",
+      "poste": "Formateur sécurité",
+      "creeLe": "2024-03-04T09:00:00.000",
+      "derniereConnexion": "2026-11-21T11:12:00.000"
+    },
+    {
+      "id": "user-richard",
+      "prenom": "Richard",
+      "nom": "François",
+      "email": "r.francois@cefisi.com",
+      "motDePasse": "Cefisi2026!",
+      "role": "enseignant",
+      "statut": "actif",
+      "poste": "Formateur architecture",
+      "creeLe": "2024-03-04T09:05:00.000"
+    },
+    {
+      "id": "user-romain",
+      "prenom": "Romain",
+      "nom": "Barcelo",
+      "email": "r.barcelo@cefisi.com",
+      "motDePasse": "Cefisi2026!",
+      "role": "enseignant",
+      "statut": "actif",
+      "poste": "Formateur No Code",
+      "creeLe": "2024-03-04T09:10:00.000"
+    },
+    {
+      "id": "user-jean-francois",
+      "prenom": "Jean-François",
+      "nom": "Bonnet",
+      "email": "jf.bonnet@cefisi.com",
+      "motDePasse": "Cefisi2026!",
+      "role": "enseignant",
+      "statut": "inactif",
+      "poste": "Formateur innovation",
+      "creeLe": "2024-03-04T09:15:00.000"
+    }
+  ],
+  "formations": [
+    {
+      "slug": "moa-si",
+      "title": "Spécialiste en maîtrise d'ouvrage des systèmes d'information (MOA SI)",
+      "shortTitle": "MOA en SI",
+      "tagline": "Pilotez des projets SI en veillant à la valeur apportée : analyse du besoin, recette, conduite de projet, transformation numérique.",
+      "description": "L'informatique d'entreprise ne se limite pas au développement : elle consiste d'abord à comprendre les besoins métier, à cadrer les projets et à garantir que les solutions livrées apportent de la valeur. La formation MOA SI prépare à ce rôle charnière entre les métiers, la DSI et les prestataires.",
+      "level": "RNCP 7, équivalent bac+5",
+      "levelBadge": "RNCP 7",
+      "duration": "750 heures sur une année (3 mois en centre + 6 mois en entreprise)",
+      "durationBadge": "750 h",
+      "nextSession": "26 octobre 2026",
+      "nextSessionShort": "26/10/2026",
+      "price": "8 850 € HT (10 620 € TTC)",
+      "funding": "CPF, France Travail, Conseil régional, Transitions Pro, OPCO",
+      "status": "open",
+      "statusLabel": "Rentrée ouverte",
+      "objectives": [
+        "Acquérir et formaliser la connaissance métier",
+        "Cadrer le besoin ou le projet",
+        "Recueillir et formaliser les besoins du client",
+        "Collaborer avec la maîtrise d'œuvre sur la conception d'applications et l'urbanisation du SI",
+        "Accompagner la transformation numérique de l'entreprise"
+      ],
+      "targetAudience": [
+        "Professionnels en reconversion vers les fonctions de maîtrise d’ouvrage",
+        "Chefs de projet, consultants ou analystes métier souhaitant faire évoluer leurs pratiques",
+        "Salariés d’entreprises engagées dans une transformation numérique"
+      ],
+      "prerequisites": [
+        "Niveau bac+3 ou équivalent, ou expérience professionnelle significative",
+        "Aisance rédactionnelle et goût pour l’analyse",
+        "Connaissance du fonctionnement d’une entreprise"
+      ],
+      "blocks": [
+        {
+          "id": "besoin-metier",
+          "title": "Recueillir et analyser le besoin métier",
+          "description": "Conduire des entretiens, modéliser les processus et formaliser un besoin compréhensible par les métiers comme par la DSI."
+        },
+        {
+          "id": "maitrise-oeuvre",
+          "title": "Collaborer avec la maîtrise d'œuvre",
+          "description": "Traduire les besoins en spécifications, suivre la conception des applications et contribuer à l'urbanisation du système d'information."
+        },
+        {
+          "id": "recette",
+          "title": "Recetter une application informatique",
+          "description": "Définir les scénarios de test, organiser la recette fonctionnelle et valider la conformité des livrables."
+        },
+        {
+          "id": "pilotage-projet",
+          "title": "Conduire un projet informatique",
+          "description": "Planifier, animer les instances, suivre le budget et les risques, et piloter la relation avec les prestataires."
+        },
+        {
+          "id": "transformation",
+          "title": "Accompagner la transformation numérique",
+          "description": "Cartographier les usages, conduire le changement et mesurer la valeur créée pour l'entreprise."
+        }
+      ],
+      "outcomes": [
+        "Consultant(e) MOA",
+        "Chef(fe) de projet SI",
+        "Business analyst",
+        "Product owner",
+        "Responsable de la transformation numérique"
+      ],
+      "evaluation": [
+        "Études de cas et mises en situation professionnelle",
+        "Projets menés en équipe et soutenances devant un jury de professionnels",
+        "Évaluation continue tout au long du parcours",
+        "Certification finale par bloc de compétences"
+      ],
+      "certification": "Titre professionnel de niveau 7 (bac+5), enregistré au RNCP.",
+      "published": true,
+      "featured": true,
+      "coverAccent": "sky",
+      "updatedAt": "2026-11-20T10:00:00.000"
+    },
+    {
+      "slug": "cda",
+      "title": "Concepteur développeur d'applications (CDA)",
+      "shortTitle": "Concepteur développeur d'applications",
+      "tagline": "Développez des applications d'entreprise en Java, en équipe, avec les méthodes agiles.",
+      "description": "La formation Concepteur développeur d’applications prépare aux métiers du développement full-stack. Les participants apprennent à concevoir, développer, tester et maintenir des applications d’entreprise en Java, au sein d’équipes organisées avec les méthodes agiles.",
+      "level": "RNCP 6, équivalent bac+4",
+      "levelBadge": "RNCP 6",
+      "duration": "3 mois en centre + 6 mois en entreprise",
+      "durationBadge": "3 + 6 mois",
+      "nextSession": "7 novembre 2026",
+      "nextSessionShort": "07/11/2026",
+      "price": "Sur demande",
+      "funding": "CPF, France Travail, Conseil régional, Transitions Pro, OPCO",
+      "status": "open",
+      "statusLabel": "Rentrée ouverte",
+      "objectives": [
+        "Concevoir une application à partir d’un cahier des charges",
+        "Développer des interfaces web et des services back-end",
+        "Concevoir et exploiter une base de données relationnelle",
+        "Tester, versionner et documenter le code",
+        "Travailler en équipe avec les méthodes agiles"
+      ],
+      "targetAudience": [
+        "Personnes en reconversion vers le développement informatique",
+        "Développeurs débutants souhaitant professionnaliser leurs pratiques",
+        "Professionnels du numérique voulant consolider leurs compétences techniques"
+      ],
+      "prerequisites": [
+        "Niveau bac ou équivalent",
+        "Logique et goût pour la résolution de problèmes",
+        "Une première expérience de programmation est un plus"
+      ],
+      "blocks": [
+        {
+          "id": "developper",
+          "title": "Développer une application informatique",
+          "description": "Acquérir les bases de la programmation, de l’algorithmique et de la conception orientée objet."
+        },
+        {
+          "id": "web-donnees",
+          "title": "Applications web et bases de données",
+          "description": "Développer des applications web en Java, concevoir des bases de données et exposer des services."
+        },
+        {
+          "id": "projet",
+          "title": "Projet de synthèse",
+          "description": "Consolider les compétences en équipe sur un projet complet, de la conception à la livraison."
+        },
+        {
+          "id": "stage",
+          "title": "Stage en entreprise",
+          "description": "Mettre les compétences en pratique en entreprise et préparer la certification."
+        }
+      ],
+      "outcomes": [
+        "Développeur(se) full-stack",
+        "Développeur(se) Java",
+        "Ingénieur(e) logiciel",
+        "Chef(fe) de projet technique"
+      ],
+      "evaluation": [
+        "Projets individuels et collectifs évalués en continu",
+        "Revues de code et démonstrations techniques",
+        "Soutenance du projet de synthèse devant un jury",
+        "Certification finale par bloc de compétences"
+      ],
+      "certification": "Titre professionnel de niveau 6 (bac+4), enregistré au RNCP.",
+      "published": true,
+      "featured": true,
+      "coverAccent": "teal",
+      "updatedAt": "2026-11-20T10:00:00.000"
+    },
+    {
+      "slug": "no-code",
+      "title": "Concepteur développeur d'applications No Code",
+      "shortTitle": "Concepteur développeur d'applications No Code",
+      "tagline": "Concevez et livrez des applications avec des outils No Code, dans une démarche agile.",
+      "description": "Le parcours No Code forme des concepteurs d’applications capables de livrer rapidement des solutions métier sans écrire de code. Il combine compréhension du besoin, conception d’interfaces, automatisation et mise en production.",
+      "level": "RNCP 6, équivalent bac+4",
+      "levelBadge": "RNCP 6",
+      "duration": "3 mois en centre + 6 mois en entreprise",
+      "durationBadge": "3 + 6 mois",
+      "nextSession": "7 novembre 2026",
+      "nextSessionShort": "07/11/2026",
+      "price": "Sur demande",
+      "funding": "CPF, France Travail, Conseil régional, Transitions Pro, OPCO",
+      "status": "open",
+      "statusLabel": "Rentrée ouverte",
+      "objectives": [
+        "Comprendre et formaliser un besoin métier",
+        "Concevoir une application avec des outils No Code",
+        "Automatiser des processus et connecter des services",
+        "Tester et mettre en production une application",
+        "Piloter un projet numérique de bout en bout"
+      ],
+      "targetAudience": [
+        "Personnes en reconversion vers les métiers du numérique",
+        "Profils métier souhaitant créer leurs propres outils",
+        "Chefs de projet ou consultants voulant accélérer la livraison"
+      ],
+      "prerequisites": [
+        "Niveau bac ou équivalent",
+        "Aisance avec les outils numériques",
+        "Rigueur et sens de l’organisation"
+      ],
+      "blocks": [
+        {
+          "id": "fondamentaux",
+          "title": "Fondamentaux du No Code",
+          "description": "Découvrir les plateformes, les logiques de données et les bonnes pratiques de conception."
+        },
+        {
+          "id": "application-metier",
+          "title": "Concevoir une application métier",
+          "description": "Modéliser les données, construire les écrans et définir les parcours utilisateurs."
+        },
+        {
+          "id": "automatisation",
+          "title": "Automatiser et intégrer",
+          "description": "Connecter des services, automatiser des tâches et sécuriser les accès."
+        },
+        {
+          "id": "mise-en-production",
+          "title": "Projet et mise en production",
+          "description": "Livrer une application fonctionnelle, la tester et préparer son déploiement."
+        }
+      ],
+      "outcomes": [
+        "Concepteur(trice) d'applications No Code",
+        "Chef(fe) de projet digital",
+        "Product builder",
+        "Automaticien(ne) métier"
+      ],
+      "evaluation": [
+        "Mises en situation sur des cas métier réels",
+        "Projets d’application évalués en continu",
+        "Soutenance devant un jury de professionnels",
+        "Certification finale par bloc de compétences"
+      ],
+      "certification": "Titre professionnel de niveau 6 (bac+4), enregistré au RNCP.",
+      "published": true,
+      "featured": true,
+      "coverAccent": "amber",
+      "updatedAt": "2026-11-20T10:00:00.000"
+    },
+    {
+      "slug": "blockchain",
+      "title": "Chef de projet de solutions Blockchain",
+      "shortTitle": "Chef de projet blockchain",
+      "tagline": "Pilotez des projets de solutions Blockchain. Formation à venir, contactez-nous pour plus d'informations.",
+      "description": "La formation Chef de projet de solutions Blockchain est en cours de conception. Elle préparera à cadrer des cas d’usage, à comprendre les mécanismes de la blockchain et à piloter des projets dans un environnement réglementé.",
+      "level": "Niveau à confirmer",
+      "levelBadge": "Bientôt",
+      "duration": "Parcours en préparation",
+      "durationBadge": "À venir",
+      "nextSession": "Prochainement",
+      "nextSessionShort": "Prochainement",
+      "price": "À définir",
+      "funding": "Nous contacter pour connaître les modalités",
+      "status": "soon",
+      "statusLabel": "Bientôt disponible",
+      "objectives": [
+        "Comprendre les fondamentaux de la blockchain",
+        "Identifier les cas d’usage pertinents pour l’entreprise",
+        "Cadrer un projet et sa gouvernance",
+        "Prendre en compte les enjeux de sécurité et de conformité"
+      ],
+      "targetAudience": [
+        "Chefs de projet et consultants du numérique",
+        "Professionnels de la finance ou de la conformité",
+        "Entreprises souhaitant explorer un cas d’usage blockchain"
+      ],
+      "prerequisites": [
+        "Expérience professionnelle en gestion de projet",
+        "Intérêt pour les technologies et les enjeux réglementaires",
+        "Modalités d’admission en cours de définition"
+      ],
+      "blocks": [
+        {
+          "id": "fondamentaux-blockchain",
+          "title": "Fondamentaux de la blockchain",
+          "description": "Comprendre les mécanismes, les acteurs et les limites des différentes technologies."
+        },
+        {
+          "id": "cas-usage",
+          "title": "Cadrage des cas d’usage",
+          "description": "Évaluer la pertinence d’un projet blockchain et formaliser son périmètre."
+        },
+        {
+          "id": "gouvernance",
+          "title": "Gouvernance et sécurité",
+          "description": "Organiser la gouvernance, gérer les risques et intégrer les exigences de conformité."
+        },
+        {
+          "id": "pilotage-blockchain",
+          "title": "Pilotage de projet",
+          "description": "Conduire un projet blockchain avec les méthodes agiles et les bonnes pratiques du marché."
+        }
+      ],
+      "outcomes": [
+        "Chef(fe) de projet Blockchain",
+        "Consultant(e) Web3",
+        "Product owner spécialisé(e)",
+        "Responsable innovation"
+      ],
+      "evaluation": [
+        "Modalités d’évaluation en cours de définition",
+        "Études de cas et projets accompagnés par des professionnels"
+      ],
+      "certification": "Certification en cours de préparation.",
+      "published": true,
+      "featured": false,
+      "coverAccent": "violet",
+      "updatedAt": "2026-11-20T10:00:00.000"
+    }
+  ],
+  "sessions": [
+    {
+      "id": "session-moa-si",
+      "formationSlug": "moa-si",
+      "date": "2026-10-26",
+      "label": "Spécialiste en maîtrise d'ouvrage des systèmes d'information (MOA SI)",
+      "mode": "Présentiel",
+      "places": 18,
+      "inscrits": 14,
+      "statut": "ouverte",
+      "note": "Rentrée confirmée, admissions ouvertes.",
+      "published": true,
+      "updatedAt": "2026-11-20T10:00:00.000"
+    },
+    {
+      "id": "session-cda",
+      "formationSlug": "cda",
+      "date": "2026-11-07",
+      "label": "Concepteur Développeur d'Applications (CDA et CDA No Code)",
+      "mode": "Hybride",
+      "places": 18,
+      "inscrits": 11,
+      "statut": "ouverte",
+      "note": "Rentrée confirmée, admissions ouvertes.",
+      "published": true,
+      "updatedAt": "2026-11-20T10:00:00.000"
+    },
+    {
+      "id": "session-blockchain",
+      "formationSlug": "blockchain",
+      "date": "2027-01-15",
+      "label": "Chef de projet de solutions Blockchain",
+      "mode": "Présentiel",
+      "places": 12,
+      "inscrits": 0,
+      "statut": "bientot",
+      "note": "Parcours en cours de conception, inscription sur liste d’attente.",
+      "published": true,
+      "updatedAt": "2026-11-20T10:00:00.000"
+    }
+  ],
+  "documents": [
+    {
+      "id": "doc-livret-accueil",
+      "titre": "Livret d’accueil 2026-2027",
+      "description": "Toutes les informations pratiques pour bien démarrer votre parcours : lieux, contacts, calendrier et engagements.",
+      "categorie": "administratif",
+      "fichier": "livret-accueil-2026-2027.pdf",
+      "taille": "1,8 Mo",
+      "type": "pdf",
+      "url": "/assets/documents/livret-accueil.pdf",
+      "visibilite": [
+        "super_admin",
+        "admin",
+        "enseignant",
+        "etudiant"
+      ],
+      "publie": true,
+      "auteurId": "user-admin",
+      "creeLe": "2026-09-01T09:00:00.000",
+      "majLe": "2026-09-18T14:30:00.000",
+      "telechargements": 148
+    },
+    {
+      "id": "doc-reglement",
+      "titre": "Règlement intérieur",
+      "description": "Règles de vie, assiduité, évaluation et procédures disciplinaires applicables à tous les apprenants.",
+      "categorie": "administratif",
+      "fichier": "reglement-interieur-cefisi.pdf",
+      "taille": "420 Ko",
+      "type": "pdf",
+      "url": "/assets/documents/reglement-interieur.pdf",
+      "visibilite": [
+        "super_admin",
+        "admin",
+        "enseignant",
+        "etudiant"
+      ],
+      "publie": true,
+      "auteurId": "user-super-admin",
+      "creeLe": "2026-08-28T10:00:00.000",
+      "majLe": "2026-09-02T09:15:00.000",
+      "telechargements": 203
+    },
+    {
+      "id": "doc-calendrier",
+      "titre": "Calendrier pédagogique CDA 2026",
+      "description": "Planning des modules, des évaluations et des périodes en entreprise pour la promotion CDA.",
+      "categorie": "pedagogique",
+      "fichier": "calendrier-cda-2026.xlsx",
+      "taille": "96 Ko",
+      "type": "xlsx",
+      "url": "/assets/documents/calendrier-cda-2026.xlsx",
+      "visibilite": [
+        "super_admin",
+        "admin",
+        "enseignant",
+        "etudiant"
+      ],
+      "publie": true,
+      "auteurId": "user-admin",
+      "creeLe": "2026-09-05T09:00:00.000",
+      "majLe": "2026-10-01T11:45:00.000",
+      "telechargements": 87
+    },
+    {
+      "id": "doc-java-ee",
+      "titre": "Support Java EE — architecture applicative",
+      "description": "Cours et exercices sur les services, la persistance et l’architecture des applications Java EE.",
+      "categorie": "pedagogique",
+      "fichier": "support-java-ee.pdf",
+      "taille": "3,4 Mo",
+      "type": "pdf",
+      "url": "/assets/documents/support-java-ee.pdf",
+      "visibilite": [
+        "super_admin",
+        "admin",
+        "enseignant",
+        "etudiant"
+      ],
+      "publie": true,
+      "auteurId": "user-richard",
+      "creeLe": "2026-09-12T09:00:00.000",
+      "majLe": "2026-10-14T16:20:00.000",
+      "telechargements": 122
+    },
+    {
+      "id": "doc-recette-moa",
+      "titre": "Procédure de recette fonctionnelle",
+      "description": "Méthode pas à pas pour préparer, exécuter et documenter la recette d’une application.",
+      "categorie": "pedagogique",
+      "fichier": "procedure-recette-fonctionnelle.pdf",
+      "taille": "640 Ko",
+      "type": "pdf",
+      "url": "/assets/documents/procedure-recette.pdf",
+      "visibilite": [
+        "super_admin",
+        "admin",
+        "enseignant",
+        "etudiant"
+      ],
+      "publie": true,
+      "auteurId": "user-admin",
+      "creeLe": "2026-09-20T09:00:00.000",
+      "majLe": "2026-10-03T10:00:00.000",
+      "telechargements": 74
+    },
+    {
+      "id": "doc-qualiopi",
+      "titre": "Certificat Qualiopi 2026",
+      "description": "Certificat de qualité délivré au CEFISI pour ses actions de formation.",
+      "categorie": "qualite",
+      "fichier": "certificat-qualiopi-2026.pdf",
+      "taille": "310 Ko",
+      "type": "pdf",
+      "url": "/assets/documents/certificat-qualiopi.pdf",
+      "visibilite": [
+        "super_admin",
+        "admin",
+        "enseignant"
+      ],
+      "publie": true,
+      "auteurId": "user-super-admin",
+      "creeLe": "2026-06-15T09:00:00.000",
+      "majLe": "2026-06-15T09:00:00.000",
+      "telechargements": 32
+    },
+    {
+      "id": "doc-evaluation-entreprise",
+      "titre": "Grille d’évaluation entreprise",
+      "description": "Grille partagée avec les tuteurs pour évaluer les compétences en situation professionnelle.",
+      "categorie": "entreprise",
+      "fichier": "grille-evaluation-entreprise.docx",
+      "taille": "58 Ko",
+      "type": "docx",
+      "url": "/assets/documents/grille-evaluation.docx",
+      "visibilite": [
+        "super_admin",
+        "admin",
+        "enseignant"
+      ],
+      "publie": true,
+      "auteurId": "user-admin",
+      "creeLe": "2026-09-22T09:00:00.000",
+      "majLe": "2026-10-08T09:00:00.000",
+      "telechargements": 41
+    },
+    {
+      "id": "doc-financement",
+      "titre": "Guide des financements CPF et OPCO",
+      "description": "Panorama des dispositifs de financement et démarches pour faire prendre en charge sa formation.",
+      "categorie": "orientation",
+      "fichier": "guide-financements.pdf",
+      "taille": "780 Ko",
+      "type": "pdf",
+      "url": "/assets/documents/guide-financements.pdf",
+      "visibilite": [
+        "super_admin",
+        "admin",
+        "enseignant",
+        "etudiant"
+      ],
+      "publie": true,
+      "auteurId": "user-super-admin",
+      "creeLe": "2026-09-10T09:00:00.000",
+      "majLe": "2026-09-10T09:00:00.000",
+      "telechargements": 256
+    },
+    {
+      "id": "doc-convention",
+      "titre": "Modèle de convention de formation",
+      "description": "Trame officielle à compléter pour les entreprises et les financeurs.",
+      "categorie": "administratif",
+      "fichier": "modele-convention-formation.docx",
+      "taille": "124 Ko",
+      "type": "docx",
+      "url": "/assets/documents/modele-convention.docx",
+      "visibilite": [
+        "super_admin",
+        "admin"
+      ],
+      "publie": true,
+      "auteurId": "user-admin",
+      "creeLe": "2026-07-02T09:00:00.000",
+      "majLe": "2026-09-16T09:00:00.000",
+      "telechargements": 19
+    },
+    {
+      "id": "doc-charte",
+      "titre": "Charte graphique CEFISI",
+      "description": "Logos, couleurs et règles d’usage de l’identité visuelle CEFISI.",
+      "categorie": "entreprise",
+      "fichier": "charte-graphique-cefisi.pdf",
+      "taille": "2,1 Mo",
+      "type": "pdf",
+      "url": "/assets/documents/charte-graphique.pdf",
+      "visibilite": [
+        "super_admin",
+        "admin",
+        "enseignant"
+      ],
+      "publie": false,
+      "auteurId": "user-super-admin",
+      "creeLe": "2026-05-12T09:00:00.000",
+      "majLe": "2026-05-12T09:00:00.000",
+      "telechargements": 6
+    }
+  ],
+  "messages": [
+    {
+      "id": "msg-1",
+      "nom": "Sophie Martin",
+      "email": "sophie.martin@example.com",
+      "telephone": "06 22 45 67 89",
+      "sujet": "Financement CPF",
+      "message": "Bonjour, je souhaite savoir si la formation CDA est éligible au CPF et quelles sont les démarches à effectuer. Merci d’avance.",
+      "statut": "nouveau",
+      "recuLe": "2026-11-29T14:22:00.000"
+    },
+    {
+      "id": "msg-2",
+      "nom": "Karim Benali",
+      "email": "karim.benali@example.com",
+      "sujet": "Candidature MOA SI",
+      "message": "Bonjour, je suis chef de projet junior et j’aimerais candidater à la rentrée d’octobre. Quels sont les prérequis exacts ?",
+      "statut": "nouveau",
+      "recuLe": "2026-11-29T09:05:00.000"
+    },
+    {
+      "id": "msg-3",
+      "nom": "Julie Lefèvre",
+      "email": "j.lefevre@entreprise-exemple.fr",
+      "telephone": "01 44 55 66 77",
+      "sujet": "Entreprise et partenariat",
+      "message": "Nous cherchons à former deux collaborateurs au No Code. Pouvez-vous nous proposer un devis et un calendrier ?",
+      "statut": "lu",
+      "recuLe": "2026-11-28T16:40:00.000"
+    },
+    {
+      "id": "msg-4",
+      "nom": "Thomas Roux",
+      "email": "thomas.roux@example.com",
+      "sujet": "Demande d’information",
+      "message": "Bonjour, est-il possible de visiter vos locaux et d’assister à une réunion d’information avant de candidater ?",
+      "statut": "lu",
+      "recuLe": "2026-11-27T11:12:00.000",
+      "traiteLe": "2026-11-27T15:00:00.000",
+      "reponse": "Bonjour Thomas, la prochaine réunion d’information a lieu le 12 décembre à 14 h. Nous serons ravis de vous accueillir."
+    },
+    {
+      "id": "msg-5",
+      "nom": "Nadia Cherif",
+      "email": "nadia.cherif@example.com",
+      "sujet": "Autre demande",
+      "message": "Bonjour, proposez-vous des formations en alternance pour un profil reconversion ?",
+      "statut": "archive",
+      "recuLe": "2026-11-20T10:30:00.000",
+      "traiteLe": "2026-11-21T09:00:00.000",
+      "reponse": "Bonjour Nadia, oui, nos parcours sont accessibles en alternance. Nous vous rappelons."
+    }
+  ],
+  "equipe": [
+    {
+      "id": "manon-oubekkou",
+      "name": "Manon Oubekkou",
+      "role": "Cofondatrice, Directrice",
+      "focus": "Stratégie, qualité et développement des parcours",
+      "bio": "Titulaire d’un master MIAGE, elle a dirigé pendant cinq ans les études du master MIAGE de Paris Descartes, puis une école privée où elle pilotait plus de trente formations. Elle met neuf ans d’expérience en projets informatiques au service de la qualité des parcours CEFISI.",
+      "expertise": [
+        "Pilotage",
+        "Qualité",
+        "Ingénierie de formation"
+      ],
+      "photo": "/assets/equipe/karima-oubekkou.png",
+      "leadership": true,
+      "ordre": 1,
+      "publie": true
+    },
+    {
+      "id": "michel-plasse",
+      "name": "Michel Plasse",
+      "role": "Cofondateur, Formateur et coach",
+      "focus": "Reconversion, pédagogie et accompagnement",
+      "bio": "Formateur et coach, il a accompagné des centaines de personnes dans leur reconversion vers l’informatique d’entreprise. Titulaire d’un master en mathématiques et d’un mastère en génie logiciel, il enseigne en écoles d’ingénieurs et à l’université.",
+      "expertise": [
+        "Coaching",
+        "Génie logiciel",
+        "Pédagogie"
+      ],
+      "photo": "/assets/equipe/michel-plasse.png",
+      "leadership": true,
+      "ordre": 2,
+      "publie": true
+    },
+    {
+      "id": "christophe-gnaho",
+      "name": "Christophe Gnaho",
+      "role": "Responsable pédagogique",
+      "focus": "Systèmes d’information et management",
+      "bio": "Enseignant-chercheur à l’université Paris Descartes, il a codirigé puis dirigé le master MIAGE pendant sept ans. Il a notamment mis en place le C2I métiers de l’ingénieur et la plateforme orthodidacte, et fondé une start-up qu’il a dirigée pendant huit ans.",
+      "expertise": [
+        "MOA",
+        "Gestion de projet",
+        "SI"
+      ],
+      "photo": "/assets/equipe/christophe-gnaho.png",
+      "ordre": 3,
+      "publie": true
+    },
+    {
+      "id": "yassir-kazar",
+      "name": "Yassir Kazar",
+      "role": "Formateur sécurité",
+      "focus": "Cybersécurité et entrepreneurial",
+      "bio": "PDG et cofondateur de Yogosha, plateforme de détection de failles de sécurité, il dispose de plus de dix ans d’expérience en sécurité, décisionnel et développement. Il intervient dans des conférences internationales et a obtenu plusieurs prix et certifications.",
+      "expertise": [
+        "Cybersécurité",
+        "Décisionnel",
+        "Entrepreneuriat"
+      ],
+      "photo": "/assets/equipe/yassir-kazar.png",
+      "ordre": 4,
+      "publie": true
+    },
+    {
+      "id": "richard-francois",
+      "name": "Richard François",
+      "role": "Formateur architecture logicielle",
+      "focus": "Architecture, Java EE et performance",
+      "bio": "Architecte logiciel, titulaire d’un master MIAGE et du titre concepteur-architecte du CNAM, il mène depuis plus de dix-sept ans des projets d’architecture et de développement, notamment en Java EE. Il s’intéresse particulièrement aux problématiques de performance et de sécurité.",
+      "expertise": [
+        "Architecture",
+        "Java EE",
+        "Performance"
+      ],
+      "photo": "/assets/equipe/richard-francois.png",
+      "ordre": 5,
+      "publie": true
+    },
+    {
+      "id": "romain-barcelo",
+      "name": "Romain Barcelo",
+      "role": "Formateur No Code",
+      "focus": "Management et conduite du changement",
+      "bio": "Business unit director en charge des activités d’ingénierie IT pour une grande entreprise de services française, il dispose d’une solide expérience du management et de la conduite du changement organisationnel. Il enseigne depuis plusieurs années en écoles d’ingénieurs et à l’université.",
+      "expertise": [
+        "No Code",
+        "Management",
+        "Changement"
+      ],
+      "photo": "/assets/equipe/romain-barcelo.png",
+      "ordre": 6,
+      "publie": true
+    },
+    {
+      "id": "jean-francois-bonnet",
+      "name": "Jean-François Bonnet",
+      "role": "Formateur innovation",
+      "focus": "Intelligence artificielle et technologies",
+      "bio": "Il accompagne depuis plus de vingt ans l’innovation dans les technologies et les usages. Docteur en intelligence artificielle et ingénieur en électronique, il a lancé en 2006 Innolam, un réseau de start-up innovantes qu’il codirige, et dirige la société de conseil So-Innov.",
+      "expertise": [
+        "IA",
+        "Innovation",
+        "Électronique"
+      ],
+      "photo": "/assets/equipe/jean-francois-bonnet.png",
+      "ordre": 7,
+      "publie": true
+    }
+  ],
+  "medias": [
+    {
+      "id": "media-logo",
+      "nom": "Logo CEFISI",
+      "url": "/assets/brand/logo-cefisi.png",
+      "type": "image",
+      "categorie": "Identité",
+      "taille": "8 Ko",
+      "creeLe": "2024-01-08T09:00:00.000"
+    },
+    {
+      "id": "media-picto",
+      "nom": "Pictogramme CEFISI",
+      "url": "/assets/brand/picto-cefisi.png",
+      "type": "image",
+      "categorie": "Identité",
+      "taille": "12 Ko",
+      "creeLe": "2024-01-08T09:00:00.000"
+    },
+    {
+      "id": "media-insertion",
+      "nom": "Analyse de l’insertion",
+      "url": "/assets/brand/analyse-insertion.png",
+      "type": "image",
+      "categorie": "Chiffres",
+      "taille": "103 Ko",
+      "creeLe": "2024-06-01T09:00:00.000"
+    },
+    {
+      "id": "media-schema",
+      "nom": "Schéma des 3 axes",
+      "url": "/assets/brand/schema-3-axes.png",
+      "type": "image",
+      "categorie": "Pédagogie",
+      "taille": "37 Ko",
+      "creeLe": "2024-06-01T09:00:00.000"
+    },
+    {
+      "id": "media-qualiopi",
+      "nom": "Label Qualiopi",
+      "url": "/assets/brand/qualiopi.png",
+      "type": "image",
+      "categorie": "Labels",
+      "taille": "14 Ko",
+      "creeLe": "2024-06-01T09:00:00.000"
+    },
+    {
+      "id": "media-equipe-manon-oubekkou",
+      "nom": "Portrait — Manon Oubekkou",
+      "url": "/assets/equipe/karima-oubekkou.png",
+      "type": "image",
+      "categorie": "Équipe",
+      "taille": "90 Ko",
+      "creeLe": "2026-11-01T09:00:00.000"
+    },
+    {
+      "id": "media-equipe-michel-plasse",
+      "nom": "Portrait — Michel Plasse",
+      "url": "/assets/equipe/michel-plasse.png",
+      "type": "image",
+      "categorie": "Équipe",
+      "taille": "90 Ko",
+      "creeLe": "2026-11-01T09:00:00.000"
+    },
+    {
+      "id": "media-equipe-christophe-gnaho",
+      "nom": "Portrait — Christophe Gnaho",
+      "url": "/assets/equipe/christophe-gnaho.png",
+      "type": "image",
+      "categorie": "Équipe",
+      "taille": "90 Ko",
+      "creeLe": "2026-11-01T09:00:00.000"
+    },
+    {
+      "id": "media-equipe-yassir-kazar",
+      "nom": "Portrait — Yassir Kazar",
+      "url": "/assets/equipe/yassir-kazar.png",
+      "type": "image",
+      "categorie": "Équipe",
+      "taille": "90 Ko",
+      "creeLe": "2026-11-01T09:00:00.000"
+    },
+    {
+      "id": "media-equipe-richard-francois",
+      "nom": "Portrait — Richard François",
+      "url": "/assets/equipe/richard-francois.png",
+      "type": "image",
+      "categorie": "Équipe",
+      "taille": "90 Ko",
+      "creeLe": "2026-11-01T09:00:00.000"
+    },
+    {
+      "id": "media-equipe-romain-barcelo",
+      "nom": "Portrait — Romain Barcelo",
+      "url": "/assets/equipe/romain-barcelo.png",
+      "type": "image",
+      "categorie": "Équipe",
+      "taille": "90 Ko",
+      "creeLe": "2026-11-01T09:00:00.000"
+    },
+    {
+      "id": "media-equipe-jean-francois-bonnet",
+      "nom": "Portrait — Jean-François Bonnet",
+      "url": "/assets/equipe/jean-francois-bonnet.png",
+      "type": "image",
+      "categorie": "Équipe",
+      "taille": "90 Ko",
+      "creeLe": "2026-11-01T09:00:00.000"
+    }
+  ],
+  "parametres": {
+    "nomSite": "CEFISI",
+    "accroche": "La reconversion agile en informatique d'entreprise",
+    "email": "contact@www.cefisi.com",
+    "telephone": "01 48 98 94 82",
+    "whatsapp": "06 51 14 85 32",
+    "adresse": "1 voie Félix Éboué, 94000 Créteil",
+    "latitude": 48.7980788,
+    "longitude": 2.4509328,
+    "candidatureUrl": "https://candidatures-cefisi.com",
+    "infoMeetingUrl": "https://www.cefisi.com/contactez-nous/",
+    "linkedinUrl": "https://www.linkedin.com/company/cefisi/",
+    "annonceActive": true,
+    "annonceTexte": "Rentrées 2026 ouvertes, Réunion d’information le 12 décembre à 14 h, Places limitées",
+    "maintenance": false,
+    "updatedAt": "2026-11-30T09:00:00.000"
+  },
+  "journal": [
+    {
+      "id": "log-1",
+      "type": "connexion",
+      "action": "Connexion réussie",
+      "cible": "Espace administration",
+      "acteurId": "user-admin",
+      "acteurNom": "Christophe Gnaho",
+      "creeLe": "2026-11-29T17:05:00.000",
+      "statut": "succes"
+    },
+    {
+      "id": "log-2",
+      "type": "document",
+      "action": "Publication d’un document",
+      "cible": "Support Java EE — architecture applicative",
+      "acteurId": "user-richard",
+      "acteurNom": "Richard François",
+      "creeLe": "2026-11-29T15:42:00.000",
+      "statut": "succes"
+    },
+    {
+      "id": "log-3",
+      "type": "contenu",
+      "action": "Mise à jour d’une formation",
+      "cible": "Concepteur développeur d’applications (CDA)",
+      "acteurId": "user-admin",
+      "acteurNom": "Christophe Gnaho",
+      "creeLe": "2026-11-28T11:20:00.000",
+      "statut": "succes"
+    },
+    {
+      "id": "log-4",
+      "type": "utilisateur",
+      "action": "Création d’un compte",
+      "cible": "Clara Djobe, Étudiant",
+      "acteurId": "user-super-admin",
+      "acteurNom": "Manon Oubekkou",
+      "creeLe": "2026-09-01T08:00:00.000",
+      "statut": "succes"
+    },
+    {
+      "id": "log-5",
+      "type": "connexion",
+      "action": "Échec de connexion",
+      "cible": "Mot de passe incorrect",
+      "acteurNom": "inconnu@example.com",
+      "creeLe": "2026-11-26T22:14:00.000",
+      "statut": "echec"
+    },
+    {
+      "id": "log-6",
+      "type": "message",
+      "action": "Réponse à un message",
+      "cible": "Thomas Roux, Demande d’information",
+      "acteurId": "user-admin",
+      "acteurNom": "Christophe Gnaho",
+      "creeLe": "2026-11-27T15:00:00.000",
+      "statut": "succes"
+    }
+  ]
+}

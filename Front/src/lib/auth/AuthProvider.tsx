@@ -1,6 +1,14 @@
 import { createContext, useCallback, useContext, useEffect, useState } from 'react'
 import type { ReactNode } from 'react'
-import { dataStore } from '@/lib/db/store'
+import { env } from '@/config/env'
+import { ApiError, apiRequest } from '@/lib/api/client'
+import {
+  dataStore,
+  hydrate,
+  initializeDatabase,
+  isRemoteEnabled,
+  loadAuthenticatedDatabase,
+} from '@/lib/db/store'
 import type { Role, Utilisateur } from '@/lib/db/types'
 import { useDatabase } from '@/lib/db/useDatabase'
 
@@ -19,7 +27,7 @@ type AuthContextValue = {
   user: Utilisateur | null
   isAuthenticated: boolean
   isAdmin: boolean
-  login: (email: string, password: string) => LoginResult
+  login: (email: string, password: string) => Promise<LoginResult>
   logout: () => void
   hasRole: (...roles: Role[]) => boolean
 }
@@ -83,43 +91,130 @@ function writeAttempts(attempts: AttemptState) {
   }
 }
 
+function lockMessage(attempt: { lockedUntil: number } | undefined) {
+  if (!attempt || attempt.lockedUntil <= Date.now()) {
+    return null
+  }
+
+  const minutes = Math.max(1, Math.ceil((attempt.lockedUntil - Date.now()) / 60000))
+  return `Trop de tentatives. Réessayez dans ${minutes} minute${minutes > 1 ? 's' : ''}.`
+}
+
 export function AuthProvider({ children }: { children: ReactNode }) {
   const database = useDatabase()
   const [userId, setUserId] = useState<string | null>(() => readSession())
+  const [sessionSource, setSessionSource] = useState<'api' | 'local' | null>(null)
 
   const user = userId
     ? (database.utilisateurs.find((compte) => compte.id === userId) ?? null)
     : null
 
+  /**
+   * Mémorise l'utilisateur connecté même si la base complète n'a pas encore été
+   * rechargée (par exemple si `/api/bootstrap` échoue juste après le login).
+   */
+  const rememberUser = useCallback((compte: Utilisateur) => {
+    const current = dataStore.getSnapshot()
+    if (!current.utilisateurs.some((candidate) => candidate.id === compte.id)) {
+      hydrate({ ...current, utilisateurs: [compte, ...current.utilisateurs] })
+    }
+    writeSession(compte.id)
+    setUserId(compte.id)
+  }, [])
+
+  // Au démarrage : charge le contenu public puis restaure la session serveur.
   useEffect(() => {
-    if (!userId) {
-      return
+    let cancelled = false
+
+    async function restore() {
+      if (env.dataSource === 'local') {
+        setSessionSource('local')
+        return
+      }
+
+      const publicData = await initializeDatabase()
+      if (cancelled) {
+        return
+      }
+
+      // API injoignable : on garde le repli local.
+      if (!publicData) {
+        setSessionSource('local')
+        return
+      }
+
+      try {
+        const me = await apiRequest<Utilisateur>('/me', { timeoutMs: 3000 })
+        if (cancelled) {
+          return
+        }
+        setSessionSource('api')
+        rememberUser(me)
+        await loadAuthenticatedDatabase()
+      } catch (error) {
+        if (cancelled) {
+          return
+        }
+        if (error instanceof ApiError && (error.status === 401 || error.status === 403)) {
+          // Pas de session serveur : on efface une éventuelle session locale périmée.
+          writeSession(null)
+          setUserId(null)
+          setSessionSource('api')
+          return
+        }
+        setSessionSource('local')
+      }
     }
 
-    const exists = database.utilisateurs.some((compte) => compte.id === userId)
-    if (!exists) {
-      setUserId(null)
-      writeSession(null)
+    restore()
+
+    return () => {
+      cancelled = true
     }
-  }, [database.utilisateurs, userId])
+  }, [rememberUser])
 
   const login = useCallback(
-    (email: string, password: string): LoginResult => {
+    async (email: string, password: string): Promise<LoginResult> => {
       const normalizedEmail = email.trim().toLowerCase()
-      const attempts = readAttempts()
-      const attempt = attempts[normalizedEmail]
 
-      if (attempt && attempt.lockedUntil > Date.now()) {
-        const minutes = Math.max(1, Math.ceil((attempt.lockedUntil - Date.now()) / 60000))
-        return {
-          ok: false,
-          error: `Trop de tentatives. Réessayez dans ${minutes} minute${minutes > 1 ? 's' : ''}.`,
+      if (env.dataSource !== 'local') {
+        try {
+          const compte = await apiRequest<Utilisateur>('/auth/login', {
+            method: 'POST',
+            body: { email: normalizedEmail, password },
+            timeoutMs: 10000,
+          })
+          setSessionSource('api')
+          rememberUser(compte)
+          await loadAuthenticatedDatabase()
+          return { ok: true, user: compte }
+        } catch (error) {
+          if (error instanceof ApiError) {
+            return {
+              ok: false,
+              error: error.message || 'Adresse e-mail ou mot de passe incorrect.',
+            }
+          }
+          if (env.dataSource === 'api') {
+            return {
+              ok: false,
+              error: 'Le serveur est injoignable. Réessayez dans quelques instants.',
+            }
+          }
+          // Mode « auto » : l'API ne répond pas, on bascule sur le repli local.
         }
       }
 
-      const compte = database.utilisateurs.find(
-        (candidate) => candidate.email.toLowerCase() === normalizedEmail,
-      )
+      const attempts = readAttempts()
+      const attempt = attempts[normalizedEmail]
+      const locked = lockMessage(attempt)
+      if (locked) {
+        return { ok: false, error: locked }
+      }
+
+      const compte = dataStore
+        .getSnapshot()
+        .utilisateurs.find((candidate) => candidate.email.toLowerCase() === normalizedEmail)
 
       if (!compte || compte.motDePasse !== password) {
         const count = (attempt?.count ?? 0) + 1
@@ -161,8 +256,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
       delete attempts[normalizedEmail]
       writeAttempts(attempts)
-      writeSession(compte.id)
-      setUserId(compte.id)
+      rememberUser(compte)
+      setSessionSource('local')
       dataStore.updateUtilisateur(compte.id, { derniereConnexion: new Date().toISOString() })
       dataStore.addJournal({
         type: 'connexion',
@@ -175,11 +270,13 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
       return { ok: true, user: compte }
     },
-    [database.utilisateurs],
+    [rememberUser],
   )
 
   const logout = useCallback(() => {
-    if (user) {
+    const remote = sessionSource === 'api' || isRemoteEnabled()
+
+    if (user && !remote) {
       dataStore.addJournal({
         type: 'connexion',
         action: 'Déconnexion',
@@ -192,7 +289,14 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
     writeSession(null)
     setUserId(null)
-  }, [user])
+    setSessionSource(null)
+
+    if (env.dataSource !== 'local') {
+      apiRequest('/auth/logout', { method: 'POST' }).catch(() => {
+        // La session locale est déjà effacée : rien de plus à faire.
+      })
+    }
+  }, [user, sessionSource])
 
   const hasRole = useCallback(
     (...roles: Role[]) => (user ? roles.includes(user.role) : false),
