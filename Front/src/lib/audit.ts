@@ -32,6 +32,12 @@ export const actionLabels: Record<string, string> = {
   SETTING_UPDATED: 'Réglage modifié',
   USER_UNLOCKED: 'Compte débloqué',
   PASSWORD_RESET: 'Mot de passe réinitialisé',
+  PASSWORD_RESET_REQUESTED: 'Réinitialisation demandée',
+  LOGIN_SUCCEEDED: 'Connexion réussie',
+  LOGIN_FAILED: 'Connexion échouée',
+  LOGIN_REFUSED_LOCKED: 'Connexion refusée (compte verrouillé)',
+  ACCOUNT_LOCKED: 'Compte verrouillé',
+  LOGOUT: 'Déconnexion',
 }
 
 export const labelOfAction = (action: string) => actionLabels[action] ?? action

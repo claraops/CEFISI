@@ -69,7 +69,8 @@ public class AuthController {
 
 	@PostMapping("/api/auth/logout")
 	@PreAuthorize("isAuthenticated()")
-	public ResponseEntity<Void> logout() {
+	public ResponseEntity<Void> logout(Authentication authentication) {
+		service.logout(authentication.getName());
 		return ResponseEntity.noContent().header(HttpHeaders.SET_COOKIE, tokenCookie("", Duration.ZERO).toString())
 				.build();
 	}

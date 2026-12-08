@@ -61,6 +61,7 @@ public class AuthService {
 		if (user == null) {
 			encoder.matches(password, dummyHash);
 			logs.save(new LoginLog(ip, now, LoginLog.FAILURE, false, null));
+			audit.recordAs("anonymous", "LOGIN_FAILED", "user", "-", "unknown account, ip " + ip);
 			throw invalid();
 		}
 
@@ -70,6 +71,7 @@ public class AuthService {
 		if (lastBlocked != null && (lastReset == null || lastBlocked.isAfter(lastReset))) {
 			LocalDateTime until = lastBlocked.plusMinutes(lockoutMinutes);
 			if (until.isAfter(now)) {
+				audit.recordAs(actorOf(user), "LOGIN_REFUSED_LOCKED", "user", String.valueOf(user.getId()), "ip " + ip);
 				throw new TooManyAttemptsException(Duration.between(now, until).toSeconds() + 1);
 			}
 		}
@@ -80,6 +82,7 @@ public class AuthService {
 		}
 
 		logs.save(new LoginLog(ip, now, LoginLog.SUCCESS, false, user));
+		audit.recordAs(actorOf(user), "LOGIN_SUCCEEDED", "user", String.valueOf(user.getId()), "ip " + ip);
 		return new LoginResult(user, jwt.issue(user));
 	}
 
@@ -96,6 +99,8 @@ public class AuthService {
 		}
 		boolean blocked = logs.countFailuresSince(user, since) + 1 >= max;
 		logs.save(new LoginLog(ip, now, LoginLog.FAILURE, blocked, user));
+		audit.recordAs(actorOf(user), blocked ? "ACCOUNT_LOCKED" : "LOGIN_FAILED", "user", String.valueOf(user.getId()),
+				"ip " + ip);
 		if (blocked) {
 			throw new TooManyAttemptsException(Duration.ofMinutes(lockoutMinutes).toSeconds());
 		}
@@ -120,6 +125,14 @@ public class AuthService {
 				.map(l -> new AuthDtos.BlockedLoginDto(l.getUser().getId(), l.getUser().getUsername(),
 						l.getIpAddress(), l.getLoggedAt(), l.getLoggedAt().plusMinutes(lockoutMinutes)))
 				.toList();
+	}
+
+	public void logout(String userId) {
+		audit.recordAs(userId, "LOGOUT", "user", userId, null);
+	}
+
+	static String actorOf(AppUser user) {
+		return String.valueOf(user.getId());
 	}
 
 	private static ResponseStatusException invalid() {
