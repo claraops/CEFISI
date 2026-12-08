@@ -44,7 +44,7 @@ public class MediaService {
 	public MediaDto upload(Integer userId, MediaForm form, MultipartFile file) {
 		String extension = FileKind.extension(FileKind.cleanName(file.getOriginalFilename()));
 		try (InputStream in = file.getInputStream()) {
-			FileKind.check(FileKind.IMAGES, extension, in, file.getSize(), MAX_BYTES);
+			FileKind.check(FileKind.MEDIA, extension, in, file.getSize(), MAX_BYTES);
 		}
 		catch (IOException e) {
 			throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "The file cannot be read");
@@ -87,7 +87,7 @@ public class MediaService {
 	public Download file(Integer id) {
 		Media m = find(id);
 		return new Download(new FileSystemResource(storage.resolve(m.getStoredName())),
-				FileKind.IMAGES.get(m.getType()).contentType(), m.getName() + "." + m.getType());
+				FileKind.MEDIA.get(m.getType()).contentType(), m.getName() + "." + m.getType());
 	}
 
 	private Media find(Integer id) {

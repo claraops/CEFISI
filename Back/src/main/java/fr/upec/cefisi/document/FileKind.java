@@ -31,6 +31,13 @@ final class FileKind {
 			"jpeg", new Kind("image/jpeg", JPEG),
 			"webp", new Kind("image/webp", new byte[] { 'R', 'I', 'F', 'F' }));
 
+	/** Media library: images plus PDF brochures. */
+	static final Map<String, Kind> MEDIA = new java.util.HashMap<>(IMAGES);
+
+	static {
+		MEDIA.put("pdf", DOCUMENTS.get("pdf"));
+	}
+
 	private FileKind() {
 	}
 

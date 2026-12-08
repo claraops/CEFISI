@@ -66,8 +66,9 @@ public class DocumentAccessService {
 		return d;
 	}
 
-	private boolean enrolledInTraining(Integer userId, Integer trainingId) {
-		return enrollments.findByIdUserId(userId).stream().anyMatch(e -> sessions.findById(e.getId().sessionId())
+	/** Only an active enrollment counts: a withdrawn one gives no access. */
+	public boolean enrolledInTraining(Integer userId, Integer trainingId) {
+		return enrollments.findByIdUserId(userId).stream().filter(e -> "ACTIVE".equals(e.getStatus())).anyMatch(e -> sessions.findById(e.getId().sessionId())
 				.map(s -> s.getTraining().getId().equals(trainingId)).orElse(false));
 	}
 }

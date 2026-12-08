@@ -91,7 +91,7 @@ class DocumentTests {
 		admin = user("adm", "ADMIN");
 		Training training = trainings.save(new Training("T", "t-doc", "RNCP 6"));
 		TrainingSession session = sessions.save(new TrainingSession(LocalDate.now().plusDays(9), null, "X", "OPEN", training));
-		enrollments.save(new Enrollment(enrolled.getId(), session.getId(), LocalDate.now(), "ENROLLED"));
+		enrollments.save(new Enrollment(enrolled.getId(), session.getId(), LocalDate.now(), "ACTIVE"));
 		folder = folders.save(new Folder("Cours", training, teacher.getId(), LocalDateTime.now()));
 	}
 
@@ -166,7 +166,7 @@ class DocumentTests {
 	}
 
 	@Test
-	void mediaIsAdminOnlyAndAcceptsOnlyRealImages() throws Exception {
+	void mediaIsAdminOnlyAndAcceptsOnlyRealImagesAndPdf() throws Exception {
 		String data = "{\"name\":\"Logo\",\"category\":\"General\"}";
 		mockMvc.perform(get("/api/admin/media").with(as(teacher))).andExpect(status().isForbidden());
 		mockMvc.perform(withCsrf(upload("/api/admin/media", data, "logo.png", PNG)).with(as(teacher))).andExpect(status().isForbidden());
@@ -182,5 +182,45 @@ class DocumentTests {
 		String body = "{\"name\":\"TD\",\"trainingId\":" + folder.getTraining().getId() + "}";
 		mockMvc.perform(withCsrf(org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post("/api/folders").contentType(MediaType.APPLICATION_JSON).content(body)).with(as(enrolled))).andExpect(status().isForbidden());
 		mockMvc.perform(withCsrf(org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post("/api/folders").contentType(MediaType.APPLICATION_JSON).content(body)).with(as(teacher))).andExpect(status().isCreated());
+	}
+
+	private String folderBody(String name, Integer parentId) {
+		return "{\"name\":\"" + name + "\",\"trainingId\":" + folder.getTraining().getId() + (parentId == null ? "" : ",\"parentId\":" + parentId) + "}";
+	}
+
+	@Test
+	void folderPageIs403WhenNotEnrolled404WhenUnknownAndShowsPathAndDocumentsWhenEnrolled() throws Exception {
+		Integer docId = publish(teacher, true, "\"STUDENT\"");
+		mockMvc.perform(get("/api/folders/" + folder.getId()).with(as(outsider))).andExpect(status().isForbidden());
+		mockMvc.perform(get("/api/folders/999999").with(as(enrolled))).andExpect(status().isNotFound());
+		mockMvc.perform(get("/api/folders/" + folder.getId()).with(as(enrolled))).andExpect(status().isOk())
+				.andExpect(jsonPath("$.path.length()").value(1)).andExpect(jsonPath("$.documents[0].id").value(docId))
+				.andExpect(jsonPath("$.documents[0].authorName").value("F L")).andExpect(jsonPath("$.canManage").value(false));
+		mockMvc.perform(get("/api/folders").with(as(outsider))).andExpect(jsonPath("$.length()").value(0));
+		mockMvc.perform(get("/api/folders/" + folder.getId()).with(as(teacher))).andExpect(jsonPath("$.canManage").value(true));
+	}
+
+	@Test
+	void withdrawnStudentLosesAccessToTheFolderAndItsDocuments() throws Exception {
+		Integer docId = publish(teacher, true, "\"STUDENT\"");
+		enrollments.findByIdUserId(enrolled.getId()).forEach(e -> e.setStatus("WITHDRAWN"));
+		enrollments.flush();
+		mockMvc.perform(get("/api/folders/" + folder.getId()).with(as(enrolled))).andExpect(status().isForbidden());
+		mockMvc.perform(get("/api/documents/" + docId + "/download").with(as(enrolled))).andExpect(status().isNotFound());
+	}
+
+	@Test
+	void subfoldersAreCreatedOnlyInOwnFoldersAndTeachersDepositOnlyInTheirOwn() throws Exception {
+		var post = org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post("/api/folders");
+		mockMvc.perform(withCsrf(post.contentType(MediaType.APPLICATION_JSON).content(folderBody("TD", folder.getId()))).with(as(otherTeacher))).andExpect(status().isForbidden());
+		mockMvc.perform(withCsrf(org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post("/api/folders").contentType(MediaType.APPLICATION_JSON).content(folderBody("TD", folder.getId()))).with(as(teacher))).andExpect(status().isCreated()).andExpect(jsonPath("$.parentId").value(folder.getId()));
+		mockMvc.perform(withCsrf(upload("/api/documents", form(true, "\"STUDENT\""), "a.pdf", PDF)).with(as(otherTeacher))).andExpect(status().isForbidden());
+		mockMvc.perform(withCsrf(upload("/api/documents", form(true, "\"STUDENT\""), "a.pdf", PDF)).with(as(admin))).andExpect(status().isCreated());
+		mockMvc.perform(get("/api/folders/" + folder.getId()).with(as(teacher))).andExpect(jsonPath("$.children.length()").value(1));
+	}
+
+	@Test
+	void mediaAcceptsPdfBrochures() throws Exception {
+		mockMvc.perform(withCsrf(upload("/api/admin/media", "{\"name\":\"Plaquette\",\"category\":\"Plaquettes\"}", "plaquette.pdf", PDF)).with(as(admin))).andExpect(status().isCreated());
 	}
 }

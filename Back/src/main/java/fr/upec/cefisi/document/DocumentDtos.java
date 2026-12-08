@@ -23,21 +23,27 @@ public final class DocumentDtos {
 	}
 
 	public record DocumentDto(Integer id, String title, String description, String category, String type,
-			String fileName, long fileSize, Integer folderId, String folderName, Integer authorId,
+			String fileName, long fileSize, Integer folderId, String folderName, Integer authorId, String authorName,
 			List<String> visibility, boolean published, int downloadCount, LocalDateTime uploadedAt,
 			LocalDateTime updatedAt) {
 
-		static DocumentDto of(Document d) {
+		static DocumentDto of(Document d, String authorName) {
 			return new DocumentDto(d.getId(), d.getTitle(), d.getDescription(), d.getCategory(), d.getType(),
-					d.getFileName(), d.getFileSize(), d.getFolder().getId(), d.getFolder().getName(), d.getAuthorId(),
+					d.getFileName(), d.getFileSize(), d.getFolder().getId(), d.getFolder().getName(), d.getAuthorId(), authorName,
 					d.getVisibility(), d.isPublished(), d.getDownloadCount(), d.getUploadedAt(), d.getUpdatedAt());
 		}
 	}
 
-	public record FolderForm(@NotBlank @Size(max = 150) String name, @NotNull Integer trainingId) {
+	/** A subfolder (parentId) always belongs to the training of its parent. */
+	public record FolderForm(@NotBlank @Size(max = 150) String name, @NotNull Integer trainingId, Integer parentId) {
 	}
 
-	public record FolderDto(Integer id, String name, Integer trainingId, String trainingTitle) {
+	public record FolderDto(Integer id, String name, Integer trainingId, String trainingTitle, Integer parentId) {
+	}
+
+	/** What a folder page shows: its path, subfolders and the documents the caller may see. */
+	public record FolderContentDto(FolderDto folder, List<FolderDto> path, List<FolderDto> children,
+			List<DocumentDto> documents, boolean canManage) {
 	}
 
 	public record MediaForm(@NotBlank @Size(max = 150) String name, @NotBlank @Size(max = 50) String category) {

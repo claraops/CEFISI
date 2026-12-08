@@ -32,9 +32,11 @@ public class DocumentService {
 	private final SettingService settings;
 	private final AuditService audit;
 	private final Clock clock;
+	private final fr.upec.cefisi.auth.AppUserRepository users;
 
-	public DocumentService(DocumentRepository documents, FolderRepository folders, DocumentAccessService access,
+	public DocumentService(fr.upec.cefisi.auth.AppUserRepository users, DocumentRepository documents, FolderRepository folders, DocumentAccessService access,
 			FileStorage storage, SettingService settings, AuditService audit, Clock clock) {
+		this.users = users;
 		this.documents = documents;
 		this.folders = folders;
 		this.access = access;
@@ -51,14 +53,21 @@ public class DocumentService {
 	@Transactional(readOnly = true)
 	public List<DocumentDto> list(Integer userId) {
 		AppUser user = access.actor(userId);
-		return documents.findAllByOrderByUploadedAtDescIdDesc().stream().filter(d -> access.canView(user, d))
-				.map(DocumentDto::of).toList();
+		return dtos(documents.findAllByOrderByUploadedAtDescIdDesc().stream().filter(d -> access.canView(user, d)).toList());
+	}
+
+	/** DTOs with the author display name, resolved in one query. */
+	public List<DocumentDto> dtos(List<Document> list) {
+		var ids = list.stream().map(Document::getAuthorId).distinct().toList();
+		var names = new java.util.HashMap<Integer, String>();
+		users.findAllById(ids).forEach(u -> names.put(u.getId(), u.getFirstName() + " " + u.getLastName()));
+		return list.stream().map(d -> DocumentDto.of(d, names.get(d.getAuthorId()))).toList();
 	}
 
 	@Transactional
 	public DocumentDto upload(Integer userId, DocumentForm form, MultipartFile file) {
 		AppUser user = access.actor(userId);
-		Folder folder = folder(form.folderId());
+		Folder folder = writableFolder(user, form.folderId());
 		String name = FileKind.cleanName(file.getOriginalFilename());
 		String extension = FileKind.extension(name);
 		long max = (long) Math.min(settings.getInt("upload.max-file-size-mb", 20), 25) * 1024 * 1024;
@@ -81,7 +90,7 @@ public class DocumentService {
 				form.published(), folder, now);
 		documents.save(document);
 		audit.record("DOCUMENT_CREATED", "document", String.valueOf(document.getId()), document.getTitle());
-		return DocumentDto.of(document);
+		return dtos(List.of(document)).get(0);
 	}
 
 	@Transactional
@@ -89,9 +98,9 @@ public class DocumentService {
 		AppUser user = access.actor(userId);
 		Document document = access.manageable(user, find(id));
 		document.apply(form.title().trim(), blank(form.description()), form.category(), form.visibility(),
-				form.published(), folder(form.folderId()), LocalDateTime.now(clock));
+				form.published(), writableFolder(user, form.folderId()), LocalDateTime.now(clock));
 		audit.record("DOCUMENT_UPDATED", "document", String.valueOf(id), document.getTitle());
-		return DocumentDto.of(document);
+		return dtos(List.of(document)).get(0);
 	}
 
 	@Transactional
@@ -123,8 +132,15 @@ public class DocumentService {
 		return documents.findById(id).orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Document not found"));
 	}
 
-	private Folder folder(Integer id) {
-		return folders.findById(id).orElseThrow(() -> new ResponseStatusException(HttpStatus.BAD_REQUEST, "Unknown folder"));
+	/** A teacher deposits only into folders they created; an admin anywhere. */
+	private Folder writableFolder(AppUser user, Integer id) {
+		Folder folder = folders.findById(id).orElseThrow(() -> new ResponseStatusException(HttpStatus.BAD_REQUEST, "Unknown folder"));
+		String role = user.getRole().getLabel();
+		boolean admin = role.equals("ADMIN") || role.equals("SUPER_ADMIN");
+		if (!admin && !folder.getCreatorId().equals(user.getId())) {
+			throw new ResponseStatusException(HttpStatus.FORBIDDEN, "You can only add documents to your own folders");
+		}
+		return folder;
 	}
 
 	private static String blank(String value) {
