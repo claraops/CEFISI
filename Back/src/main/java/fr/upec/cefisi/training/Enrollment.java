@@ -41,6 +41,10 @@ public class Enrollment {
 		return id;
 	}
 
+	public java.time.LocalDate getEnrolledOn() {
+		return enrolledOn;
+	}
+
 	public String getStatus() {
 		return status;
 	}

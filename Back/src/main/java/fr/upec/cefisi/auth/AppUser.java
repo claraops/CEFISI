@@ -47,6 +47,15 @@ public class AppUser {
 	@JoinColumn(name = "id_role")
 	private Role role;
 
+	@Column(length = 30)
+	private String phone;
+
+	@Column(length = 100)
+	private String position;
+
+	@Column(name = "last_login_at")
+	private LocalDateTime lastLoginAt;
+
 	protected AppUser() {
 	}
 
@@ -57,6 +66,41 @@ public class AppUser {
 		this.email = email;
 		this.passwordHash = passwordHash;
 		this.role = role;
+	}
+
+	public void updateProfile(String firstName, String lastName, String phone, String position) {
+		this.firstName = firstName;
+		this.lastName = lastName;
+		this.phone = phone;
+		this.position = position;
+	}
+
+	public void setEmail(String email) {
+		this.email = email;
+	}
+
+	public void setRole(Role role) {
+		this.role = role;
+	}
+
+	public void setLastLoginAt(LocalDateTime lastLoginAt) {
+		this.lastLoginAt = lastLoginAt;
+	}
+
+	public String getPhone() {
+		return phone;
+	}
+
+	public String getPosition() {
+		return position;
+	}
+
+	public LocalDateTime getLastLoginAt() {
+		return lastLoginAt;
+	}
+
+	public LocalDateTime getCreatedAt() {
+		return createdAt;
 	}
 
 	public Integer getId() {

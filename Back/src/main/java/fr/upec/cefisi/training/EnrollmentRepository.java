@@ -7,4 +7,6 @@ public interface EnrollmentRepository extends JpaRepository<Enrollment, Enrollme
 	long countByIdSessionIdAndStatusNot(Integer sessionId, String status);
 
 	long countByIdSessionId(Integer sessionId);
+
+	java.util.List<Enrollment> findByIdUserId(Integer userId);
 }
