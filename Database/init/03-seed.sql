@@ -1,34 +1,110 @@
 -- Reference data: the 4 roles of the specification (F9)
 INSERT INTO role (label) VALUES ('SUPER_ADMIN'), ('ADMIN'), ('TEACHER'), ('STUDENT');
 
--- Permissions (F9). The default matrix below is a hypothesis to confirm with the client.
+-- Permissions (F9): FEATURE:ACTION with V view, T download, C create, M edit, S delete (matrix of the specification, section 3).
+-- "Own items only" for teachers is enforced by the services, not by the matrix. The default grants are hypotheses to confirm with the client.
 INSERT INTO permission (code, description) VALUES
- ('DOCUMENT_READ', 'View and download documents'),
- ('DOCUMENT_MANAGE_OWN', 'Create, edit and delete own documents'),
- ('DOCUMENT_MANAGE_ALL', 'Create, edit and delete any document'),
- ('FOLDER_READ', 'View folders'),
- ('FOLDER_MANAGE_OWN', 'Create and edit own folders'),
- ('FOLDER_MANAGE_ALL', 'Create and edit any folder'),
- ('FOLDER_DELETE', 'Delete folders'),
- ('USER_MANAGE', 'Manage accounts and unlock users'),
- ('ENROLLMENT_MANAGE', 'Manage enrollments'),
- ('CONTENT_MANAGE', 'Manage pages, trainings, sessions, team and media'),
- ('MESSAGE_MANAGE', 'Read and process contact messages'),
- ('AUDIT_READ', 'Read the change history'),
- ('ROLE_READ', 'View roles and permissions'),
- ('ROLE_MANAGE', 'Edit the permissions of roles'),
- ('SETTING_MANAGE', 'Edit settings and security policy');
+ ('PAGES:V', 'View public pages'),
+ ('PAGES:C', 'Create public pages'),
+ ('PAGES:M', 'Edit public pages'),
+ ('PAGES:S', 'Delete public pages'),
+ ('CONTACT_SEND:C', 'Send a message with the contact form'),
+ ('CONTACT_MESSAGES:V', 'View received contact messages'),
+ ('CONTACT_MESSAGES:S', 'Delete received contact messages'),
+ ('DOCUMENTS:V', 'View course documents'),
+ ('DOCUMENTS:T', 'Download course documents'),
+ ('DOCUMENTS:C', 'Create course documents'),
+ ('DOCUMENTS:M', 'Edit course documents'),
+ ('DOCUMENTS:S', 'Delete course documents'),
+ ('FOLDERS:V', 'View intranet folders'),
+ ('FOLDERS:C', 'Create intranet folders'),
+ ('FOLDERS:M', 'Edit intranet folders'),
+ ('FOLDERS:S', 'Delete intranet folders'),
+ ('PROFILE:V', 'View the personal profile'),
+ ('PROFILE:M', 'Edit the personal profile'),
+ ('USERS:V', 'View users and enrollments'),
+ ('USERS:C', 'Create users and enrollments'),
+ ('USERS:M', 'Edit users and enrollments'),
+ ('USERS:S', 'Delete users and enrollments'),
+ ('ROLES:V', 'View roles and permissions'),
+ ('ROLES:C', 'Create roles and permissions'),
+ ('ROLES:M', 'Edit roles and permissions'),
+ ('ROLES:S', 'Delete roles and permissions'),
+ ('SETTINGS:V', 'View settings and security'),
+ ('SETTINGS:M', 'Edit settings and security');
 
 INSERT INTO role_permission (id_role, id_permission)
-SELECT r.id_role, p.id_permission FROM role r CROSS JOIN permission p WHERE r.label = 'SUPER_ADMIN';
-
-INSERT INTO role_permission (id_role, id_permission)
-SELECT r.id_role, p.id_permission FROM role r JOIN permission p ON p.code NOT IN ('ROLE_MANAGE', 'SETTING_MANAGE') WHERE r.label = 'ADMIN';
-
-INSERT INTO role_permission (id_role, id_permission)
-SELECT r.id_role, p.id_permission FROM role r JOIN permission p
-  ON p.code IN ('DOCUMENT_READ', 'DOCUMENT_MANAGE_OWN', 'FOLDER_READ', 'FOLDER_MANAGE_OWN', 'MESSAGE_MANAGE') WHERE r.label = 'TEACHER';
-
-INSERT INTO role_permission (id_role, id_permission)
-SELECT r.id_role, p.id_permission FROM role r JOIN permission p
-  ON p.code IN ('DOCUMENT_READ', 'FOLDER_READ') WHERE r.label = 'STUDENT';
+SELECT r.id_role, p.id_permission FROM (VALUES
+ ('STUDENT', 'PAGES:V'),
+ ('STUDENT', 'CONTACT_SEND:C'),
+ ('STUDENT', 'DOCUMENTS:V'),
+ ('STUDENT', 'DOCUMENTS:T'),
+ ('STUDENT', 'FOLDERS:V'),
+ ('STUDENT', 'PROFILE:V'),
+ ('STUDENT', 'PROFILE:M'),
+ ('TEACHER', 'PAGES:V'),
+ ('TEACHER', 'CONTACT_SEND:C'),
+ ('TEACHER', 'CONTACT_MESSAGES:V'),
+ ('TEACHER', 'CONTACT_MESSAGES:S'),
+ ('TEACHER', 'DOCUMENTS:V'),
+ ('TEACHER', 'DOCUMENTS:T'),
+ ('TEACHER', 'DOCUMENTS:C'),
+ ('TEACHER', 'DOCUMENTS:M'),
+ ('TEACHER', 'DOCUMENTS:S'),
+ ('TEACHER', 'FOLDERS:V'),
+ ('TEACHER', 'FOLDERS:C'),
+ ('TEACHER', 'FOLDERS:M'),
+ ('TEACHER', 'PROFILE:V'),
+ ('TEACHER', 'PROFILE:M'),
+ ('ADMIN', 'PAGES:V'),
+ ('ADMIN', 'PAGES:C'),
+ ('ADMIN', 'PAGES:M'),
+ ('ADMIN', 'PAGES:S'),
+ ('ADMIN', 'CONTACT_SEND:C'),
+ ('ADMIN', 'CONTACT_MESSAGES:V'),
+ ('ADMIN', 'CONTACT_MESSAGES:S'),
+ ('ADMIN', 'DOCUMENTS:V'),
+ ('ADMIN', 'DOCUMENTS:T'),
+ ('ADMIN', 'DOCUMENTS:C'),
+ ('ADMIN', 'DOCUMENTS:M'),
+ ('ADMIN', 'DOCUMENTS:S'),
+ ('ADMIN', 'FOLDERS:V'),
+ ('ADMIN', 'FOLDERS:C'),
+ ('ADMIN', 'FOLDERS:M'),
+ ('ADMIN', 'FOLDERS:S'),
+ ('ADMIN', 'PROFILE:V'),
+ ('ADMIN', 'PROFILE:M'),
+ ('ADMIN', 'USERS:V'),
+ ('ADMIN', 'USERS:C'),
+ ('ADMIN', 'USERS:M'),
+ ('ADMIN', 'USERS:S'),
+ ('ADMIN', 'ROLES:V'),
+ ('SUPER_ADMIN', 'PAGES:V'),
+ ('SUPER_ADMIN', 'PAGES:C'),
+ ('SUPER_ADMIN', 'PAGES:M'),
+ ('SUPER_ADMIN', 'PAGES:S'),
+ ('SUPER_ADMIN', 'CONTACT_SEND:C'),
+ ('SUPER_ADMIN', 'CONTACT_MESSAGES:V'),
+ ('SUPER_ADMIN', 'CONTACT_MESSAGES:S'),
+ ('SUPER_ADMIN', 'DOCUMENTS:V'),
+ ('SUPER_ADMIN', 'DOCUMENTS:T'),
+ ('SUPER_ADMIN', 'DOCUMENTS:C'),
+ ('SUPER_ADMIN', 'DOCUMENTS:M'),
+ ('SUPER_ADMIN', 'DOCUMENTS:S'),
+ ('SUPER_ADMIN', 'FOLDERS:V'),
+ ('SUPER_ADMIN', 'FOLDERS:C'),
+ ('SUPER_ADMIN', 'FOLDERS:M'),
+ ('SUPER_ADMIN', 'FOLDERS:S'),
+ ('SUPER_ADMIN', 'PROFILE:V'),
+ ('SUPER_ADMIN', 'PROFILE:M'),
+ ('SUPER_ADMIN', 'USERS:V'),
+ ('SUPER_ADMIN', 'USERS:C'),
+ ('SUPER_ADMIN', 'USERS:M'),
+ ('SUPER_ADMIN', 'USERS:S'),
+ ('SUPER_ADMIN', 'ROLES:V'),
+ ('SUPER_ADMIN', 'ROLES:C'),
+ ('SUPER_ADMIN', 'ROLES:M'),
+ ('SUPER_ADMIN', 'ROLES:S'),
+ ('SUPER_ADMIN', 'SETTINGS:V'),
+ ('SUPER_ADMIN', 'SETTINGS:M')
+) AS g (role_label, code) JOIN role r ON r.label = g.role_label JOIN permission p ON p.code = g.code;
