@@ -24,7 +24,7 @@ flowchart TB
   UI -.->|"lien configurable uniquement"| EXT
 ```
 
-## 2. Couches du front (structure cible — à créer)
+## 2. Couches du front (structure cible, à créer)
 
 ```
 Front/src/
@@ -122,9 +122,9 @@ erDiagram
 | `GET`    | `/api/admin/sessions` (CRUD)           | admin                                 | F1, F16                            |
 | `GET`    | `/api/admin/team-members` (CRUD)       | admin                                 | F16                                |
 | `GET`    | `/api/admin/media` (liste, dépôt, suppression) | admin                         | F17                                |
-| `GET`    | `/api/admin/contact-messages`          | admin                                 | F18                                |
-| `PATCH`  | `/api/admin/contact-messages/{id}`     | admin                                 | F18                                |
-| `DELETE` | `/api/admin/contact-messages/{id}`     | admin                                 | F18, N4                            |
+| `GET`    | `/api/admin/contact-messages`          | enseignant / admin                    | F18                                |
+| `PATCH`  | `/api/admin/contact-messages/{id}`     | enseignant / admin                    | F18                                |
+| `DELETE` | `/api/admin/contact-messages/{id}`     | enseignant / admin                    | F18, N4                            |
 | `GET`    | `/api/admin/audit`                     | admin                                 | F19                                |
 | `GET`    | `/api/admin/roles`                     | admin (lecture) / super admin         | F9                                 |
 | `PUT`    | `/api/admin/roles/{id}/permissions`    | super admin                           | F9                                 |
@@ -135,11 +135,46 @@ erDiagram
 
 `GET /api/admin/roles` renvoie la matrice : `permissions` (liste des droits, colonnes) et `roles` (`id`, `label`, `editable`, `permissions` = codes). `PUT /api/admin/roles/{id}/permissions` remplace les droits d'un rôle (corps `{"permissions": ["CODE", ...]}`) : 404 rôle inconnu, 400 code inconnu, 409 si le rôle n'est pas modifiable (`SUPER_ADMIN`, qui garde tous les droits). Lecture : admin et super admin ; modification : super admin. Chaque modification est écrite dans `audit_log` (acteur, action, cible, avant et après). Les quatre rôles ne sont pas supprimables (aucune route de suppression). Codes de droits et matrice par défaut (hypothèse) : `Database/init/03-seed.sql`.
 
+### Appliquer les rôles : guide pour les développeurs
+
+Un rôle se vérifie **deux fois** : côté Back (la vraie sécurité) et côté Front (confort : ne pas montrer ce qui sera refusé). Le Front seul ne protège rien.
+
+**Côté Back, pour chaque nouvelle route :**
+1. Ajouter la route et son rôle minimal à la table « Routes » ci-dessus, avant de coder.
+2. Poser `@PreAuthorize` sur la méthode du controller (exemples : `hasRole('SUPER_ADMIN')`, `hasAnyRole('ADMIN', 'SUPER_ADMIN')`). Une route publique doit être ouverte explicitement dans la configuration de sécurité ; sans cela elle exige une connexion (401).
+3. Les règles qui dépendent des données (« les siens », « étudiant inscrit ») vont dans un service dédié (ex. `DocumentAccessService`), pas dans le controller. Une ressource non visible renvoie 404, pas 403.
+4. Ne jamais déduire un droit d'un champ envoyé par le client : le rôle et l'identité viennent de l'authentification.
+5. Écrire les tests (modèle : `RoleControllerTests`) : sans connexion (401), puis chaque rôle interdit (403) et chaque rôle autorisé (200), avec `@WithMockUser(roles = "...")`. Les écritures ajoutent `.with(csrf())` tant que le CSRF est actif.
+6. Une modification sensible (droits, comptes, paramètres) appelle `AuditService.record(...)`.
+
+Les rôles Spring sont `SUPER_ADMIN`, `ADMIN`, `TEACHER`, `STUDENT` (`hasRole` ajoute le préfixe `ROLE_` tout seul). Les droits fins (table `permission`, matrice de `Database/init/03-seed.sql`) sont modifiables par le super admin ; tant que le contrôle se fait par rôle, ils servent d'affichage. Les brancher sur `@PreAuthorize` (ex. `hasAuthority('FOLDER_DELETE')`) demandera de charger les droits du rôle à la connexion : à décider avec la décision session ou JWT.
+
+**Côté Front, pour chaque nouvelle page :**
+1. La déclarer dans `src/app/App.tsx` sous un `RequireRole` avec la liste des rôles autorisés. Le groupe `/admin` est ouvert à `super_admin` et `admin`, `/intranet` aux quatre rôles ; une page plus restreinte ajoute son propre `RequireRole` (exemple : `parametres` réservé à `super_admin`).
+2. Ne montrer dans le menu (`buildNavItems` de `AdminLayout`) que ce que le rôle peut ouvrir.
+3. Masquer ou désactiver les actions interdites dans la page (boutons de modification, suppression), sans les retirer du Back.
+4. Un 401 renvoie vers `/admin/login`, un 403 vers l'espace du rôle (`landingForRole`). À brancher sur les réponses de l'API quand le Front sera connecté.
+5. Les rôles du Front sont en minuscules et français (`super_admin`, `admin`, `enseignant`, `etudiant`) ; ceux du Back en anglais (`SUPER_ADMIN`, `ADMIN`, `TEACHER`, `STUDENT`). Garder une seule table de correspondance lors du branchement.
+
+**Accès actuels des pages du Front (à jour)**
+
+| Page | Rôles |
+|---|---|
+| Site public, connexion | tous |
+| `/intranet`, `/intranet/documents` | super admin, admin, enseignant, étudiant |
+| `/admin` (vue d'ensemble, contenus, documents, messages, utilisateurs, équipe, médias) | super admin, admin |
+| `/intranet/messages` (même page que `/admin/messages`) | enseignant |
+| `/admin/historique` | super admin, admin (lecture, `GET /api/admin/audit`) |
+| `/admin/parametres` | super admin |
+| Rôles et droits (page à créer) | admin en lecture, super admin en modification |
+
+Tant que le Back n'a pas de connexion, la session du Front est simulée en `localStorage` : ces gardes ne sont pas de la sécurité, seulement le comportement attendu.
+
 ### Droits de l'enseignant (hypothèse du cahier des charges, à confirmer par la cliente)
 
 - Documents : voir, télécharger, créer, modifier et supprimer **les siens** uniquement.
 - Dossiers : voir, créer et modifier **les siens** ; la suppression d'un dossier est réservée à l'admin.
-- Pas d'accès aux messages de contact, aux utilisateurs, aux inscriptions, aux rôles ni aux paramètres. Profil personnel : voir et modifier.
+- Messages de contact : voir et supprimer (cahier des charges, section 3, à confirmer par la cliente). Pas d'accès aux utilisateurs, aux inscriptions, aux rôles ni aux paramètres. Profil personnel : voir et modifier.
 - L'admin a les mêmes droits sur tout le contenu et voit les rôles en lecture seule ; le super admin gère en plus les rôles, les paramètres et la sécurité (dont les IP bloquées).
 
 ### Réglages modifiables sans redéploiement

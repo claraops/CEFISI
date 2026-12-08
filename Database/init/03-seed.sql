@@ -27,7 +27,7 @@ SELECT r.id_role, p.id_permission FROM role r JOIN permission p ON p.code NOT IN
 
 INSERT INTO role_permission (id_role, id_permission)
 SELECT r.id_role, p.id_permission FROM role r JOIN permission p
-  ON p.code IN ('DOCUMENT_READ', 'DOCUMENT_MANAGE_OWN', 'FOLDER_READ', 'FOLDER_MANAGE_OWN') WHERE r.label = 'TEACHER';
+  ON p.code IN ('DOCUMENT_READ', 'DOCUMENT_MANAGE_OWN', 'FOLDER_READ', 'FOLDER_MANAGE_OWN', 'MESSAGE_MANAGE') WHERE r.label = 'TEACHER';
 
 INSERT INTO role_permission (id_role, id_permission)
 SELECT r.id_role, p.id_permission FROM role r JOIN permission p
