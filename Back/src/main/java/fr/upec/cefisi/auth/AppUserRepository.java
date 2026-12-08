@@ -19,6 +19,8 @@ public interface AppUserRepository extends JpaRepository<AppUser, Integer> {
 
 	long countByRoleLabelAndActiveTrue(String roleLabel);
 
+	long countByActiveTrue();
+
 	@Query("""
 			select u from AppUser u
 			where (:role is null or u.role.label = :role)
