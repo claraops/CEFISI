@@ -1,71 +1,39 @@
-﻿import {
-  CalendarDays,
-  Download,
-  FileText,
-  FolderOpen,
-  Inbox,
-  TrendingUp,
-  Users,
-} from 'lucide-react'
+import { CalendarDays, FolderOpen, History, Inbox, ShieldAlert, Users } from 'lucide-react'
 import { Link } from 'react-router-dom'
-import { useAuth } from '@/lib/auth/AuthProvider'
-import { useDatabase } from '@/lib/db/useDatabase'
-import { documentCategoryLabels, roleLabels, type DocumentCategory } from '@/lib/db/types'
-import { formatDate, formatRelative, initials } from '@/lib/format'
-import { AdminPageHeader, Panel, StatCard } from '@/components/admin/AdminUI'
-import { Badge } from '@/components/ui/Badge'
+import { AdminPageHeader, EmptyState, Panel, StatCard } from '@/components/admin/AdminUI'
+import { AsyncBoundary } from '@/components/ui/AsyncBoundary'
 import { ButtonLink } from '@/components/ui/Button'
+import { useAuth } from '@/lib/auth/AuthProvider'
+import { labelOfAction } from '@/lib/audit'
+import { useDashboard } from '@/lib/dashboard'
+import { formatDate, formatRelative } from '@/lib/format'
+import { sessionStatusLabel } from '@/lib/home'
 
-const categoryOrder: DocumentCategory[] = [
-  'pedagogique',
-  'administratif',
-  'qualite',
-  'entreprise',
-  'orientation',
-]
-
-const messageStatusStyles: Record<string, string> = {
-  nouveau: 'bg-primary text-white',
-  lu: 'bg-sky-soft text-sky-deep',
-  archive: 'border border-brand-line bg-slate-100 text-slate-600',
-}
-
-const sessionStatusStyles: Record<string, { label: string; className: string }> = {
-  ouverte: { label: 'Ouverte', className: 'bg-primary text-white' },
-  complete: { label: 'Complète', className: 'border border-brand-line bg-slate-100 text-slate-600' },
-  bientot: { label: 'Bientôt', className: 'bg-sky-soft text-sky-deep' },
+function DashboardSkeleton() {
+  return (
+    <div className="flex flex-col gap-6" aria-busy="true" aria-label="Chargement du tableau de bord">
+      <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
+        {[0, 1, 2, 3].map((item) => (
+          <div key={item} className="skeleton h-24 w-full" />
+        ))}
+      </div>
+      <div className="grid gap-4 lg:grid-cols-2">
+        <div className="skeleton h-64 w-full" />
+        <div className="skeleton h-64 w-full" />
+      </div>
+    </div>
+  )
 }
 
 export function DashboardPage() {
   const { user } = useAuth()
-  const database = useDatabase()
-
-  const unread = database.messages.filter((message) => message.statut === 'nouveau').length
-  const publishedDocuments = database.documents.filter((document) => document.publie)
-  const downloads = database.documents.reduce((total, document) => total + document.telechargements, 0)
-  const activeUsers = database.utilisateurs.filter((compte) => compte.statut === 'actif').length
-  const openSessions = database.sessions.filter((session) => session.statut === 'ouverte').length
-  const recentMessages = [...database.messages]
-    .sort((a, b) => b.recuLe.localeCompare(a.recuLe))
-    .slice(0, 4)
-  const recentJournal = database.journal.slice(0, 5)
-  const upcomingSessions = [...database.sessions]
-    .filter((session) => session.published)
-    .sort((a, b) => a.date.localeCompare(b.date))
-    .slice(0, 4)
-
-  const maxCategory = Math.max(
-    1,
-    ...categoryOrder.map(
-      (category) => database.documents.filter((document) => document.categorie === category).length,
-    ),
-  )
+  const state = useDashboard()
 
   return (
     <div className="flex flex-col gap-6">
       <AdminPageHeader
         title={`Bonjour ${user?.prenom ?? ''}, voici l’essentiel du CEFISI.`}
-        description="Suivez l’activité du site, les documents publiés et les demandes reçues."
+        description="Suivez l’activité du site, les documents déposés et les demandes reçues."
         actions={
           <>
             <ButtonLink to="/admin/documents" variant="secondary" size="sm">
@@ -75,248 +43,112 @@ export function DashboardPage() {
             <ButtonLink to="/admin/messages" size="sm">
               <Inbox className="size-4" aria-hidden="true" />
               Boîte de réception
-              {unread > 0 ? (
-                <span className="rounded-full bg-white/25 px-1.5 text-[10px] font-bold">{unread}</span>
-              ) : null}
             </ButtonLink>
           </>
         }
       />
 
-      <div className="rounded bg-ink p-5 text-white md:p-6">
-        <div className="flex flex-col gap-4 md:flex-row md:items-center">
-          <span className="inline-flex size-12 shrink-0 items-center justify-center rounded bg-white/15 text-lg font-semibold text-white">
-            {initials(`${user?.prenom ?? ''} ${user?.nom ?? ''}`)}
-          </span>
-          <div className="flex-1">
-            <p className="text-sm font-semibold text-white">
-              {roleLabels[user?.role ?? 'admin']}, {formatDate(new Date().toISOString())}
-            </p>
-            <p className="mt-1 text-xs leading-5 text-white/60">
-              {unread > 0
-                ? `${unread} nouveau${unread > 1 ? 'x' : ''} message${unread > 1 ? 's' : ''} à traiter. Les dernières demandes arrivent du formulaire de contact.`
-                : 'Aucun nouveau message. Le site est à jour et les documents publiés sont accessibles.'}
-            </p>
-          </div>
-          {user?.role === 'super_admin' ? (
-            <Link
-              to="/admin/parametres"
-              className="inline-flex w-fit items-center gap-1.5 rounded-full border border-white/20 bg-white/10 px-3 py-1.5 text-xs font-semibold text-white transition hover:bg-white/20"
-            >
-              Configurer le site
-            </Link>
-          ) : null}
-        </div>
-      </div>
+      <AsyncBoundary
+        state={state}
+        skeleton={<DashboardSkeleton />}
+        errorMessage="Le tableau de bord n’a pas pu être chargé."
+      >
+        {(data) => (
+          <>
+            <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
+              <StatCard
+                label="Messages non lus"
+                value={data.unreadMessages}
+                detail={data.unreadMessages > 0 ? 'À traiter' : 'Boîte de réception à jour'}
+                icon={<Inbox className="size-5" aria-hidden="true" />}
+              />
+              <StatCard
+                label="Utilisateurs actifs"
+                value={data.activeUsers}
+                detail="Comptes pouvant se connecter"
+                icon={<Users className="size-5" aria-hidden="true" />}
+              />
+              <StatCard
+                label="Comptes bloqués"
+                value={data.blockedUsers}
+                detail={data.blockedUsers > 0 ? 'Voir Utilisateurs pour les débloquer' : 'Aucun blocage en cours'}
+                icon={<ShieldAlert className="size-5" aria-hidden="true" />}
+              />
+              <StatCard
+                label="Documents déposés"
+                value={data.documents}
+                detail={`${data.publishedDocuments} publié${data.publishedDocuments > 1 ? 's' : ''}`}
+                icon={<FolderOpen className="size-5" aria-hidden="true" />}
+              />
+            </div>
 
-      <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
-        <StatCard
-          label="Messages non lus"
-          value={unread}
-          detail={`${database.messages.length} messages au total`}
-          icon={<Inbox className="size-5" aria-hidden="true" />}
-          tone="amber"
-        />
-        <StatCard
-          label="Documents publiés"
-          value={publishedDocuments.length}
-          detail={`${database.documents.length} documents au catalogue`}
-          icon={<FolderOpen className="size-5" aria-hidden="true" />}
-          tone="sky"
-        />
-        <StatCard
-          label="Téléchargements"
-          value={downloads}
-          detail="Cumul des documents de l’intranet"
-          icon={<Download className="size-5" aria-hidden="true" />}
-          tone="teal"
-        />
-        <StatCard
-          label="Comptes actifs"
-          value={activeUsers}
-          detail={`${openSessions} rentrée${openSessions > 1 ? 's' : ''} ouverte${openSessions > 1 ? 's' : ''}`}
-          icon={<Users className="size-5" aria-hidden="true" />}
-          tone="violet"
-        />
-      </div>
+            <div className="grid gap-4 lg:grid-cols-2">
+              <Panel title="Prochaines rentrées" description="Les sessions publiées à venir.">
+                {data.upcomingSessions.length === 0 ? (
+                  <EmptyState
+                    icon={<CalendarDays className="size-5" aria-hidden="true" />}
+                    title="Aucune rentrée à venir"
+                    description="Les rentrées publiées apparaîtront ici. Ajoutez-en depuis la page Contenus."
+                    action={
+                      <ButtonLink to="/admin/contenus" variant="secondary" size="sm">
+                        Gérer les rentrées
+                      </ButtonLink>
+                    }
+                  />
+                ) : (
+                  <ul className="menu w-full p-0">
+                    {data.upcomingSessions.map((session) => (
+                      <li key={session.id}>
+                        <Link to="/admin/contenus" className="flex items-center justify-between gap-3">
+                          <span className="flex min-w-0 flex-col">
+                            <span className="truncate text-sm font-semibold">{session.training.title}</span>
+                            <span className="text-xs opacity-70">
+                              {formatDate(session.startDate)}
+                              {session.location ? `, ${session.location}` : ''}
+                            </span>
+                          </span>
+                          <span className="badge badge-soft badge-sm shrink-0">{sessionStatusLabel(session.status)}</span>
+                        </Link>
+                      </li>
+                    ))}
+                  </ul>
+                )}
+              </Panel>
 
-      <div className="grid gap-5 xl:grid-cols-[minmax(0,1.1fr)_minmax(0,0.9fr)]">
-        <Panel
-          title="Derniers messages"
-          description="Demandes reçues depuis le formulaire de contact."
-          actions={
-            <Link
-              to="/admin/messages"
-              className="inline-flex items-center gap-1 text-xs font-semibold text-primary hover:underline"
-            >
-              Tout voir
-            </Link>
-          }
-        >
-          <div className="flex flex-col divide-y divide-brand-line">
-            {recentMessages.map((message) => (
-              <Link
-                key={message.id}
-                to="/admin/messages"
-                className="group flex items-start gap-3 py-3 first:pt-0 last:pb-0"
-              >
-                <span className="inline-flex size-9 shrink-0 items-center justify-center rounded bg-slate-100 text-[11px] font-bold text-slate-600">
-                  {initials(message.nom)}
-                </span>
-                <div className="min-w-0 flex-1">
-                  <div className="flex flex-wrap items-center gap-2">
-                    <p className="text-sm font-bold text-ink group-hover:text-primary">
-                      {message.nom}
-                    </p>
-                    <span
-                      className={`rounded-full px-2 py-0.5 text-[10px] font-bold ${messageStatusStyles[message.statut]}`}
-                    >
-                      {message.statut}
-                    </span>
-                    <span className="ml-auto text-[10px] text-slate-400">
-                      {formatRelative(message.recuLe)}
-                    </span>
-                  </div>
-                  <p className="mt-0.5 text-xs font-medium text-brand-muted">{message.sujet}</p>
-                  <p className="mt-0.5 line-clamp-1 text-xs text-slate-400">{message.message}</p>
-                </div>
-              </Link>
-            ))}
-          </div>
-        </Panel>
-
-        <Panel
-          title="Répartition des documents"
-          description="Par catégorie, tous statuts confondus."
-        >
-          <div className="flex flex-col gap-3">
-            {categoryOrder.map((category) => {
-              const count = database.documents.filter(
-                (document) => document.categorie === category,
-              ).length
-
-              return (
-                <div key={category} className="flex flex-col gap-1.5">
-                  <div className="flex items-center justify-between text-xs">
-                    <span className="font-semibold text-ink">{documentCategoryLabels[category]}</span>
-                    <span className="text-brand-muted">{count}</span>
-                  </div>
-                  <div className="h-2 overflow-hidden rounded-full bg-slate-100">
-                    <div
-                      className="h-full rounded-full bg-primary"
-                      style={{ width: `${Math.round((count / maxCategory) * 100)}%` }}
-                    />
-                  </div>
-                </div>
-              )
-            })}
-          </div>
-
-          <div className="mt-2 rounded bg-slate-50 p-3">
-            <p className="flex items-center gap-1.5 text-xs font-bold text-ink">
-              <TrendingUp className="size-4 text-primary" aria-hidden="true" />
-              {publishedDocuments.length} documents visibles par les apprenants
-            </p>
-            <p className="mt-1 text-[11px] leading-5 text-brand-muted">
-              La visibilité est contrôlée rôle par rôle depuis la page Documents.
-            </p>
-          </div>
-        </Panel>
-      </div>
-
-      <div className="grid gap-5 xl:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]">
-        <Panel
-          title="Prochaines rentrées"
-          description="Sessions publiées sur le site public."
-          actions={
-            <Link
-              to="/admin/contenus"
-              className="inline-flex items-center gap-1 text-xs font-semibold text-primary hover:underline"
-            >
-              Gérer
-            </Link>
-          }
-        >
-          <div className="flex flex-col gap-2">
-            {upcomingSessions.map((session) => {
-              const formation = database.formations.find(
-                (item) => item.slug === session.formationSlug,
-              )
-              const status = sessionStatusStyles[session.statut]
-
-              return (
-                <div
-                  key={session.id}
-                  className="flex flex-wrap items-center gap-3 rounded border border-brand-line/70 p-3"
-                >
-                  <span className="inline-flex size-10 shrink-0 items-center justify-center rounded bg-sky-soft text-primary">
-                    <CalendarDays className="size-4" aria-hidden="true" />
-                  </span>
-                  <div className="min-w-0 flex-1">
-                    <p className="truncate text-sm font-bold text-ink">
-                      {formation?.shortTitle ?? session.label}
-                    </p>
-                    <p className="text-[11px] text-brand-muted">
-                      {formatDate(session.date)}, {session.mode}, {session.inscrits}/
-                      {session.places} inscrits
-                    </p>
-                  </div>
-                  <span
-                    className={`rounded-full px-2 py-0.5 text-[10px] font-bold ${status.className}`}
-                  >
-                    {status.label}
-                  </span>
-                </div>
-              )
-            })}
-          </div>
-        </Panel>
-
-        <Panel
-          title="Activité récente"
-          description="Journal des actions du back-office."
-          actions={
-            <Link
-              to="/admin/historique"
-              className="inline-flex items-center gap-1 text-xs font-semibold text-primary hover:underline"
-            >
-              Historique
-            </Link>
-          }
-        >
-          <ol className="flex flex-col gap-3">
-            {recentJournal.map((entry) => (
-              <li key={entry.id} className="flex gap-3">
-                <span
-                  className={[
-                    'mt-1 size-2 shrink-0 rounded-full',
-                    entry.statut === 'echec' ? 'bg-red-500' : 'bg-sky-500',
-                  ].join(' ')}
-                  aria-hidden="true"
-                />
-                <div className="min-w-0">
-                  <p className="text-xs font-semibold text-ink">{entry.action}</p>
-                  <p className="truncate text-[11px] text-brand-muted">{entry.cible}</p>
-                  <p className="text-[10px] text-slate-400">
-                    {entry.acteurNom}, {formatRelative(entry.creeLe)}
-                  </p>
-                </div>
-              </li>
-            ))}
-          </ol>
-          <div className="mt-auto flex flex-wrap gap-2 border-t border-brand-line pt-3">
-            <Badge variant="outline">
-              <FileText className="size-3" aria-hidden="true" />
-              {database.formations.length} formations
-            </Badge>
-            <Badge variant="success">{database.equipe.length} membres d’équipe</Badge>
-            <Badge variant="muted">{database.medias.length} médias</Badge>
-          </div>
-        </Panel>
-      </div>
+              <Panel title="Dernières modifications" description="Les derniers événements du journal.">
+                {data.recentActivity.length === 0 ? (
+                  <EmptyState
+                    icon={<History className="size-5" aria-hidden="true" />}
+                    title="Aucune modification enregistrée"
+                    description="Les créations, modifications et suppressions du back-office s’affichent ici."
+                  />
+                ) : (
+                  <>
+                    <ul className="menu w-full p-0">
+                      {data.recentActivity.map((entry) => (
+                        <li key={entry.id}>
+                          <Link to="/admin/historique" className="flex items-center justify-between gap-3">
+                            <span className="flex min-w-0 flex-col">
+                              <span className="truncate text-sm font-semibold">{labelOfAction(entry.action)}</span>
+                              <span className="truncate text-xs opacity-70">{entry.actor}</span>
+                            </span>
+                            <span className="shrink-0 text-xs opacity-70">{formatRelative(entry.createdAt)}</span>
+                          </Link>
+                        </li>
+                      ))}
+                    </ul>
+                    <div className="pt-2">
+                      <ButtonLink to="/admin/historique" variant="secondary" size="sm">
+                        Voir tout l’historique
+                      </ButtonLink>
+                    </div>
+                  </>
+                )}
+              </Panel>
+            </div>
+          </>
+        )}
+      </AsyncBoundary>
     </div>
   )
 }
-
-
-

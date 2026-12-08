@@ -129,6 +129,7 @@ erDiagram
 | `DELETE` | `/api/admin/contact-messages/{id}`     | enseignant / admin                    | F18, N4                            |
 | `GET`    | `/api/admin/audit-logs` (liste, filtres, pages) | admin                        | F19                                |
 | `GET`    | `/api/admin/audit-logs/{id}` (avant et après)   | admin                        | F19                                |
+| `GET`    | `/api/admin/dashboard` (compteurs, prochaines rentrées, dernières modifications) | admin | F15 |
 | `GET`    | `/api/admin/roles`                     | admin (lecture) / super admin         | F9                                 |
 | `PUT`    | `/api/admin/roles/{id}/permissions`    | super admin                           | F9                                 |
 | `GET`    | `/api/admin/settings`                  | super admin                           | F6, N2                             |

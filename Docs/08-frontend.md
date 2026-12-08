@@ -109,7 +109,7 @@ Les tests Vitest tournent en environnement node (`src/**/*.test.ts`) : on teste 
 
 ### Contact et messages
 
-`ContactForm` envoie `POST /api/contact-messages` (envoi en cours, erreur explicite, message dédié au 429). `pages/admin/MessagesAdminPage.tsx` (admin et intranet enseignant) liste avec onglets de statut, recherche et pagination, ouvre le message (marqué lu), archive, remet non lu, supprime avec confirmation, et répond par e-mail. Le badge de non lus de `AdminLayout` vient de `lib/messages.ts` (`useUnreadCount`) et se met à jour à chaque changement. Le tableau de bord lit encore le faux store (Lot 7).
+`ContactForm` envoie `POST /api/contact-messages` (envoi en cours, erreur explicite, message dédié au 429). `pages/admin/MessagesAdminPage.tsx` (admin et intranet enseignant) liste avec onglets de statut, recherche et pagination, ouvre le message (marqué lu), archive, remet non lu, supprime avec confirmation, et répond par e-mail. Le badge de non lus de `AdminLayout` vient de `lib/messages.ts` (`useUnreadCount`) et se met à jour à chaque changement. `pages/admin/DashboardPage.tsx` lit `GET /api/admin/dashboard` (`lib/dashboard.ts`) : compteurs (messages non lus, utilisateurs actifs et bloqués, documents), prochaines rentrées et dernières modifications, avec squelette, erreur Réessayer et états vides.
 
 ### Utilisateurs et profil
 
