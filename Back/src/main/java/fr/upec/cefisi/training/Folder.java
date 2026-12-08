@@ -35,10 +35,18 @@ public class Folder {
 	@Column(name = "id_creator", nullable = false)
 	private Integer creatorId;
 
+	@Column(name = "id_parent_folder")
+	private Integer parentId;
+
 	protected Folder() {
 	}
 
 	public Folder(String name, Training training, Integer creatorId, LocalDateTime createdAt) {
+		this(name, training, creatorId, null, createdAt);
+	}
+
+	public Folder(String name, Training training, Integer creatorId, Integer parentId, LocalDateTime createdAt) {
+		this.parentId = parentId;
 		this.name = name;
 		this.training = training;
 		this.creatorId = creatorId;
@@ -47,5 +55,21 @@ public class Folder {
 
 	public Integer getId() {
 		return id;
+	}
+
+	public String getName() {
+		return name;
+	}
+
+	public Training getTraining() {
+		return training;
+	}
+
+	public Integer getParentId() {
+		return parentId;
+	}
+
+	public Integer getCreatorId() {
+		return creatorId;
 	}
 }

@@ -17,4 +17,9 @@ public final class CsrfTestSupport {
 	public static MockHttpServletRequestBuilder withCsrf(MockHttpServletRequestBuilder request) {
 		return request.cookie(new Cookie("XSRF-TOKEN", TOKEN)).header("X-XSRF-TOKEN", TOKEN);
 	}
+
+	public static org.springframework.test.web.servlet.request.MockMultipartHttpServletRequestBuilder withCsrf(
+			org.springframework.test.web.servlet.request.MockMultipartHttpServletRequestBuilder request) {
+		return request.cookie(new Cookie("XSRF-TOKEN", TOKEN)).header("X-XSRF-TOKEN", TOKEN);
+	}
 }

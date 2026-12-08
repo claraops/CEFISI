@@ -30,6 +30,8 @@ export const targetTypeLabels: Record<string, string> = {
   'team-member': 'Équipe',
   'contact-message': 'Message de contact',
   enrollment: 'Inscription',
+  folder: 'Dossier',
+  media: 'Média',
 }
 
 export const actionLabels: Record<string, string> = {
@@ -55,6 +57,14 @@ export const actionLabels: Record<string, string> = {
   PASSWORD_CHANGE_REFUSED: 'Changement de mot de passe refusé',
   PROFILE_UPDATED: 'Profil modifié',
   ENROLLMENT_CREATED: 'Inscription ajoutée',
+  DOCUMENT_CREATED: 'Document ajouté',
+  DOCUMENT_UPDATED: 'Document modifié',
+  DOCUMENT_DELETED: 'Document supprimé',
+  DOCUMENT_DOWNLOADED: 'Document téléchargé',
+  FOLDER_CREATED: 'Dossier créé',
+  MEDIA_CREATED: 'Média ajouté',
+  MEDIA_UPDATED: 'Média modifié',
+  MEDIA_DELETED: 'Média supprimé',
   ENROLLMENT_WITHDRAWN: 'Inscription retirée',
   TEAM_REORDERED: 'Ordre de l’équipe modifié',
   USER_UNLOCKED: 'Compte débloqué',

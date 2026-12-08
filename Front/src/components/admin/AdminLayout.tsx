@@ -47,9 +47,14 @@ function buildNavItems(variant: 'admin' | 'intranet', role: Role, unread: number
         end: true,
       },
       {
+        label: 'Mes dossiers',
+        to: '/intranet/dossiers',
+        icon: <FolderOpen className="size-4" />,
+      },
+      {
         label: 'Mes documents',
         to: '/intranet/documents',
-        icon: <FolderOpen className="size-4" />,
+        icon: <FileText className="size-4" />,
       },
       ...(role === 'enseignant'
         ? [
