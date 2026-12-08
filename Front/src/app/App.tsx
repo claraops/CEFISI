@@ -6,6 +6,7 @@ import { Layout } from '@/components/layout/Layout'
 import { ApprochePage } from '@/pages/ApprochePage'
 import { ComingSoonPage } from '@/pages/ComingSoonPage'
 import { ContactPage } from '@/pages/ContactPage'
+import { ForbiddenPage, ServerErrorPage, SessionExpiredPage } from '@/pages/ErrorPages'
 import { EquipePage } from '@/pages/EquipePage'
 import { FormationDetailPage } from '@/pages/FormationDetailPage'
 import { FormationsPage } from '@/pages/FormationsPage'
@@ -50,6 +51,13 @@ export function App() {
               element={<ComingSoonPage title="Politique de confidentialité" />}
             />
             <Route path="plan-du-site" element={<SiteMapPage />} />
+            <Route path="403" element={<ForbiddenPage />} />
+            <Route path="500" element={<ServerErrorPage />} />
+            <Route path="session-expiree" element={<SessionExpiredPage />} />
+            <Route
+              path="admin/mot-de-passe-oublie"
+              element={<ComingSoonPage title="Mot de passe oublié" />}
+            />
             <Route path="*" element={<NotFoundPage />} />
           </Route>
 

@@ -1,9 +1,11 @@
+import type { ApiRoleMatrix } from '@/lib/auth/api-types'
+import { toFrontRole } from '@/lib/auth/roles'
 import type { Role } from '@/lib/db/types'
 
 /**
  * Matrice des droits (F9). Même grille que la section 3 du cahier des charges et que la table
  * `permission` du back : un droit est un code `FONCTIONNALITE:ACTION`.
- * Les valeurs par défaut sont des hypothèses à confirmer avec la cliente.
+ * Les droits par défaut sont dans `Database/init/03-seed.sql` (hypothèses à confirmer avec la cliente).
  */
 
 export type PermissionAction = 'V' | 'T' | 'C' | 'M' | 'S'
@@ -52,46 +54,24 @@ export const permissionCode = (feature: string, action: PermissionAction) =>
 /** Colonne « visiteur » : pas un rôle de compte, jamais modifiable. */
 export const visitorPermissions: string[] = ['PAGES:V', 'CONTACT_SEND:C']
 
-/** Le super admin garde tous les droits : sa colonne est verrouillée. */
+/** Le super admin garde tous les droits : sa colonne est verrouillée (le back refuse aussi, 409). */
 export const lockedRole: Role = 'super_admin'
 
 export const editableRoles: Role[] = ['etudiant', 'enseignant', 'admin']
 
-function codes(map: Record<string, string>) {
-  return Object.entries(map).flatMap(([feature, letters]) =>
-    [...letters].map((letter) => `${feature}:${letter}`),
-  )
+export type RoleColumn = { id: number; editable: boolean; permissions: string[] }
+
+/** Range la matrice renvoyée par l'API par rôle du front (les rôles inconnus du front sont ignorés). */
+export function matrixByRole(matrix: ApiRoleMatrix): Partial<Record<Role, RoleColumn>> {
+  const result: Partial<Record<Role, RoleColumn>> = {}
+  for (const role of matrix.roles) {
+    const frontRole = toFrontRole(role.label)
+    if (frontRole) {
+      result[frontRole] = { id: role.id, editable: role.editable, permissions: [...role.permissions] }
+    }
+  }
+  return result
 }
 
-export const defaultRolePermissions: Record<Role, string[]> = {
-  etudiant: codes({ PAGES: 'V', CONTACT_SEND: 'C', DOCUMENTS: 'VT', FOLDERS: 'V', PROFILE: 'VM' }),
-  enseignant: codes({
-    PAGES: 'V',
-    CONTACT_SEND: 'C',
-    CONTACT_MESSAGES: 'VS',
-    DOCUMENTS: 'VTCMS',
-    FOLDERS: 'VCM',
-    PROFILE: 'VM',
-  }),
-  admin: codes({
-    PAGES: 'VCMS',
-    CONTACT_SEND: 'C',
-    CONTACT_MESSAGES: 'VS',
-    DOCUMENTS: 'VTCMS',
-    FOLDERS: 'VCMS',
-    PROFILE: 'VM',
-    USERS: 'VCMS',
-    ROLES: 'V',
-  }),
-  super_admin: codes({
-    PAGES: 'VCMS',
-    CONTACT_SEND: 'C',
-    CONTACT_MESSAGES: 'VS',
-    DOCUMENTS: 'VTCMS',
-    FOLDERS: 'VCMS',
-    PROFILE: 'VM',
-    USERS: 'VCMS',
-    ROLES: 'VCMS',
-    SETTINGS: 'VM',
-  }),
-}
+export const sameSet = (a: string[], b: string[]) =>
+  a.length === b.length && [...a].sort().join() === [...b].sort().join()

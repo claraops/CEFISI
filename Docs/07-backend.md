@@ -58,6 +58,8 @@ Conventions :
 - Un test par comportement, nom en anglais qui se lit comme une phrase (`requestWithoutAuthenticationIsRejected`).
 - Chaque règle d'accès du cahier des charges (F8 à F14) a au moins un test par rôle.
 
+Tests d'API avec la vraie chaîne de sécurité : envoyer le CSRF avec `CsrfTestSupport.withCsrf(...)` (cookie et en-tête, comme le front) et non `csrf()` de Spring Test, qui remplace le dépôt de jetons du contexte partagé. Les tests ont leur propre `src/test/resources/application.properties` (secret JWT de test).
+
 Commandes (depuis `Back/`) :
 
 ```bash
@@ -126,6 +128,6 @@ Sans profil, le back utilise H2 en mémoire : c'est le cas des tests et de la CI
 
 ## 8. Décisions encore ouvertes
 
-- Session avec cookie HttpOnly et CSRF, ou JWT (voir [Architecture](./04-architecture.md)) : à trancher avec l'équipe.
+- ~~Session ou JWT~~ : tranché, JWT (HS512, Spring Security) dans un cookie HttpOnly avec CSRF, voir [Architecture](./04-architecture.md).
 - Seuil de couverture de tests.
 - Migrations de base (Flyway) : à décider avec le responsable `Database/`.

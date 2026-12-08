@@ -18,7 +18,7 @@ flowchart TB
   end
   EXT[["Plateforme de candidatures<br/>(hors périmètre)"]]
 
-  UI -->|"HTTPS / JSON + JWT ou session"| API
+  UI -->|"HTTPS / JSON + cookie JWT"| API
   API --> DB
   API --> FS
   UI -.->|"lien configurable uniquement"| EXT
@@ -90,6 +90,7 @@ erDiagram
 
 | Méthode  | Route                                  | Rôle minimal                          | Usage                              |
 | -------- | -------------------------------------- | ------------------------------------- | ---------------------------------- |
+| `GET`    | `/api/auth/csrf`                       | public                                | N3 (pose le cookie XSRF-TOKEN)     |
 | `POST`   | `/api/auth/login`                      | public                                | F8, F10                            |
 | `POST`   | `/api/auth/logout`                     | authentifié                           | F8                                 |
 | `POST`   | `/api/auth/forgot-password`            | public                                | F8                                 |
@@ -131,6 +132,16 @@ erDiagram
 | `GET`    | `/api/admin/settings`                  | super admin                           | F6, N2                             |
 | `PUT`    | `/api/admin/settings/{key}`            | super admin                           | F6, N2                             |
 
+### Authentification : JWT dans un cookie HttpOnly, avec CSRF (F8, F10)
+
+- **Connexion** : `POST /api/auth/login` avec `{"identifier", "password"}` (identifiant ou e-mail). Le back renvoie le profil (`id`, `username`, `firstName`, `lastName`, `email`, `role`) et pose le cookie `CEFISI_TOKEN` : JWT signé HS512 par Spring Security, `HttpOnly`, `SameSite=Strict`, chemin `/api`, durée 30 minutes (`app.security.jwt-expiration-minutes`), `Secure` derrière HTTPS (`COOKIE_SECURE=true`). Le jeton n'est jamais dans le corps de la réponse : le JavaScript de la page ne peut pas le lire.
+- **CSRF** (double cookie) : avant la première écriture, le front appelle `GET /api/auth/csrf` qui pose le cookie `XSRF-TOKEN` (lisible) ; chaque `POST`, `PUT`, `PATCH`, `DELETE` renvoie sa valeur dans l'en-tête `X-XSRF-TOKEN`. Sans cela : 403. Le Front le fait dans `src/lib/api.ts`.
+- **Mots de passe** : hachés en Argon2id. Compte inconnu et mauvais mot de passe renvoient la même réponse 401 (pas d'énumération), compte inactif refusé de la même façon.
+- **Blocage** (F10) : chaque tentative est écrite dans `login_log`. Après `login.max-failures` échecs dans `login.failure-window-minutes`, le compte est bloqué `login.lockout-minutes` : réponse 429 avec `Retry-After` et `retryAfterSeconds`. Les trois valeurs se surchargent dans la table `setting`. `POST /api/admin/users/{id}/unlock` (admin) lève le blocage.
+- **Déconnexion** : `POST /api/auth/logout` efface le cookie. `GET /api/me` renvoie l'utilisateur courant (401 si pas de cookie valide ou expiré).
+- **Limites connues** : pas de jeton de rafraîchissement (après 30 minutes, reconnexion) ; un compte désactivé garde son jeton jusqu'à expiration ; le rôle est lu dans le jeton.
+- **Mise en place** : `JWT_SECRET` (au moins 64 caractères, aléatoire) est obligatoire, jamais dans le dépôt. `BOOTSTRAP_ADMIN_USERNAME`, `BOOTSTRAP_ADMIN_EMAIL` et `BOOTSTRAP_ADMIN_PASSWORD` créent un premier super admin si la table des comptes est vide.
+
 ### Rôles et droits (F9)
 
 `GET /api/admin/roles` renvoie la matrice : `permissions` (liste des droits, colonnes) et `roles` (`id`, `label`, `editable`, `permissions` = codes). `PUT /api/admin/roles/{id}/permissions` remplace les droits d'un rôle (corps `{"permissions": ["CODE", ...]}`) : 404 rôle inconnu, 400 code inconnu, 409 si le rôle n'est pas modifiable (`SUPER_ADMIN`, qui garde tous les droits). Lecture : admin et super admin ; modification : super admin. Chaque modification est écrite dans `audit_log` (acteur, action, cible, avant et après). Les quatre rôles ne sont pas supprimables (aucune route de suppression). Un droit est un code `FONCTIONNALITE:ACTION` (`DOCUMENTS:T`, `ROLES:M`…) avec V voir, T télécharger, C créer, M modifier, S supprimer : ce sont les lignes et les lettres du tableau de la section 3 du cahier des charges. La colonne « visiteur » n'est pas un rôle de compte et n'est pas modifiable. « Les siens » pour l'enseignant n'est pas un droit : c'est une règle des services. Codes et matrice par défaut (hypothèses à confirmer) : `Database/init/03-seed.sql`.
@@ -147,7 +158,7 @@ Un rôle se vérifie **deux fois** : côté Back (la vraie sécurité) et côté
 5. Écrire les tests (modèle : `RoleControllerTests`) : sans connexion (401), puis chaque rôle interdit (403) et chaque rôle autorisé (200), avec `@WithMockUser(roles = "...")`. Les écritures ajoutent `.with(csrf())` tant que le CSRF est actif.
 6. Une modification sensible (droits, comptes, paramètres) appelle `AuditService.record(...)`.
 
-Les rôles Spring sont `SUPER_ADMIN`, `ADMIN`, `TEACHER`, `STUDENT` (`hasRole` ajoute le préfixe `ROLE_` tout seul). Les droits fins (table `permission`, matrice de `Database/init/03-seed.sql`) sont modifiables par le super admin ; tant que le contrôle se fait par rôle, ils servent d'affichage. Les brancher sur `@PreAuthorize` (ex. `hasAuthority('FOLDER_DELETE')`) demandera de charger les droits du rôle à la connexion : à décider avec la décision session ou JWT.
+Les rôles Spring sont `SUPER_ADMIN`, `ADMIN`, `TEACHER`, `STUDENT` (`hasRole` ajoute le préfixe `ROLE_` tout seul). Les droits fins (table `permission`, matrice de `Database/init/03-seed.sql`) sont modifiables par le super admin ; tant que le contrôle se fait par rôle, ils servent d'affichage. Les brancher sur `@PreAuthorize` (ex. `hasAuthority('DOCUMENTS:S')`) demandera d'ajouter les droits du rôle dans le jeton ou de les charger à chaque requête.
 
 **Côté Front, pour chaque nouvelle page :**
 1. La déclarer dans `src/app/App.tsx` sous un `RequireRole` avec la liste des rôles autorisés. Le groupe `/admin` est ouvert à `super_admin` et `admin`, `/intranet` aux quatre rôles ; une page plus restreinte ajoute son propre `RequireRole` (exemple : `parametres` réservé à `super_admin`).
@@ -168,7 +179,7 @@ Les rôles Spring sont `SUPER_ADMIN`, `ADMIN`, `TEACHER`, `STUDENT` (`hasRole` a
 | `/admin/parametres` | super admin |
 | `/admin/roles` (matrice des droits) | admin en lecture seule, super admin en modification |
 
-Tant que le Back n'a pas de connexion, la session du Front est simulée en `localStorage` : ces gardes ne sont pas de la sécurité, seulement le comportement attendu.
+La session du Front vient du back (`GET /api/me` au démarrage, cookie HttpOnly) : les gardes `RequireRole` sont du confort, le Back reste la source de sécurité. Les autres pages (contenus, documents, messages, utilisateurs) lisent encore le faux store local en attendant leurs tickets.
 
 ### Droits de l'enseignant (hypothèse du cahier des charges, à confirmer par la cliente)
 

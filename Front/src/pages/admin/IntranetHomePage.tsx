@@ -13,7 +13,7 @@ import { useAuth } from '@/lib/auth/AuthProvider'
 import { dataStore } from '@/lib/db/store'
 import { useDatabase } from '@/lib/db/useDatabase'
 import { useSessionDocuments } from '@/lib/content'
-import {
+import { roleLabels,
   documentCategoryLabels,
   roleDescriptions,
   type DocumentRecord,
@@ -69,7 +69,7 @@ export function IntranetHomePage() {
             {initials(`${user?.prenom ?? ''} ${user?.nom ?? ''}`)}
           </span>
           <div className="flex-1">
-            <p className="text-xs text-white/60">{user?.poste ?? 'Membre CEFISI'}</p>
+            <p className="text-xs text-white/60">{user ? roleLabels[user.role] : 'Membre CEFISI'}</p>
             <p className="mt-2 max-w-2xl text-sm leading-6 text-white/75">
               {user ? roleDescriptions[user.role] : ''} Vous avez accès à{' '}
               <strong className="font-bold text-white">{documents.length} documents</strong> mis à
