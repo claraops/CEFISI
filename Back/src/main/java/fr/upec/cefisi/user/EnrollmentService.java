@@ -37,7 +37,7 @@ public class EnrollmentService {
 
 	@Transactional(readOnly = true)
 	public List<EnrollmentDto> ofUser(Integer userId) {
-		return enrollments.findByIdUserId(userId).stream().map(e -> {
+		return enrollments.findByIdUserId(userId).stream().filter(e -> "ACTIVE".equals(e.getStatus())).map(e -> {
 			TrainingSession s = sessions.findById(e.getId().sessionId()).orElseThrow();
 			return new EnrollmentDto(s.getId(), s.getTraining().getId(), s.getTraining().getTitle(), s.getStartDate(),
 					e.getEnrolledOn(), e.getStatus());
@@ -52,13 +52,19 @@ public class EnrollmentService {
 		if (!"STUDENT".equals(user.getRole().getLabel())) {
 			throw new ResponseStatusException(HttpStatus.CONFLICT, "Only a student can be enrolled");
 		}
-		if (enrollments.existsById(new Enrollment.EnrollmentId(userId, sessionId))) {
+		Enrollment existing = enrollments.findById(new Enrollment.EnrollmentId(userId, sessionId)).orElse(null);
+		if (existing != null && "ACTIVE".equals(existing.getStatus())) {
 			throw new ResponseStatusException(HttpStatus.CONFLICT, "Already enrolled in this session");
 		}
-		if (session.getCapacity() > 0 && enrollments.countByIdSessionIdAndStatusNot(sessionId, "CANCELLED") >= session.getCapacity()) {
+		if (session.getCapacity() > 0 && enrollments.countByIdSessionIdAndStatusNot(sessionId, "WITHDRAWN") >= session.getCapacity()) {
 			throw new ResponseStatusException(HttpStatus.CONFLICT, "This session is full");
 		}
-		enrollments.save(new Enrollment(userId, sessionId, LocalDate.now(clock), "ENROLLED"));
+		if (existing != null) {
+			existing.setStatus("ACTIVE");
+		}
+		else {
+			enrollments.save(new Enrollment(userId, sessionId, LocalDate.now(clock), "ACTIVE"));
+		}
 		audit.record("ENROLLMENT_CREATED", "enrollment", userId + ":" + sessionId, user.getUsername() + " / " + session.getTraining().getSlug());
 	}
 
@@ -66,7 +72,10 @@ public class EnrollmentService {
 	public void withdraw(Integer userId, Integer sessionId) {
 		Enrollment.EnrollmentId id = new Enrollment.EnrollmentId(userId, sessionId);
 		Enrollment enrollment = enrollments.findById(id).orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Enrollment not found"));
-		enrollments.delete(enrollment);
-		audit.record("ENROLLMENT_DELETED", "enrollment", userId + ":" + sessionId, "user " + userId + " / session " + sessionId);
+		if ("WITHDRAWN".equals(enrollment.getStatus())) {
+			throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Enrollment not found");
+		}
+		enrollment.setStatus("WITHDRAWN");
+		audit.record("ENROLLMENT_WITHDRAWN", "enrollment", userId + ":" + sessionId, "user " + userId + " / session " + sessionId);
 	}
 }

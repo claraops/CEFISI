@@ -31,7 +31,7 @@ public class AdminContactController {
 	@GetMapping
 	public MessagePageDto list(@RequestParam(required = false) String status, @RequestParam(required = false) String q,
 			@RequestParam(defaultValue = "0") int page, @RequestParam(defaultValue = "20") int size) {
-		return service.search(status != null && status.matches("NEW|READ|ARCHIVED") ? status : null, q, page, size);
+		return service.search(status != null && status.matches("NEW|READ|HANDLED") ? status : null, q, page, size);
 	}
 
 	@GetMapping("/unread-count")

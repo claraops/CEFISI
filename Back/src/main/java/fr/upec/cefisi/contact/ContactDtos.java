@@ -22,7 +22,7 @@ public final class ContactDtos {
 			@AssertTrue(message = "must be accepted") boolean consent, @Size(max = 200) String website) {
 	}
 
-	public record StatusRequest(@Pattern(regexp = "NEW|READ|ARCHIVED", message = "must be NEW, READ or ARCHIVED") String status) {
+	public record StatusRequest(@Pattern(regexp = "NEW|READ|HANDLED", message = "must be NEW, READ or HANDLED") String status) {
 	}
 
 	public record MessageDto(Integer id, String name, String email, String phone, String subject, String message,

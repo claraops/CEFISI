@@ -52,12 +52,16 @@ public final class UserDtos {
 
 	public record UserAdminDto(Integer id, String username, String firstName, String lastName, String email,
 			String role, boolean active, String phone, String position, LocalDateTime createdAt,
-			LocalDateTime lastLoginAt) {
+			LocalDateTime lastLoginAt, boolean blocked) {
 
 		static UserAdminDto of(AppUser u) {
+			return of(u, false);
+		}
+
+		static UserAdminDto of(AppUser u, boolean blocked) {
 			return new UserAdminDto(u.getId(), u.getUsername(), u.getFirstName(), u.getLastName(), u.getEmail(),
 					u.getRole().getLabel(), u.isActive(), u.getPhone(), u.getPosition(), u.getCreatedAt(),
-					u.getLastLoginAt());
+					u.getLastLoginAt(), blocked);
 		}
 	}
 
