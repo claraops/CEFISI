@@ -1,6 +1,8 @@
 package fr.upec.cefisi.auth;
 
+import fr.upec.cefisi.auth.AuthDtos.ForgotPasswordRequest;
 import fr.upec.cefisi.auth.AuthDtos.LoginRequest;
+import fr.upec.cefisi.auth.AuthDtos.ResetPasswordRequest;
 import fr.upec.cefisi.auth.AuthDtos.UserDto;
 import fr.upec.cefisi.common.SecurityConfig;
 import jakarta.servlet.http.HttpServletRequest;
@@ -25,13 +27,15 @@ import java.time.Duration;
 public class AuthController {
 
 	private final AuthService service;
+	private final PasswordResetService passwordReset;
 	private final JwtService jwt;
 	private final AppUserRepository users;
 	private final boolean cookieSecure;
 
-	public AuthController(AuthService service, JwtService jwt, AppUserRepository users,
+	public AuthController(AuthService service, PasswordResetService passwordReset, JwtService jwt, AppUserRepository users,
 			@Value("${app.security.cookie-secure:false}") boolean cookieSecure) {
 		this.service = service;
+		this.passwordReset = passwordReset;
 		this.jwt = jwt;
 		this.users = users;
 		this.cookieSecure = cookieSecure;
@@ -49,6 +53,18 @@ public class AuthController {
 		return ResponseEntity.ok()
 				.header(HttpHeaders.SET_COOKIE, tokenCookie(result.token(), jwt.getLifetime()).toString())
 				.body(UserDto.of(result.user()));
+	}
+
+	@PostMapping("/api/auth/forgot-password")
+	public ResponseEntity<Void> forgotPassword(@Valid @RequestBody ForgotPasswordRequest request) {
+		passwordReset.requestReset(request.email());
+		return ResponseEntity.noContent().build();
+	}
+
+	@PostMapping("/api/auth/reset-password")
+	public ResponseEntity<Void> resetPassword(@Valid @RequestBody ResetPasswordRequest request) {
+		passwordReset.reset(request.token(), request.password());
+		return ResponseEntity.noContent().build();
 	}
 
 	@PostMapping("/api/auth/logout")

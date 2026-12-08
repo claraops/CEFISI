@@ -142,6 +142,13 @@ erDiagram
 - **Limites connues** : pas de jeton de rafraîchissement (après 30 minutes, reconnexion) ; un compte désactivé garde son jeton jusqu'à expiration ; le rôle est lu dans le jeton.
 - **Mise en place** : `JWT_SECRET` (au moins 64 caractères, aléatoire) est obligatoire, jamais dans le dépôt. `BOOTSTRAP_ADMIN_USERNAME`, `BOOTSTRAP_ADMIN_EMAIL` et `BOOTSTRAP_ADMIN_PASSWORD` créent un premier super admin si la table des comptes est vide.
 
+### Mot de passe oublié (F8)
+
+- `POST /api/auth/forgot-password` `{"email"}` répond toujours 204, que l'adresse existe ou non (pas d'énumération). Si le compte existe et est actif, un jeton aléatoire de 256 bits est créé : seul son SHA-256 est stocké (table `password_reset_token`), valable 1 heure, à usage unique. Une nouvelle demande annule les liens précédents.
+- Le lien envoyé est `PUBLIC_URL/admin/reinitialiser-mot-de-passe?token=...`. Avec `SMTP_HOST` renseigné l'e-mail part en SMTP ; sans SMTP (développement) le lien est écrit dans le journal du back.
+- `POST /api/auth/reset-password` `{"token", "password"}` : 400 si le jeton est inconnu, expiré ou déjà utilisé, ou si le mot de passe est trop faible (12 caractères minimum avec minuscule, majuscule et chiffre). Un reset réussi lève aussi un éventuel blocage de connexion.
+- Pas de limitation de débit sur la demande : à ajouter si l'envoi d'e-mails devient un risque.
+
 ### Rôles et droits (F9)
 
 `GET /api/admin/roles` renvoie la matrice : `permissions` (liste des droits, colonnes) et `roles` (`id`, `label`, `editable`, `permissions` = codes). `PUT /api/admin/roles/{id}/permissions` remplace les droits d'un rôle (corps `{"permissions": ["CODE", ...]}`) : 404 rôle inconnu, 400 code inconnu, 409 si le rôle n'est pas modifiable (`SUPER_ADMIN`, qui garde tous les droits). Lecture : admin et super admin ; modification : super admin. Chaque modification est écrite dans `audit_log` (acteur, action, cible, avant et après). Les quatre rôles ne sont pas supprimables (aucune route de suppression). Un droit est un code `FONCTIONNALITE:ACTION` (`DOCUMENTS:T`, `ROLES:M`…) avec V voir, T télécharger, C créer, M modifier, S supprimer : ce sont les lignes et les lettres du tableau de la section 3 du cahier des charges. La colonne « visiteur » n'est pas un rôle de compte et n'est pas modifiable. « Les siens » pour l'enseignant n'est pas un droit : c'est une règle des services. Codes et matrice par défaut (hypothèses à confirmer) : `Database/init/03-seed.sql`.
