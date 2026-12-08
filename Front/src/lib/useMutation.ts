@@ -1,4 +1,4 @@
-import { useCallback, useState } from 'react'
+import { useCallback, useRef, useState } from 'react'
 import { ApiError } from '@/lib/api'
 
 export type MutationState = { saving: boolean; error: string | null }
@@ -8,12 +8,15 @@ export function useMutation<Args extends unknown[], Result>(
   action: (...args: Args) => Promise<Result>,
 ) {
   const [state, setState] = useState<MutationState>({ saving: false, error: null })
+  // Toujours la dernière action : sinon `run` garderait les valeurs du formulaire du premier rendu.
+  const latest = useRef(action)
+  latest.current = action
 
   const run = useCallback(
     async (...args: Args): Promise<Result | null> => {
       setState({ saving: true, error: null })
       try {
-        const result = await action(...args)
+        const result = await latest.current(...args)
         setState({ saving: false, error: null })
         return result
       } catch (error) {
@@ -28,7 +31,6 @@ export function useMutation<Args extends unknown[], Result>(
         return null
       }
     },
-    // eslint-disable-next-line react-hooks/exhaustive-deps
     [],
   )
 
