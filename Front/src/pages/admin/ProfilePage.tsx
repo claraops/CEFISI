@@ -122,11 +122,11 @@ export function ProfilePage() {
         <>
           <div className="card card-border bg-base-100 card-sm">
             <div className="card-body flex-row items-center gap-4">
-              <span className="avatar avatar-placeholder">
-                <span className="w-14 rounded-full bg-primary text-primary-content text-lg font-semibold">
-                  {profile.user.firstName[0]}{profile.user.lastName[0]}
-                </span>
-              </span>
+              <div className="avatar avatar-placeholder shrink-0">
+                <div className="size-14 rounded-full bg-primary text-primary-content">
+                  <span className="text-lg font-semibold">{profile.user.firstName[0]}{profile.user.lastName[0]}</span>
+                </div>
+              </div>
               <div className="min-w-0">
                 <h2 className="truncate text-base font-bold">{profile.user.firstName} {profile.user.lastName}</h2>
                 <p className="truncate text-sm opacity-70">{user ? roleLabels[user.role] : ''}{profile.user.position ? `, ${profile.user.position}` : ''}</p>
