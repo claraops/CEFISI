@@ -111,6 +111,10 @@ Les tests Vitest tournent en environnement node (`src/**/*.test.ts`) : on teste 
 
 `ContactForm` envoie `POST /api/contact-messages` (envoi en cours, erreur explicite, message dédié au 429). `pages/admin/MessagesAdminPage.tsx` (admin et intranet enseignant) liste avec onglets de statut, recherche et pagination, ouvre le message (marqué lu), archive, remet non lu, supprime avec confirmation, et répond par e-mail. Le badge de non lus de `AdminLayout` vient de `lib/messages.ts` (`useUnreadCount`) et se met à jour à chaque changement. Le tableau de bord lit encore le faux store (Lot 7).
 
+### Utilisateurs et profil
+
+`pages/admin/UsersAdminPage.tsx` : tableau daisyUI avec filtre par rôle, recherche, pagination, activation par interrupteur, création et modification en fenêtre, inscriptions d'un étudiant à une rentrée (la liste des rôles proposés exclut Super administrateur pour un admin). `pages/admin/ProfilePage.tsx` (`/admin/profil`, `/intranet/profil`, lien dans la barre latérale) modifie le profil via `PATCH /api/me` et met à jour l'identité affichée (`applyApiUser`).
+
 ## 10. Reste à brancher sur l'API
 
-Contenus, documents, utilisateurs, médias et configuration du site lisent encore le faux store (`lib/db`). Pour brancher une page : remplacer l'appel au store par `api.get` dans un `useEffect`, gérer chargement (skeleton), erreur et état vide comme dans `RolesAdminPage` ou `SecuritySettingsPage`, puis supprimer la partie correspondante du store et de `seed.ts`.
+Contenus, documents, médias et configuration du site lisent encore le faux store (`lib/db`). Pour brancher une page : remplacer l'appel au store par `api.get` dans un `useEffect`, gérer chargement (skeleton), erreur et état vide comme dans `RolesAdminPage` ou `SecuritySettingsPage`, puis supprimer la partie correspondante du store et de `seed.ts`.

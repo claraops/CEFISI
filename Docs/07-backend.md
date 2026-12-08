@@ -169,6 +169,10 @@ Sans profil, le back utilise H2 en mémoire : c'est le cas des tests et de la CI
 
 `ContactService` (envoi public avec champ piège, limiteur par IP `ContactRateLimiter`, liste blanche d'objets, administration), `ContactController` (public) et `AdminContactController` (TEACHER, ADMIN, SUPER_ADMIN). `server.forward-headers-strategy=native` fait lire l'adresse réelle du client derrière le nginx du front.
 
+### Package `user`
+
+`UserService` (liste, création sans mot de passe, modification avec garde-fous de rôle, profil), `EnrollmentService` (inscription avec capacité et rôle), `AdminUserController` (ADMIN, SUPER_ADMIN, et `PATCH /api/me` pour tout compte connecté). `AuthService` enregistre `last_login_at` à chaque connexion réussie.
+
 ## 8. Décisions encore ouvertes
 
 - Limitation de débit sur `forgot-password` : pas faite, à ajouter si l'envoi d'e-mails devient un risque.

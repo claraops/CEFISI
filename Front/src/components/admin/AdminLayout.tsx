@@ -168,7 +168,12 @@ function SidebarContent({
       </nav>
 
       <div className="flex flex-col gap-2.5 border-t border-white/10 pt-3">
-        <div className="flex items-center gap-2.5 rounded bg-white/5 p-2.5">
+        <Link
+          to={isIntranet ? '/intranet/profil' : '/admin/profil'}
+          onClick={onNavigate}
+          aria-label="Mon profil"
+          className="flex items-center gap-2.5 rounded bg-white/5 p-2.5 transition-colors hover:bg-white/10"
+        >
           <span className="inline-flex size-8 shrink-0 items-center justify-center rounded bg-white/15 text-[11px] font-semibold text-white">
             {initials(`${user.prenom} ${user.nom}`)}
           </span>
@@ -178,7 +183,7 @@ function SidebarContent({
             </p>
             <p className="truncate text-[11px] text-white/55">{roleLabels[user.role]}</p>
           </div>
-        </div>
+        </Link>
 
         <div className="flex items-center gap-1">
           <Link
