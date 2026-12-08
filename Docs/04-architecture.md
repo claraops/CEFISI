@@ -210,6 +210,8 @@ Deux routes publiques, sans connexion, identiques pour tous les rôles :
 - `GET /api/admin/users/{id}/enrollments`, `POST /api/admin/enrollments` (`userId`, `sessionId`), `DELETE /api/admin/enrollments/{userId}/{sessionId}` : seul un étudiant peut être inscrit, refus si doublon ou rentrée complète (409).
 - `PATCH /api/me` : prénom, nom, téléphone, poste du compte connecté ; l'identifiant vient de la session, rôle et e-mail ne sont pas modifiables ici.
 
+- `GET /api/me/profile` : identité, inscriptions (étudiant) ou formations animées (enseignant, via les dossiers qu'il a créés). `POST /api/me/password` : ancien mot de passe obligatoire, politique de mot de passe (12 caractères, minuscule, majuscule, chiffre), nouveau différent de l'ancien ; 5 erreurs en 15 minutes bloquent le changement (429). Historisé (`PASSWORD_CHANGED`, `PASSWORD_CHANGE_REFUSED`), jamais de mot de passe dans le journal.
+
 ### Contact et messages (F5, F18)
 
 - `POST /api/contact-messages` : publique. Corps `name`, `email`, `phone` (facultatif), `subject` (liste blanche des 5 objets du formulaire), `message` (20 à 4000 caractères), `consent` (doit valoir vrai, sinon 400) et `website` (champ piège : rempli, rien n'est enregistré mais la réponse reste 201). Statut, date et identifiant ne sont jamais pilotables. Limite de 5 messages par heure et par adresse IP (429 avec `Retry-After`, mémoire du serveur, perdue au redémarrage). Historisé sans le contenu ni l'identité de l'expéditeur.

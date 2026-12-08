@@ -75,7 +75,16 @@ export const toUserForm = (u: ApiUserAdmin): UserForm => ({
   active: u.active,
 })
 
+export type MyProfile = {
+  user: ApiUserAdmin
+  enrollments: ApiEnrollment[]
+  taughtTrainings: Array<{ id: number; slug: string; title: string }>
+}
+
 export const usersApi = {
+  myProfile: () => api.get<MyProfile>('/me/profile'),
+  changePassword: (currentPassword: string, newPassword: string) =>
+    api.post('/me/password', { currentPassword, newPassword }),
   list: (role: string | null, q: string, page: number) => {
     const params = new URLSearchParams({ page: String(page), size: '20' })
     if (role) params.set('role', role)

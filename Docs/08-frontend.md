@@ -115,6 +115,8 @@ Les tests Vitest tournent en environnement node (`src/**/*.test.ts`) : on teste 
 
 `pages/admin/UsersAdminPage.tsx` : tableau daisyUI avec filtre par rôle, recherche, pagination, activation par interrupteur, création et modification en fenêtre, inscriptions d'un étudiant à une rentrée (la liste des rôles proposés exclut Super administrateur pour un admin). `pages/admin/ProfilePage.tsx` (`/admin/profil`, `/intranet/profil`, lien dans la barre latérale) modifie le profil via `PATCH /api/me` et met à jour l'identité affichée (`applyApiUser`).
 
+`ProfilePage` affiche la carte d'identité, les inscriptions (étudiant) ou les formations animées (enseignant), le formulaire d'informations et le changement de mot de passe avec confirmation et règles visibles.
+
 ## 10. Reste à brancher sur l'API
 
 Contenus, documents, médias et configuration du site lisent encore le faux store (`lib/db`). Pour brancher une page : remplacer l'appel au store par `api.get` dans un `useEffect`, gérer chargement (skeleton), erreur et état vide comme dans `RolesAdminPage` ou `SecuritySettingsPage`, puis supprimer la partie correspondante du store et de `seed.ts`.

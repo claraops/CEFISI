@@ -51,6 +51,8 @@ export const actionLabels: Record<string, string> = {
   CONTACT_MESSAGE_DELETED: 'Message de contact supprimé',
   USER_CREATED: 'Compte créé',
   USER_UPDATED: 'Compte modifié',
+  PASSWORD_CHANGED: 'Mot de passe modifié',
+  PASSWORD_CHANGE_REFUSED: 'Changement de mot de passe refusé',
   PROFILE_UPDATED: 'Profil modifié',
   ENROLLMENT_CREATED: 'Inscription ajoutée',
   ENROLLMENT_DELETED: 'Inscription retirée',
