@@ -2,7 +2,7 @@
 export type ApiSetting = {
   key: string
   group: string
-  type: 'INT' | 'URL' | 'FIGURES'
+  type: 'INT' | 'URL' | 'FIGURES' | 'PARTNERS'
   value: string
   defaultValue: string
   min: number | null
@@ -32,6 +32,18 @@ export function parseFigures(json: string): KeyFigure[] {
   }
 }
 
+export const MAX_PARTNERS = 12
+export type PartnerEntry = { name: string; logo: string }
+
+export function parsePartners(json: string): PartnerEntry[] {
+  try {
+    const parsed: unknown = JSON.parse(json)
+    return Array.isArray(parsed) ? (parsed as PartnerEntry[]) : []
+  } catch {
+    return []
+  }
+}
+
 export function validateSetting(setting: ApiSetting, value: string): string | null {
   const text = value.trim()
   if (setting.type === 'INT') {
@@ -56,6 +68,17 @@ export function validateSetting(setting: ApiSetting, value: string): string | nu
     } catch {
       return 'Saisissez un lien valide commençant par https://.'
     }
+  }
+  if (setting.type === 'PARTNERS') {
+    const partners = parsePartners(text)
+    if (partners.length === 0 || partners.length > MAX_PARTNERS) {
+      return `Ajoutez entre 1 et ${MAX_PARTNERS} partenaires.`
+    }
+    return partners.every(
+      (p) => p.name.trim() && /^([A-Za-z][A-Za-z0-9]*|https:\/\/\S+)$/.test(p.logo.trim()),
+    )
+      ? null
+      : 'Chaque partenaire a un nom et un logo (clé d’image ou URL https).'
   }
   const figures = parseFigures(text)
   if (figures.length === 0 || figures.length > MAX_KEY_FIGURES) {

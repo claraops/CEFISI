@@ -9,12 +9,16 @@ import {
   Save,
   ShieldAlert,
   Trash2,
+  Handshake,
   TrendingUp,
   Unlock,
 } from 'lucide-react'
 import { api, ApiError } from '@/lib/api'
 import {
   MAX_KEY_FIGURES,
+  MAX_PARTNERS,
+  parsePartners,
+  type PartnerEntry,
   changedKeys,
   parseFigures,
   validateSetting,
@@ -210,6 +214,11 @@ export function SecuritySettingsPage() {
     set('site.key-figures', JSON.stringify(next))
   }
 
+  const partners: PartnerEntry[] = parsePartners(draft['site.partners'] ?? '[]')
+  function setPartners(next: PartnerEntry[]) {
+    set('site.partners', JSON.stringify(next))
+  }
+
   return (
     <div className="flex flex-col gap-6">
       <AdminPageHeader
@@ -350,6 +359,65 @@ export function SecuritySettingsPage() {
               </div>
             </Panel>
           </div>
+
+          <Panel
+            title="Partenaires"
+            description={`Logos affichés sur l’accueil, ${MAX_PARTNERS} au maximum. Logo : une clé d’image (franceTravail, regionIleDeFrance, afmTelethon, yogosha) ou une URL https.`}
+            actions={<Handshake className="size-4 text-primary" aria-hidden="true" />}
+          >
+            <div className="flex flex-col gap-4">
+              {partners.map((partner, index) => (
+                <fieldset
+                  key={index}
+                  className="grid gap-2 rounded border border-brand-line p-3 sm:grid-cols-2"
+                >
+                  <legend className="px-1 text-[11px] font-medium text-brand-muted">
+                    Partenaire {index + 1}
+                  </legend>
+                  {(['name', 'logo'] as const).map((field) => (
+                    <input
+                      key={field}
+                      aria-label={`Partenaire ${index + 1}, ${field === 'name' ? 'nom' : 'logo'}`}
+                      placeholder={field === 'name' ? 'Nom' : 'Logo'}
+                      value={partner[field]}
+                      onChange={(event) =>
+                        setPartners(
+                          partners.map((item, i) =>
+                            i === index ? { ...item, [field]: event.target.value } : item,
+                          ),
+                        )
+                      }
+                      className={fieldClassName}
+                    />
+                  ))}
+                  <Button
+                    variant="secondary"
+                    size="sm"
+                    className="w-fit"
+                    onClick={() => setPartners(partners.filter((_, i) => i !== index))}
+                  >
+                    <Trash2 className="size-4" aria-hidden="true" />
+                    Retirer
+                  </Button>
+                </fieldset>
+              ))}
+              {errors['site.partners'] ? (
+                <p role="alert" className="text-[11px] font-medium text-error">
+                  {errors['site.partners']}
+                </p>
+              ) : null}
+              <Button
+                variant="secondary"
+                size="sm"
+                className="w-fit"
+                disabled={partners.length >= MAX_PARTNERS}
+                onClick={() => setPartners([...partners, { name: '', logo: '' }])}
+              >
+                <Plus className="size-4" aria-hidden="true" />
+                Ajouter un partenaire
+              </Button>
+            </div>
+          </Panel>
 
           <Panel
             title="Comptes bloqués"

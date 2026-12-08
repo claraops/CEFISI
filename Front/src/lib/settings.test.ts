@@ -41,3 +41,28 @@ describe('validation des réglages', () => {
     expect(changedKeys([int], { 'login.max-failures': ' 5 ' })).toEqual([])
   })
 })
+
+describe('partenaires', () => {
+  const setting = {
+    key: 'site.partners',
+    type: 'PARTNERS',
+    value: '',
+    min: null,
+    max: null,
+  } as never
+
+  it('accepte une clé d’image ou une URL https', () => {
+    expect(
+      validateSetting(
+        setting,
+        '[{"name":"A","logo":"franceTravail"},{"name":"B","logo":"https://x.fr/b.png"}]',
+      ),
+    ).toBeNull()
+  })
+
+  it('refuse un logo non sûr, un nom vide ou une liste vide', () => {
+    expect(validateSetting(setting, '[{"name":"A","logo":"http://x.fr/b.png"}]')).not.toBeNull()
+    expect(validateSetting(setting, '[{"name":" ","logo":"yogosha"}]')).not.toBeNull()
+    expect(validateSetting(setting, '[]')).not.toBeNull()
+  })
+})
