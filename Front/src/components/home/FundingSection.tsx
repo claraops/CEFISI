@@ -50,7 +50,10 @@ export function FundingSection() {
             <ul className="mt-5 flex flex-col gap-4">
               {funding.recognition.map((item) => (
                 <li key={item} className="flex gap-3 text-sm leading-6 text-brand-muted">
-                  <span aria-hidden="true" className="mt-2 size-1.5 shrink-0 rounded-sm bg-primary" />
+                  <span
+                    aria-hidden="true"
+                    className="mt-2 size-1.5 shrink-0 rounded-sm bg-primary"
+                  />
                   <span>{item}</span>
                 </li>
               ))}

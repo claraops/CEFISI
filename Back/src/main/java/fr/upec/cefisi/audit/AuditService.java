@@ -18,6 +18,11 @@ public class AuditService {
 		record(action, targetType, targetId, detail, null, null);
 	}
 
+	/** For events with no authenticated user yet (login, password reset): the actor is given explicitly. */
+	public void recordAs(String actor, String action, String targetType, String targetId, String detail) {
+		repository.save(new AuditLog(actor, action, targetType, targetId, detail, null, null));
+	}
+
 	/** Same, with the value before and after the change so the history can show a comparison. */
 	public void record(String action, String targetType, String targetId, String detail, String before, String after) {
 		Authentication authentication = SecurityContextHolder.getContext().getAuthentication();

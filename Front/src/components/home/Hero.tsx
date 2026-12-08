@@ -2,7 +2,10 @@ import { CalendarDays } from 'lucide-react'
 import { Link } from 'react-router-dom'
 import { assets } from '@/config/assets'
 import { env } from '@/config/env'
-import { usePublishedFormations, usePublishedSessions } from '@/lib/content'
+import { api } from '@/lib/api'
+import { sessionStatusLabel, type ApiNextSession } from '@/lib/home'
+import { usePublicSettings } from '@/lib/publicSettings'
+import { useAsync } from '@/lib/useAsync'
 import { ButtonLink } from '@/components/ui/Button'
 import { Container } from '@/components/ui/Container'
 
@@ -18,17 +21,7 @@ function sessionDateParts(iso: string) {
   }
 }
 
-function availabilityLabel(statut: string, remaining: number) {
-  if (statut === 'complete') {
-    return 'Complet'
-  }
-
-  if (statut === 'bientot') {
-    return 'Liste d’attente'
-  }
-
-  return `${remaining} ${remaining > 1 ? 'places restantes' : 'place restante'}`
-}
+const loadNextSessions = () => api.get<ApiNextSession[]>('/sessions/next?limit=3')
 
 const heroFacts = [
   { label: 'Certification', value: 'RNCP 6 et 7' },
@@ -38,9 +31,10 @@ const heroFacts = [
 ]
 
 export function Hero() {
-  const formations = usePublishedFormations()
-  const sessions = usePublishedSessions()
-  const nextSessions = sessions.slice(0, 3)
+  const sessions = useAsync(loadNextSessions)
+  const settings = usePublicSettings()
+  const applicationUrl = settings.data?.applicationUrl || env.candidatureUrl
+  const nextSessions = sessions.data ?? []
 
   return (
     <section id="accueil" className="relative isolate overflow-hidden bg-ink text-white">
@@ -74,7 +68,7 @@ export function Hero() {
           </div>
 
           <div className="flex flex-col gap-3 sm:flex-row sm:items-center">
-            <ButtonLink href={env.candidatureUrl} variant="light" size="lg" className="min-w-48">
+            <ButtonLink href={applicationUrl} variant="light" size="lg" className="min-w-48">
               Candidater
             </ButtonLink>
             <ButtonLink to="/formations" variant="inverse" size="lg">
@@ -111,21 +105,47 @@ export function Hero() {
               </Link>
             </div>
 
-            {nextSessions.length > 0 ? (
+            {sessions.status === 'loading' ? (
+              <div
+                className="flex flex-1 flex-col gap-3 px-5 py-4"
+                role="status"
+                aria-label="Chargement des rentrées"
+              >
+                {Array.from({ length: 3 }).map((_, index) => (
+                  <div key={index} className="skeleton h-14 w-full" />
+                ))}
+              </div>
+            ) : null}
+
+            {sessions.status === 'error' ? (
+              <div
+                role="alert"
+                className="flex flex-1 flex-col items-start gap-2 px-5 py-6 text-sm text-brand-muted"
+              >
+                <p>Les prochaines rentrées sont momentanément indisponibles.</p>
+                <button
+                  type="button"
+                  onClick={sessions.retry}
+                  className="text-xs font-semibold text-primary hover:underline"
+                >
+                  Réessayer
+                </button>
+              </div>
+            ) : null}
+
+            {sessions.status === 'ready' && nextSessions.length > 0 ? (
               <ul className="flex flex-1 flex-col divide-y divide-brand-line">
                 {nextSessions.map((session) => {
-                  const formation = formations.find((item) => item.slug === session.formationSlug)
-                  const remaining = Math.max(0, session.places - session.inscrits)
-                  const dateParts = sessionDateParts(session.date)
+                  const dateParts = sessionDateParts(session.startDate)
 
                   return (
                     <li key={session.id} className="flex-1">
                       <Link
-                        to={formation ? `/formations/${formation.slug}` : '/formations'}
+                        to={`/formations/${session.training.slug}`}
                         className="group flex h-full items-center gap-4 px-5 py-4 transition-colors hover:bg-brand-surface"
                       >
                         <time
-                          dateTime={session.date}
+                          dateTime={session.startDate}
                           className="flex w-14 shrink-0 flex-col items-center rounded border border-brand-line bg-brand-surface py-2 text-center transition-colors group-hover:border-white group-hover:bg-white"
                         >
                           <span className="text-lg leading-none font-bold text-ink">
@@ -137,10 +157,11 @@ export function Hero() {
                         </time>
                         <span className="min-w-0 flex-1">
                           <span className="block text-sm font-semibold text-ink transition-colors group-hover:text-primary">
-                            {formation?.shortTitle ?? session.label}
+                            {session.training.title}
                           </span>
                           <span className="mt-0.5 block text-xs text-brand-muted">
-                            {session.mode}, {availabilityLabel(session.statut, remaining)}
+                            {session.location ?? 'Lieu à préciser'},{' '}
+                            {sessionStatusLabel(session.status)}
                           </span>
                         </span>
                       </Link>
@@ -148,12 +169,14 @@ export function Hero() {
                   )
                 })}
               </ul>
-            ) : (
+            ) : null}
+
+            {sessions.status === 'ready' && nextSessions.length === 0 ? (
               <p className="flex-1 px-5 py-6 text-sm leading-6 text-brand-muted">
-                Le calendrier des prochaines rentrées est en cours de mise à jour. Contactez
-                l’équipe pour connaître les dates d’ouverture.
+                Aucune rentrée n’est programmée pour le moment. Contactez l’équipe pour connaître
+                les prochaines dates d’ouverture.
               </p>
-            )}
+            ) : null}
 
             <div className="border-t border-brand-line bg-brand-surface px-5 py-3.5">
               <p className="text-xs leading-5 text-brand-muted">

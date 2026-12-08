@@ -62,6 +62,8 @@ public class PasswordResetService {
 		random.nextBytes(bytes);
 		String token = Base64.getUrlEncoder().withoutPadding().encodeToString(bytes);
 		tokens.save(new PasswordResetToken(hash(token), now.plusHours(TOKEN_LIFETIME_HOURS), user));
+		audit.recordAs(String.valueOf(user.getId()), "PASSWORD_RESET_REQUESTED", "user", String.valueOf(user.getId()),
+				user.getUsername());
 		mailer.sendResetLink(user, publicUrl + "/admin/reinitialiser-mot-de-passe?token=" + token);
 	}
 
@@ -78,7 +80,7 @@ public class PasswordResetService {
 		stored.markUsed(now);
 		// a successful reset also lifts a lockout: the owner proved access to the mailbox
 		logs.save(new LoginLog("reset", now, LoginLog.UNLOCK, false, user));
-		audit.record("PASSWORD_RESET", "user", String.valueOf(user.getId()), user.getUsername());
+		audit.recordAs(String.valueOf(user.getId()), "PASSWORD_RESET", "user", String.valueOf(user.getId()), user.getUsername());
 	}
 
 	static boolean isStrong(String password) {

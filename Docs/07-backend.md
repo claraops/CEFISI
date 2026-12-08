@@ -53,7 +53,8 @@ Chaque dossier contient ses `XxxController`, `XxxService`, `XxxRepository`, l'en
 | `common` | `SecurityConfig`, `CsrfCookieFilter`, `JsonErrorHandlers`, `GlobalExceptionHandler`, `ApiError`, `MethodSecurityConfig` | Chaîne de sécurité, erreurs JSON uniques (401, 403, 400, 429), `@PreAuthorize` activé |
 | `auth` | `AuthController`, `AuthService`, `JwtService`, `PasswordResetService`, `ResetMailer`, `BootstrapAdminRunner`, `LoginLog` | Connexion, blocage, reset du mot de passe, création du premier super admin |
 | `role` | `RoleController`, `RoleService`, `Role`, `Permission` | Matrice des droits ; seul le super admin modifie, le rôle `SUPER_ADMIN` est verrouillé |
-| `setting` | `SettingController`, `SettingService`, `SettingDefinition`, `KeyFigures` | Réglages : défaut dans `application.properties`, surcharge dans la table `setting`, validation par clé |
+| `setting` | `SettingController`, `PublicSettingsController`, `SettingService`, `SettingDefinition`, `KeyFigures`, `Partners` | Réglages : défaut dans `application.properties`, surcharge dans la table `setting`, validation par clé |
+| `training` | `SessionController`, `SessionService`, `Training`, `TrainingSession` | Rentrées à venir de l'accueil (`GET /api/sessions/next`, public). Le catalogue des formations arrivera avec son ticket |
 | `audit` | `AuditService` | `audit.record(action, type, id, détail)` à appeler pour toute action sensible |
 
 ### Ajouter une route (marche à suivre)
@@ -117,7 +118,7 @@ Le job `back` de `.github/workflows/ci.yml` s'exécute à chaque push et pull re
 
 ## 7. Base de données
 
-Le docker PostgreSQL est dans `Database/`. Les scripts de `Database/init/` s'exécutent dans l'ordre à la création du volume : `01-schema.sql` (12 tables, clés auto-générées, valeurs par défaut), `02-indexes.sql` (index des clés étrangères), `03-seed.sql` (les 4 rôles).
+Le docker PostgreSQL est dans `Database/`. Les scripts de `Database/init/` s'exécutent dans l'ordre à la création du volume : `01-schema.sql` (12 tables, clés auto-générées, valeurs par défaut), `02-indexes.sql` (index des clés étrangères), `03-seed.sql` (les 4 rôles, les droits, trois formations et deux rentrées d'exemple).
 
 Le schéma de base (fourni par Edmilson, en français) a été repris en anglais, comme le reste du code : tables en `snake_case`, clés `id_<entité>`.
 
@@ -125,7 +126,7 @@ Le schéma de base (fourni par Edmilson, en français) a été repris en anglais
 |---|---|
 | `role` | les 4 rôles (`SUPER_ADMIN`, `ADMIN`, `TEACHER`, `STUDENT`) |
 | `app_user` | comptes (`user` est un mot réservé de PostgreSQL) |
-| `training`, `training_session` | formations et sessions de recrutement |
+| `training`, `training_session` | formations (avec `slug`, utilisé dans les liens `/formations/:slug`) et sessions de recrutement (`OPEN`, `WAITLIST`, `FULL`) |
 | `enrollment` | inscriptions d'un utilisateur à une session |
 | `folder`, `document` | dossiers (hiérarchiques) et documents PDF de l'intranet |
 | `page` | pages éditables du site |

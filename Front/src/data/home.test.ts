@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { formations } from './formations'
-import { footerColumns, keyStats, modules, navigation, sessions } from './home'
+import { footerColumns, modules, navigation, sessions } from './home'
 
 describe('mocks de la page d’accueil', () => {
   it('expose une navigation complète et sans doublon', () => {
@@ -25,8 +25,7 @@ describe('mocks de la page d’accueil', () => {
     linkedSlugs.forEach((slug) => expect(slugs.has(slug ?? '')).toBe(true))
   })
 
-  it('conserve les chiffres clés et les modules de la maquette', () => {
-    expect(keyStats).toHaveLength(4)
+  it('conserve les modules de la maquette', () => {
     expect(modules).toHaveLength(6)
   })
 

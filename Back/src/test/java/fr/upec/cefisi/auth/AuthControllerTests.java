@@ -55,6 +55,8 @@ class AuthControllerTests {
 	@Autowired
 	private PasswordEncoder encoder;
 	@Autowired
+	private fr.upec.cefisi.audit.AuditLogRepository auditLogs;
+	@Autowired
 	private JwtEncoder jwtEncoder;
 	@Autowired
 	private fr.upec.cefisi.setting.SettingRepository settingRepository;
@@ -115,6 +117,24 @@ class AuthControllerTests {
 		String setCookie = result.getResponse().getHeader(HttpHeaders.SET_COOKIE);
 		assertTrue(setCookie.contains("SameSite=Strict"));
 		assertTrue(setCookie.contains("Path=/api"));
+	}
+
+	private java.util.List<String> auditActions() {
+		return auditLogs.findAll().stream().map(fr.upec.cefisi.audit.AuditLog::getAction).toList();
+	}
+
+	@Test
+	void loginsAreAuditedWithoutAnyPassword() throws Exception {
+		login("root", PASSWORD);
+		login("root", "wrong-password");
+		login("nobody", PASSWORD);
+
+		org.junit.jupiter.api.Assertions.assertEquals(java.util.List.of("LOGIN_SUCCEEDED", "LOGIN_FAILED", "LOGIN_FAILED"),
+				auditActions());
+		auditLogs.findAll().forEach(entry -> {
+			assertFalse(String.valueOf(entry.getDetail()).contains(PASSWORD));
+			assertFalse(String.valueOf(entry.getDetail()).contains("wrong-password"));
+		});
 	}
 
 	@Test

@@ -22,6 +22,7 @@ public class SettingService {
 			SettingDefinition.url("site.application-url", "links"),
 			SettingDefinition.url("site.info-meeting-url", "links"),
 			new SettingDefinition("site.key-figures", "figures", SettingDefinition.Type.FIGURES, 0, 0),
+			new SettingDefinition("site.partners", "figures", SettingDefinition.Type.PARTNERS, 0, 0),
 			SettingDefinition.integer("login.max-failures", "security", 1, 20),
 			SettingDefinition.integer("login.failure-window-minutes", "security", 1, 1440),
 			SettingDefinition.integer("login.lockout-minutes", "security", 1, 1440),
@@ -49,6 +50,17 @@ public class SettingService {
 				return defaultValue;
 			}
 		}).orElse(defaultValue);
+	}
+
+	/** Whitelist read by the public home page: never the login or upload settings. */
+	@Transactional(readOnly = true)
+	public SettingDtos.PublicSettingsDto publicSettings() {
+		return new SettingDtos.PublicSettingsDto(valueOf("site.application-url"), valueOf("site.info-meeting-url"),
+				KeyFigures.parse(valueOf("site.key-figures")), Partners.parse(valueOf("site.partners")));
+	}
+
+	private String valueOf(String key) {
+		return repository.findById(key).map(Setting::getValue).orElse(environment.getProperty(key, ""));
 	}
 
 	@Transactional(readOnly = true)

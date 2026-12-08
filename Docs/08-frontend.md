@@ -64,6 +64,12 @@ Puis ajouter l'entrée de menu dans `components/admin/AdminLayout.tsx` pour les 
 
 `/admin/parametres` (« Configuration du site ») utilise encore le faux store local : identité, coordonnées, carte, bandeau, maintenance.
 
+La même page édite aussi les chiffres clés et les partenaires de l'accueil (`site.key-figures`, `site.partners`). Un partenaire est un nom et un logo : clé d'image du front (`franceTravail`, `regionIleDeFrance`, `afmTelethon`, `yogosha`, voir `config/assets.ts`) ou URL https.
+
+### Page d'accueil
+
+`HomePage` lit deux routes publiques : `GET /api/sessions/next` (`SessionsTable` et la carte du `Hero`, via `lib/useAsync.ts`) et `GET /api/settings/public` (`lib/publicSettings.ts`, une seule requête partagée par `StatsSection`, `PartnersSection`, `Hero`, `InfoMeetingSection` et la FAQ). Chaque section a un skeleton, une erreur avec « Réessayer » et un état vide. Les types et les helpers (`sessionStatusLabel`, `partnerLogos`) sont dans `lib/home.ts`. Restent statiques : financement, modules, labels Qualiopi et Datadock, présentation. Les rentrées ne sont éditables que par la base tant que le back-office Formations et sessions (F16) n'existe pas.
+
 ## 6. Historique des modifications
 
 `/admin/historique` (admin et super admin) : `JournalAdminPage` lit `GET /api/admin/audit-logs` avec filtres (acteur, type d'élément, dates), pagination de 20 et détail en fenêtre avec comparaison avant, après et différences (`lib/audit.ts`). Les libellés des actions et des types sont dans `lib/audit.ts` : ajouter une ligne quand un nouveau service du back appelle `AuditService.record`. Le journal est en lecture seule (pas d'export ni de purge).
@@ -87,4 +93,4 @@ Les tests Vitest tournent en environnement node (`src/**/*.test.ts`) : on teste 
 
 ## 9. Reste à brancher sur l'API
 
-Contenus, formations, documents, messages, utilisateurs, équipe, médias et configuration du site lisent encore le faux store (`lib/db`). Pour brancher une page : remplacer l'appel au store par `api.get` dans un `useEffect`, gérer chargement (skeleton), erreur et état vide comme dans `RolesAdminPage` ou `SecuritySettingsPage`, puis supprimer la partie correspondante du store et de `seed.ts`.
+Formations (catalogue et fiches), contenus, documents, messages, utilisateurs, équipe, médias et configuration du site lisent encore le faux store (`lib/db`). Pour brancher une page : remplacer l'appel au store par `api.get` dans un `useEffect`, gérer chargement (skeleton), erreur et état vide comme dans `RolesAdminPage` ou `SecuritySettingsPage`, puis supprimer la partie correspondante du store et de `seed.ts`.

@@ -112,29 +112,6 @@ export const sessions: TrainingSession[] = [
   },
 ]
 
-export const keyStats: KeyStat[] = [
-  {
-    label: "Taux de réussite et d'insertion à 6 mois",
-    value: '95 %',
-    detail: 'Promotion 2021',
-  },
-  {
-    label: "Taux de réussite et d'insertion à 6 mois",
-    value: '79 %',
-    detail: 'Promotion 2022',
-  },
-  {
-    label: 'Salaire moyen après la formation',
-    value: '38 k€',
-    detail: 'Moyenne observée',
-  },
-  {
-    label: 'Durée du parcours',
-    value: '3 + 6 mois',
-    detail: '3 mois en centre, 6 mois en entreprise',
-  },
-]
-
 export const modules: TrainingModule[] = [
   { id: 'cadrage', title: 'Recueil et cadrage du besoin', duration: '4 jours' },
   { id: 'recette', title: "Test et recette d'application", duration: '6 jours' },
@@ -142,13 +119,6 @@ export const modules: TrainingModule[] = [
   { id: 'transformation', title: 'Transformation numérique', duration: '3 jours' },
   { id: 'sql', title: 'Bases de données et SQL', duration: '6 jours' },
   { id: 'uml', title: 'UML', duration: '4 jours' },
-]
-
-export const partners: Partner[] = [
-  { name: 'France Travail', src: assets.franceTravail, width: 80, height: 80 },
-  { name: 'Région Île-de-France', src: assets.regionIleDeFrance, width: 170, height: 62 },
-  { name: 'AFM Téléthon', src: assets.afmTelethon, width: 240, height: 43 },
-  { name: 'Yogosha', src: assets.yogosha, width: 190, height: 54 },
 ]
 
 export const certificationLabels: LabelLogo[] = [

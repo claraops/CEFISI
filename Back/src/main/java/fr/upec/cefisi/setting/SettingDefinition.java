@@ -7,7 +7,7 @@ import java.util.Optional;
 public record SettingDefinition(String key, String group, Type type, int min, int max) {
 
 	public enum Type {
-		INT, URL, FIGURES
+		INT, URL, FIGURES, PARTNERS
 	}
 
 	public static SettingDefinition integer(String key, String group, int min, int max) {
@@ -25,6 +25,7 @@ public record SettingDefinition(String key, String group, Type type, int min, in
 			case INT -> validateInt(text, uploadCeilingMb);
 			case URL -> validateUrl(text);
 			case FIGURES -> KeyFigures.validate(text);
+			case PARTNERS -> Partners.validate(text);
 		};
 	}
 
