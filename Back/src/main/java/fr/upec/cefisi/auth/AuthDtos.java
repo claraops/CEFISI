@@ -1,5 +1,6 @@
 package fr.upec.cefisi.auth;
 
+import jakarta.validation.constraints.Email;
 import jakarta.validation.constraints.NotBlank;
 
 public final class AuthDtos {
@@ -8,6 +9,12 @@ public final class AuthDtos {
 	}
 
 	public record LoginRequest(@NotBlank String identifier, @NotBlank String password) {
+	}
+
+	public record ForgotPasswordRequest(@NotBlank @Email String email) {
+	}
+
+	public record ResetPasswordRequest(@NotBlank String token, @NotBlank String password) {
 	}
 
 	public record UserDto(Integer id, String username, String firstName, String lastName, String email, String role) {

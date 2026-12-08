@@ -91,6 +91,10 @@ public class AppUser {
 		this.active = active;
 	}
 
+	public void setPasswordHash(String passwordHash) {
+		this.passwordHash = passwordHash;
+	}
+
 	public Role getRole() {
 		return role;
 	}
