@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import { api, ApiError, SESSION_EXPIRED_EVENT } from '@/lib/api'
+import { api, ApiError, FORBIDDEN_EVENT, SERVER_ERROR_EVENT, SESSION_EXPIRED_EVENT } from '@/lib/api'
 
 type FetchCall = [string, RequestInit]
 
@@ -105,5 +105,24 @@ describe('client API (JWT en cookie HttpOnly + CSRF)', () => {
 
     expect(error).toBeInstanceOf(ApiError)
     expect((error as ApiError).status).toBe(0)
+  })
+
+  it('signale un 403 sur une lecture et un 5xx, mais pas un 403 sur une écriture', async () => {
+    const forbidden = vi.fn()
+    const serverError = vi.fn()
+    events.addEventListener(FORBIDDEN_EVENT, forbidden)
+    events.addEventListener(SERVER_ERROR_EVENT, serverError)
+
+    fetchMock.mockResolvedValueOnce(jsonResponse(403, { message: 'Access denied' }))
+    await api.get('/admin/roles').catch(() => undefined)
+    fetchMock.mockResolvedValueOnce(jsonResponse(403, { message: 'Access denied' }))
+    await api.put('/admin/roles/1/permissions', {}).catch(() => undefined)
+    fetchMock.mockResolvedValueOnce(jsonResponse(500, { message: 'Unexpected error' }))
+    await api.get('/me').catch(() => undefined)
+
+    expect(forbidden).toHaveBeenCalledTimes(1)
+    expect(serverError).toHaveBeenCalledTimes(1)
+    events.removeEventListener(FORBIDDEN_EVENT, forbidden)
+    events.removeEventListener(SERVER_ERROR_EVENT, serverError)
   })
 })
