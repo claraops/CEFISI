@@ -15,13 +15,13 @@ type BadgeProps = HTMLAttributes<HTMLSpanElement> & {
 }
 
 const variantClassNames: Record<BadgeVariant, string> = {
-  solid: 'bg-primary text-white',
-  outline: 'border border-brand-line bg-white text-brand-ink',
-  muted: 'bg-slate-100 text-slate-600',
-  accent: 'bg-sky-soft text-sky-deep',
-  success: 'bg-sky-soft text-sky-deep',
-  dark: 'bg-ink text-white',
-  inverse: 'border border-white/35 text-white',
+  solid: 'badge-primary',
+  outline: 'badge-outline',
+  muted: 'badge-soft',
+  accent: 'badge-info badge-soft',
+  success: 'badge-success badge-soft',
+  dark: 'badge-neutral',
+  inverse: 'badge-outline border-white/35 text-white',
 }
 
 export function Badge({ variant = 'solid', className = '', children, ...props }: BadgeProps) {
@@ -29,7 +29,7 @@ export function Badge({ variant = 'solid', className = '', children, ...props }:
     <span
       {...props}
       className={[
-        'inline-flex w-fit items-center gap-1 rounded px-2 py-0.5 text-[11px] leading-4 font-medium',
+        'badge badge-sm',
         variantClassNames[variant],
         className,
       ]

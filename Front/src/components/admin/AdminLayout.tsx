@@ -159,7 +159,7 @@ function SidebarContent({
             <span className="text-white/50">{item.icon}</span>
             <span className="flex-1">{item.label}</span>
             {item.badge ? (
-              <span className="inline-flex min-w-5 items-center justify-center rounded-full bg-red-600 px-1.5 py-0.5 text-[10px] font-bold text-white">
+              <span className="badge badge-error badge-sm">
                 {item.badge}
               </span>
             ) : null}
@@ -285,7 +285,7 @@ export function AdminLayout({ variant }: { variant: 'admin' | 'intranet' }) {
               {variant === 'admin' ? (
                 <Link
                   to="/admin/messages"
-                  className="relative inline-flex size-10 items-center justify-center rounded border border-brand-line text-brand-muted transition-colors hover:bg-slate-100 hover:text-ink"
+                  className="indicator inline-flex size-10 items-center justify-center rounded border border-brand-line text-brand-muted transition-colors hover:bg-slate-100 hover:text-ink"
                   aria-label={
                     unread > 0 ? `Messages, ${unread} non ${unread > 1 ? 'lus' : 'lu'}` : 'Messages'
                   }
@@ -293,7 +293,7 @@ export function AdminLayout({ variant }: { variant: 'admin' | 'intranet' }) {
                 >
                   <Inbox className="size-4" aria-hidden="true" />
                   {unread > 0 ? (
-                    <span className="absolute -top-1.5 -right-1.5 inline-flex h-5 min-w-5 items-center justify-center rounded-full bg-red-600 px-1 text-[10px] font-bold text-white ring-2 ring-white">
+                    <span className="indicator-item badge badge-error badge-xs">
                       {unread > 99 ? '99+' : unread}
                     </span>
                   ) : null}
