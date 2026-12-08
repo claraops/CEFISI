@@ -23,6 +23,7 @@ export type ApiUserAdmin = {
   position: string | null
   createdAt: string
   lastLoginAt: string | null
+  blocked: boolean
 }
 
 export type UserPage = {
@@ -85,14 +86,16 @@ export const usersApi = {
   myProfile: () => api.get<MyProfile>('/me/profile'),
   changePassword: (currentPassword: string, newPassword: string) =>
     api.post('/me/password', { currentPassword, newPassword }),
-  list: (role: string | null, q: string, page: number) => {
+  list: (role: string | null, q: string, page: number, blocked: boolean) => {
     const params = new URLSearchParams({ page: String(page), size: '20' })
     if (role) params.set('role', role)
+    if (blocked) params.set('blocked', 'true')
     if (q.trim()) params.set('q', q.trim())
     return api.get<UserPage>(`/admin/users?${params}`)
   },
   create: (f: UserForm) => api.post<ApiUserAdmin>('/admin/users', f),
   update: (id: number, f: UserForm) => api.put<ApiUserAdmin>(`/admin/users/${id}`, f),
+  unlock: (id: number) => api.post(`/admin/users/${id}/unlock`),
   enrollmentsOf: (id: number) => api.get<ApiEnrollment[]>(`/admin/users/${id}/enrollments`),
   enroll: (userId: number, sessionId: number) => api.post('/admin/enrollments', { userId, sessionId }),
   withdraw: (userId: number, sessionId: number) => api.delete(`/admin/enrollments/${userId}/${sessionId}`),

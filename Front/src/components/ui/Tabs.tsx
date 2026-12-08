@@ -31,7 +31,7 @@ export function Tabs({ items, ariaLabel }: TabsProps) {
       <div
         role="tablist"
         aria-label={ariaLabel}
-        className="scrollbar-none flex gap-1 overflow-x-auto rounded-md border border-brand-line bg-brand-surface p-1"
+        className="tabs tabs-box scrollbar-none flex-nowrap overflow-x-auto"
       >
         {items.map((item, index) => {
           const isActive = item.id === activeId
@@ -64,12 +64,7 @@ export function Tabs({ items, ariaLabel }: TabsProps) {
                   focusTab(items.length - 1)
                 }
               }}
-              className={[
-                'rounded px-3.5 py-2 text-sm font-semibold whitespace-nowrap transition-colors',
-                isActive
-                  ? 'bg-white text-primary shadow-soft'
-                  : 'text-brand-muted hover:bg-white/60 hover:text-ink',
-              ].join(' ')}
+              className={['tab whitespace-nowrap', isActive ? 'tab-active' : ''].join(' ')}
             >
               {item.label}
             </button>

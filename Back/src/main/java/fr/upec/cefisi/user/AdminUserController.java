@@ -38,8 +38,8 @@ public class AdminUserController {
 	@GetMapping("/api/admin/users")
 	@PreAuthorize("hasAnyRole('ADMIN', 'SUPER_ADMIN')")
 	public UserPageDto list(@RequestParam(required = false) String role, @RequestParam(required = false) String q,
-			@RequestParam(defaultValue = "0") int page, @RequestParam(defaultValue = "20") int size) {
-		return users.search(role, q, page, size);
+			@RequestParam(defaultValue = "false") boolean blocked, @RequestParam(defaultValue = "0") int page, @RequestParam(defaultValue = "20") int size) {
+		return users.search(role, q, blocked, page, size);
 	}
 
 	@PostMapping("/api/admin/users")

@@ -156,7 +156,7 @@ class UserAdminTests {
 		mockMvc.perform(withCsrf(post("/api/admin/enrollments").contentType(MediaType.APPLICATION_JSON).content("{\"userId\":" + admin.getId() + ",\"sessionId\":" + s.getId() + "}")).with(user(asAdmin, "ADMIN"))).andExpect(status().isConflict());
 		mockMvc.perform(get("/api/admin/users/" + student.getId() + "/enrollments").with(user(asAdmin, "ADMIN"))).andExpect(jsonPath("$.length()").value(1));
 		mockMvc.perform(withCsrf(delete("/api/admin/enrollments/" + student.getId() + "/" + s.getId())).with(user(asAdmin, "ADMIN"))).andExpect(status().isNoContent());
-		assertEquals(0, auditLogs.findAll().stream().filter(a -> a.getAction().equals("ENROLLMENT_DELETED")).count() - 1);
+		assertEquals(0, auditLogs.findAll().stream().filter(a -> a.getAction().equals("ENROLLMENT_WITHDRAWN")).count() - 1);
 	}
 
 	@Test
@@ -225,5 +225,32 @@ class UserAdminTests {
 		AppUser teacher = withPassword("teach", "TEACHER", "Ancien-Mdp-12345");
 		folders.save(new fr.upec.cefisi.training.Folder("Cours", t, teacher.getId(), java.time.LocalDateTime.now()));
 		mockMvc.perform(get("/api/me/profile").with(user(String.valueOf(teacher.getId()), "TEACHER"))).andExpect(jsonPath("$.taughtTrainings[0].slug").value("t-prof")).andExpect(jsonPath("$.enrollments.length()").value(0));
+	}
+
+	@Test
+	void anAdminCannotCreateOrEditAnotherAdminButASuperAdminCan() throws Exception {
+		AppUser other = withPassword("adm2", "ADMIN", "Ancien-Mdp-12345");
+		String asAdmin = String.valueOf(admin.getId());
+		mockMvc.perform(withCsrf(post("/api/admin/users").contentType(MediaType.APPLICATION_JSON).content(CREATE.replace("STUDENT", "ADMIN"))).with(user(asAdmin, "ADMIN"))).andExpect(status().isForbidden());
+		mockMvc.perform(withCsrf(put("/api/admin/users/" + other.getId()).contentType(MediaType.APPLICATION_JSON).content(update("ADMIN", false))).with(user(asAdmin, "ADMIN"))).andExpect(status().isForbidden());
+		mockMvc.perform(withCsrf(put("/api/admin/users/" + other.getId()).contentType(MediaType.APPLICATION_JSON).content(update("ADMIN", false))).with(user(String.valueOf(superAdmin.getId()), "SUPER_ADMIN"))).andExpect(status().isOk());
+	}
+
+	@Test
+	void withdrawnEnrollmentKeepsItsRowAndCanBeReactivated() throws Exception {
+		Training t = trainings.save(new Training("T", "t-wd", "RNCP 6"));
+		TrainingSession s = sessions.save(new TrainingSession(LocalDate.now().plusDays(10), null, "X", "OPEN", t));
+		String asAdmin = String.valueOf(admin.getId());
+		String body = "{\"userId\":" + student.getId() + ",\"sessionId\":" + s.getId() + "}";
+		mockMvc.perform(withCsrf(post("/api/admin/enrollments").contentType(MediaType.APPLICATION_JSON).content(body)).with(user(asAdmin, "ADMIN"))).andExpect(status().isCreated());
+		mockMvc.perform(withCsrf(delete("/api/admin/enrollments/" + student.getId() + "/" + s.getId())).with(user(asAdmin, "ADMIN"))).andExpect(status().isNoContent());
+		mockMvc.perform(get("/api/admin/users/" + student.getId() + "/enrollments").with(user(asAdmin, "ADMIN"))).andExpect(jsonPath("$.length()").value(0));
+		mockMvc.perform(withCsrf(post("/api/admin/enrollments").contentType(MediaType.APPLICATION_JSON).content(body)).with(user(asAdmin, "ADMIN"))).andExpect(status().isCreated());
+		mockMvc.perform(get("/api/admin/users/" + student.getId() + "/enrollments").with(user(asAdmin, "ADMIN"))).andExpect(jsonPath("$[0].status").value("ACTIVE"));
+	}
+
+	@Test
+	void blockedFilterReturnsOnlyLockedAccounts() throws Exception {
+		mockMvc.perform(get("/api/admin/users").param("blocked", "true").with(user(String.valueOf(admin.getId()), "ADMIN"))).andExpect(jsonPath("$.totalElements").value(0));
 	}
 }

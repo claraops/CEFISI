@@ -39,7 +39,7 @@ public class ContactMessage {
 	@Column(nullable = false)
 	private boolean consent;
 
-	/** NEW, READ or ARCHIVED. */
+	/** NEW, READ or HANDLED. */
 	@Column(nullable = false, length = 20)
 	private String status = "NEW";
 

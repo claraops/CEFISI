@@ -80,7 +80,7 @@ class ContactControllerTests {
 	@Test
 	void clientCannotChooseStatusOrDate() throws Exception {
 		mockMvc.perform(withCsrf(post("/api/contact-messages").with(ip("10.0.0.3")).contentType(MediaType.APPLICATION_JSON)
-				.content(BODY.replace("\"consent\":true", "\"consent\":true,\"status\":\"ARCHIVED\",\"sentAt\":\"2000-01-01T00:00:00\"")))).andExpect(status().isCreated());
+				.content(BODY.replace("\"consent\":true", "\"consent\":true,\"status\":\"HANDLED\",\"sentAt\":\"2000-01-01T00:00:00\"")))).andExpect(status().isCreated());
 		var m = messages.findAll().get(0);
 		assertEquals("NEW", m.getStatus());
 		assertTrue(m.getSentAt().getYear() > 2000);
@@ -133,8 +133,8 @@ class ContactControllerTests {
 	@WithMockUser(roles = "ADMIN")
 	void adminChangesStatusAndDeletesWithAudit() throws Exception {
 		int id = seed("Zoe");
-		mockMvc.perform(withCsrf(patch("/api/admin/contact-messages/" + id).contentType(MediaType.APPLICATION_JSON).content("{\"status\":\"ARCHIVED\"}")))
-				.andExpect(status().isOk()).andExpect(jsonPath("$.status").value("ARCHIVED"));
+		mockMvc.perform(withCsrf(patch("/api/admin/contact-messages/" + id).contentType(MediaType.APPLICATION_JSON).content("{\"status\":\"HANDLED\"}")))
+				.andExpect(status().isOk()).andExpect(jsonPath("$.status").value("HANDLED"));
 		mockMvc.perform(withCsrf(patch("/api/admin/contact-messages/" + id).contentType(MediaType.APPLICATION_JSON).content("{\"status\":\"BOGUS\"}")))
 				.andExpect(status().isBadRequest());
 		mockMvc.perform(withCsrf(delete("/api/admin/contact-messages/" + id))).andExpect(status().isNoContent());

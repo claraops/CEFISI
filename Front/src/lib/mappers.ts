@@ -13,12 +13,12 @@ export function sessionModeLabel(mode: string) {
   return sessionModeLabels[mode as SessionMode] ?? 'À préciser'
 }
 
-export type ContactStatus = 'NEW' | 'READ' | 'ARCHIVED'
+export type ContactStatus = 'NEW' | 'READ' | 'HANDLED'
 
 const contactStatusLabels: Record<ContactStatus, string> = {
   NEW: 'Nouveau',
   READ: 'Lu',
-  ARCHIVED: 'Archivé',
+  HANDLED: 'Traité',
 }
 
 export function contactStatusLabel(status: string) {
