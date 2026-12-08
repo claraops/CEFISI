@@ -111,6 +111,17 @@ public class AuthService {
 		audit.record("USER_UNLOCKED", "user", String.valueOf(user.getId()), user.getUsername());
 	}
 
+	/** Accounts locked now, with the IP of the failure that locked them (F10). */
+	@Transactional(readOnly = true)
+	public java.util.List<AuthDtos.BlockedLoginDto> blockedLogins() {
+		int lockoutMinutes = settings.getInt("login.lockout-minutes", defaultLockoutMinutes);
+		LocalDateTime now = LocalDateTime.now(clock);
+		return logs.currentlyBlocked(now.minusMinutes(lockoutMinutes)).stream()
+				.map(l -> new AuthDtos.BlockedLoginDto(l.getUser().getId(), l.getUser().getUsername(),
+						l.getIpAddress(), l.getLoggedAt(), l.getLoggedAt().plusMinutes(lockoutMinutes)))
+				.toList();
+	}
+
 	private static ResponseStatusException invalid() {
 		return new ResponseStatusException(HttpStatus.UNAUTHORIZED, INVALID_CREDENTIALS);
 	}

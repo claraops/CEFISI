@@ -83,6 +83,12 @@ public class AuthController {
 		return UserDto.of(user);
 	}
 
+	@GetMapping("/api/admin/security/blocked-logins")
+	@PreAuthorize("hasRole('SUPER_ADMIN')")
+	public java.util.List<AuthDtos.BlockedLoginDto> blockedLogins() {
+		return service.blockedLogins();
+	}
+
 	@PostMapping("/api/admin/users/{id}/unlock")
 	@PreAuthorize("hasAnyRole('ADMIN', 'SUPER_ADMIN')")
 	public ResponseEntity<Void> unlock(@PathVariable Integer id, HttpServletRequest http) {

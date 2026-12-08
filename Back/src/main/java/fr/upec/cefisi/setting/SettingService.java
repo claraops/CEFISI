@@ -1,15 +1,43 @@
 package fr.upec.cefisi.setting;
 
+import fr.upec.cefisi.audit.AuditService;
+import fr.upec.cefisi.setting.SettingDtos.SettingDto;
+import fr.upec.cefisi.setting.SettingDtos.SettingsDto;
+import org.springframework.beans.factory.annotation.Value;
+import org.springframework.core.env.Environment;
+import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+import org.springframework.web.server.ResponseStatusException;
 
-/** Reads a setting: the table value (editable without redeploy) overrides the default. */
+import java.util.List;
+import java.util.Map;
+import java.util.Optional;
+
+/** Reads settings: the table value (editable without redeploy) overrides the default from application.properties. */
 @Service
 public class SettingService {
 
-	private final SettingRepository repository;
+	static final List<SettingDefinition> DEFINITIONS = List.of(
+			SettingDefinition.url("site.application-url", "links"),
+			SettingDefinition.url("site.info-meeting-url", "links"),
+			new SettingDefinition("site.key-figures", "figures", SettingDefinition.Type.FIGURES, 0, 0),
+			SettingDefinition.integer("login.max-failures", "security", 1, 20),
+			SettingDefinition.integer("login.failure-window-minutes", "security", 1, 1440),
+			SettingDefinition.integer("login.lockout-minutes", "security", 1, 1440),
+			SettingDefinition.integer("upload.max-file-size-mb", "uploads", 1, 1024));
 
-	public SettingService(SettingRepository repository) {
+	private final SettingRepository repository;
+	private final AuditService audit;
+	private final Environment environment;
+	private final int uploadCeilingMb;
+
+	public SettingService(SettingRepository repository, AuditService audit, Environment environment,
+			@Value("${app.upload.ceiling-mb:25}") int uploadCeilingMb) {
 		this.repository = repository;
+		this.audit = audit;
+		this.environment = environment;
+		this.uploadCeilingMb = uploadCeilingMb;
 	}
 
 	public int getInt(String key, int defaultValue) {
@@ -21,5 +49,36 @@ public class SettingService {
 				return defaultValue;
 			}
 		}).orElse(defaultValue);
+	}
+
+	@Transactional(readOnly = true)
+	public SettingsDto list() {
+		Map<String, String> stored = new java.util.HashMap<>();
+		repository.findAll().forEach(s -> stored.put(s.getKey(), s.getValue()));
+		List<SettingDto> settings = DEFINITIONS.stream().map(d -> {
+			String defaultValue = environment.getProperty(d.key(), "");
+			boolean number = d.type() == SettingDefinition.Type.INT;
+			Integer max = !number ? null
+					: Integer.valueOf(d.key().equals("upload.max-file-size-mb") ? Math.min(d.max(), uploadCeilingMb) : d.max());
+			return new SettingDto(d.key(), d.group(), d.type().name(), stored.getOrDefault(d.key(), defaultValue),
+					defaultValue, number ? Integer.valueOf(d.min()) : null, max);
+		}).toList();
+		return new SettingsDto(settings, uploadCeilingMb);
+	}
+
+	@Transactional
+	public SettingDto update(String key, String value) {
+		SettingDefinition definition = DEFINITIONS.stream().filter(d -> d.key().equals(key)).findFirst()
+				.orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Unknown setting"));
+		Optional<String> error = definition.validate(value, uploadCeilingMb);
+		if (error.isPresent()) {
+			throw new ResponseStatusException(HttpStatus.BAD_REQUEST, error.get());
+		}
+		String clean = value.trim();
+		String previous = repository.findById(key).map(Setting::getValue)
+				.orElse(environment.getProperty(key, ""));
+		repository.save(new Setting(key, clean));
+		audit.record("SETTING_UPDATED", "setting", key, previous + " -> " + clean);
+		return list().settings().stream().filter(s -> s.key().equals(key)).findFirst().orElseThrow();
 	}
 }

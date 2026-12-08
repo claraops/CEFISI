@@ -3,12 +3,18 @@ package fr.upec.cefisi.auth;
 import jakarta.validation.constraints.Email;
 import jakarta.validation.constraints.NotBlank;
 
+import java.time.LocalDateTime;
+
 public final class AuthDtos {
 
 	private AuthDtos() {
 	}
 
 	public record LoginRequest(@NotBlank String identifier, @NotBlank String password) {
+	}
+
+	public record BlockedLoginDto(Integer userId, String username, String ipAddress, LocalDateTime blockedAt,
+			LocalDateTime blockedUntil) {
 	}
 
 	public record ForgotPasswordRequest(@NotBlank @Email String email) {
