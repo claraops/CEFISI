@@ -166,6 +166,8 @@ CREATE TABLE audit_log (
    target_type VARCHAR(50) NOT NULL,
    target_id VARCHAR(50) NOT NULL,
    detail TEXT,
+   before_value TEXT,
+   after_value TEXT,
    created_at TIMESTAMP NOT NULL DEFAULT now(),
    PRIMARY KEY (id_audit)
 );

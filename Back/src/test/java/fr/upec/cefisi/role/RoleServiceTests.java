@@ -73,7 +73,8 @@ class RoleServiceTests {
 
 		assertEquals(List.of("DOCUMENT_MANAGE_OWN"), result.permissions());
 		verify(roles).save(teacher);
-		verify(audit).record(anyString(), anyString(), anyString(), anyString());
+		verify(audit).record(anyString(), anyString(), anyString(), anyString(), org.mockito.ArgumentMatchers.eq("DOCUMENT_READ"),
+				org.mockito.ArgumentMatchers.eq("DOCUMENT_MANAGE_OWN"));
 	}
 
 	@Test
