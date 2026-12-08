@@ -33,6 +33,12 @@ public class AuditLog {
 	@Column(columnDefinition = "TEXT")
 	private String detail;
 
+	@Column(name = "before_value", columnDefinition = "TEXT")
+	private String beforeValue;
+
+	@Column(name = "after_value", columnDefinition = "TEXT")
+	private String afterValue;
+
 	@Column(name = "created_at", nullable = false)
 	private LocalDateTime createdAt = LocalDateTime.now();
 
@@ -45,6 +51,13 @@ public class AuditLog {
 		this.targetType = targetType;
 		this.targetId = targetId;
 		this.detail = detail;
+	}
+
+	public AuditLog(String actor, String action, String targetType, String targetId, String detail, String beforeValue,
+			String afterValue) {
+		this(actor, action, targetType, targetId, detail);
+		this.beforeValue = beforeValue;
+		this.afterValue = afterValue;
 	}
 
 	public Integer getId() {
@@ -69,6 +82,14 @@ public class AuditLog {
 
 	public String getDetail() {
 		return detail;
+	}
+
+	public String getBeforeValue() {
+		return beforeValue;
+	}
+
+	public String getAfterValue() {
+		return afterValue;
 	}
 
 	public LocalDateTime getCreatedAt() {

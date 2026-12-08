@@ -1,0 +1,90 @@
+# Front : guide de développement
+
+Application React 19, Vite, Tailwind 4 et daisyUI 5 (thème `cefisi`). Code en anglais, textes de l'interface en français. Alias d'import `@/` vers `src/`.
+
+## 1. Organisation
+
+```
+Front/src
+├── app/          routes (App.tsx) et gardes
+├── components/   ui (génériques), layout, admin, auth, home, formations, contact, site
+├── pages/        pages publiques ; pages/admin pour le back-office et l'intranet
+├── lib/
+│   ├── api.ts            client unique de l'API
+│   ├── auth/             session, rôles, mot de passe, erreurs
+│   ├── settings.ts       réglages (types et validation côté client)
+│   └── db/               faux store local (encore utilisé par les pages non branchées)
+├── config/       env.ts (variables VITE_*, publiques) et assets
+└── data/         contenus statiques du site public
+```
+
+## 2. Parler au back : `lib/api.ts`
+
+Tous les appels passent par `api.get`, `api.post`, `api.put` : jamais de `fetch` direct dans une page.
+
+- **Cookie HttpOnly** : le jeton JWT n'est jamais visible du JavaScript. Les requêtes partent avec `credentials: 'same-origin'` (le proxy Vite et nginx envoient `/api` vers le back sur la même origine).
+- **CSRF** : avant la première écriture, le client appelle `GET /api/auth/csrf`, lit le cookie `XSRF-TOKEN` et le renvoie dans `X-XSRF-TOKEN` sur chaque `POST`, `PUT`, `PATCH`, `DELETE`.
+- **Erreurs** : toute réponse non réussie lève une `ApiError` (`status`, `message`, `retryAfterSeconds`, `fields`). Serveur injoignable : `status` 0.
+- **Événements globaux** : un 401 émet `SESSION_EXPIRED_EVENT` (redirection vers « Session expirée »), un 403 sur une lecture émet `FORBIDDEN_EVENT` (page 403), un 5xx émet `SERVER_ERROR_EVENT` (page 500). `RouteErrorListener` fait les redirections. Une vérification silencieuse passe `{ quiet401: true }`.
+
+## 3. Session et rôles
+
+- `AuthProvider` (`lib/auth/AuthProvider.tsx`) charge la session au démarrage avec `GET /api/me`. `useAuth()` donne `user`, `ready`, `sessionExpired`, `login`, `logout`, `hasRole`.
+- Les rôles du back (`SUPER_ADMIN`, `ADMIN`, `TEACHER`, `STUDENT`) sont traduits en rôles du front (`super_admin`, `admin`, `enseignant`, `etudiant`) par `lib/auth/roles.ts`.
+- `RequireRole` (`lib/auth/RequireRole.tsx`) protège une route : skeleton pendant la vérification, redirection vers la connexion si pas connecté, vers `/session-expiree` si le jeton a expiré, vers `/403` si le rôle ne convient pas.
+- Ces gardes sont du confort : la sécurité est faite par le back à chaque requête.
+
+### Protéger une nouvelle page
+
+```tsx
+<Route
+  path="ma-page"
+  element={
+    <RequireRole roles={['super_admin', 'admin']}>
+      <MaPage />
+    </RequireRole>
+  }
+/>
+```
+
+Puis ajouter l'entrée de menu dans `components/admin/AdminLayout.tsx` pour les mêmes rôles, et vérifier que la route du back porte le même rôle.
+
+## 4. Écrans de compte
+
+| Route | Page | Rôle |
+| --- | --- | --- |
+| `/admin/login` | `LoginPage` | Mot de passe masquable, erreur, blocage avec décompte (`retryAfterSeconds`), retour vers la page demandée |
+| `/admin/mot-de-passe-oublie` | `ForgotPasswordPage` | Demande par e-mail ; même écran de confirmation que le compte existe ou non |
+| `/admin/reinitialiser-mot-de-passe?token=...` | `ResetPasswordPage` | Jauge de force (`lib/auth/password.ts`, même règle que le back), états lien expiré et succès |
+| `/403`, `/500`, `/session-expiree` | `ErrorPages` | Pages d'erreur ; la 404 est `NotFoundPage` |
+
+## 5. Paramètres et sécurité
+
+`/admin/securite` (super admin) : `SecuritySettingsPage` lit `GET /api/admin/settings` et enregistre chaque réglage modifié par `PUT /api/admin/settings/{key}`. La validation côté client (`lib/settings.ts`) reprend celle du back pour afficher l'erreur avant l'envoi ; le back reste la référence. La liste des comptes bloqués vient de `GET /api/admin/security/blocked-logins`, le déblocage de `POST /api/admin/users/{id}/unlock`.
+
+`/admin/parametres` (« Configuration du site ») utilise encore le faux store local : identité, coordonnées, carte, bandeau, maintenance.
+
+## 6. Historique des modifications
+
+`/admin/historique` (admin et super admin) : `JournalAdminPage` lit `GET /api/admin/audit-logs` avec filtres (acteur, type d'élément, dates), pagination de 20 et détail en fenêtre avec comparaison avant, après et différences (`lib/audit.ts`). Les libellés des actions et des types sont dans `lib/audit.ts` : ajouter une ligne quand un nouveau service du back appelle `AuditService.record`. Le journal est en lecture seule (pas d'export ni de purge).
+
+## 7. Règles d'interface
+
+- Mobile d'abord (375, 768, 1280 px), `flex-col` puis `sm:flex-row`.
+- Unités en `rem` ou classes Tailwind ; les valeurs arbitraires en pixels seulement pour les zones tactiles de 44 px ou les micro-tailles.
+- Chargement : skeleton qui reprend la mise en page cible. Erreur : message explicite avec action « Réessayer ». État vide : texte qui dit pourquoi. Action : retour visuel immédiat.
+- Classes daisyUI (`alert`, `btn`, `table`, `progress`, `skeleton`) avant tout CSS sur mesure.
+
+## 8. Tests et commandes (depuis `Front/`)
+
+```bash
+npm run dev        # Vite sur :5173, proxy /api vers http://localhost:8080
+npm run check      # typecheck + lint + tests + build
+npx vitest run src/lib/api.test.ts
+```
+
+Les tests Vitest tournent en environnement node (`src/**/*.test.ts`) : on teste la logique pure (client API, correspondance des rôles, règle de mot de passe, validation des réglages), pas les composants. La CI exécute typecheck, lint et build.
+
+## 9. Reste à brancher sur l'API
+
+Contenus, formations, documents, messages, utilisateurs, équipe, médias et configuration du site lisent encore le faux store (`lib/db`). Pour brancher une page : remplacer l'appel au store par `api.get` dans un `useEffect`, gérer chargement (skeleton), erreur et état vide comme dans `RolesAdminPage` ou `SecuritySettingsPage`, puis supprimer la partie correspondante du store et de `seed.ts`.

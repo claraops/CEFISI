@@ -1,286 +1,269 @@
-﻿import { useMemo, useState } from 'react'
+import { useCallback, useEffect, useState } from 'react'
+import { Activity, AlertTriangle, ChevronLeft, ChevronRight, Eye, Search } from 'lucide-react'
+import { api } from '@/lib/api'
 import {
-  Activity,
-  Download,
-  FileText,
-  History,
-  LogIn,
-  Search,
-  Server,
-  Trash2,
-  UserCog,
-} from 'lucide-react'
-import { useAuth } from '@/lib/auth/AuthProvider'
-import { dataStore } from '@/lib/db/store'
-import { useDatabase } from '@/lib/db/useDatabase'
-import type { JournalEntry, JournalType } from '@/lib/db/types'
+  auditQuery,
+  diffLines,
+  labelOfAction,
+  labelOfTarget,
+  targetTypeLabels,
+  type AuditEntry,
+  type AuditPage,
+} from '@/lib/audit'
 import { formatDateTime } from '@/lib/format'
-import { AdminPageHeader, EmptyState, Panel, StatCard } from '@/components/admin/AdminUI'
-import { Badge } from '@/components/ui/Badge'
+import { AdminPageHeader, EmptyState, Modal, Panel } from '@/components/admin/AdminUI'
 import { Button } from '@/components/ui/Button'
 
-const typeLabels: Record<JournalType, string> = {
-  connexion: 'Connexion',
-  contenu: 'Contenu',
-  document: 'Document',
-  utilisateur: 'Utilisateur',
-  message: 'Message',
-  systeme: 'Système',
-}
+const lineStyles = {
+  added: 'bg-green-50 text-green-800',
+  removed: 'bg-red-50 text-red-800 line-through',
+  same: 'text-brand-muted',
+} as const
 
-const typeStyles: Record<JournalType, string> = {
-  connexion: 'bg-sky-soft text-sky-deep',
-  contenu: 'bg-slate-100 text-slate-800',
-  document: 'bg-sky-soft text-sky-deep',
-  utilisateur: 'bg-slate-100 text-slate-800',
-  message: 'bg-sky-soft text-sky-deep',
-  systeme: 'bg-slate-100 text-slate-700',
-}
+const inputClass =
+  'h-11 rounded border border-brand-line bg-slate-50 px-3 text-sm text-ink transition focus:border-primary focus:bg-white focus:outline-none'
 
-const journalTypes = Object.keys(typeLabels) as JournalType[]
-
-function toCsv(entries: JournalEntry[]) {
-  const header = ['Date', 'Type', 'Action', 'Cible', 'Acteur', 'Statut']
-  const rows = entries.map((entry) => [
-    formatDateTime(entry.creeLe),
-    typeLabels[entry.type],
-    entry.action,
-    entry.cible,
-    entry.acteurNom,
-    entry.statut === 'echec' ? 'Échec' : 'Succès',
-  ])
-
-  return [header, ...rows]
-    .map((row) => row.map((cell) => `"${String(cell).replace(/"/g, '""')}"`).join(';'))
-    .join('\r\n')
+function Skeleton() {
+  return (
+    <div className="flex flex-col gap-3" role="status" aria-label="Chargement de l’historique">
+      {Array.from({ length: 6 }).map((_, index) => (
+        <div key={index} className="skeleton h-12 w-full" />
+      ))}
+    </div>
+  )
 }
 
 export function JournalAdminPage() {
-  const { user } = useAuth()
-  const database = useDatabase()
+  const [actor, setActor] = useState('')
+  const [targetType, setTargetType] = useState('')
+  const [from, setFrom] = useState('')
+  const [to, setTo] = useState('')
+  const [page, setPage] = useState(0)
+  const [result, setResult] = useState<AuditPage | null>(null)
+  const [status, setStatus] = useState<'loading' | 'ready' | 'error'>('loading')
+  const [selected, setSelected] = useState<AuditEntry | null>(null)
 
-  const [typeFilter, setTypeFilter] = useState<'tous' | JournalType>('tous')
-  const [query, setQuery] = useState('')
-  const [notice, setNotice] = useState('')
-
-  const entries = useMemo(() => {
-    const normalized = query.trim().toLowerCase()
-
-    return [...database.journal]
-      .filter((entry) => typeFilter === 'tous' || entry.type === typeFilter)
-      .filter((entry) =>
-        normalized === ''
-          ? true
-          : [entry.action, entry.cible, entry.acteurNom].join(' ').toLowerCase().includes(normalized),
+  const load = useCallback(async () => {
+    setStatus('loading')
+    try {
+      setResult(
+        await api.get<AuditPage>(
+          `/admin/audit-logs?${auditQuery({ actor, targetType, from, to, page })}`,
+        ),
       )
-      .sort((a, b) => b.creeLe.localeCompare(a.creeLe))
-  }, [database.journal, query, typeFilter])
-
-  const failures = database.journal.filter((entry) => entry.statut === 'echec').length
-
-  function exportCsv() {
-    const blob = new Blob([`\uFEFF${toCsv(entries)}`], { type: 'text/csv;charset=utf-8;' })
-    const url = URL.createObjectURL(blob)
-    const link = document.createElement('a')
-    link.href = url
-    link.download = `journal-cefisi-${new Date().toISOString().slice(0, 10)}.csv`
-    link.click()
-    URL.revokeObjectURL(url)
-    setNotice(`${entries.length} entrées exportées au format CSV.`)
-  }
-
-  function clearJournal() {
-    if (!window.confirm('Effacer tout le journal d’activité ? Cette action est irréversible.')) {
-      return
+      setStatus('ready')
+    } catch {
+      setStatus('error')
     }
+  }, [actor, targetType, from, to, page])
 
-    dataStore.clearJournal()
-    dataStore.addJournal({
-      type: 'systeme',
-      action: 'Purge du journal',
-      cible: 'Historique d’activité',
-      acteurId: user?.id,
-      acteurNom: user ? `${user.prenom} ${user.nom}` : 'Super administrateur',
-      statut: 'succes',
-    })
-    setNotice('Le journal a été purgé.')
+  useEffect(() => {
+    const timer = window.setTimeout(() => void load(), 250)
+    return () => window.clearTimeout(timer)
+  }, [load])
+
+  function filter<T>(setter: (value: T) => void) {
+    return (value: T) => {
+      setter(value)
+      setPage(0)
+    }
   }
+
+  const entries = result?.content ?? []
+  const diff = selected ? diffLines(selected.before, selected.after) : []
 
   return (
     <div className="flex flex-col gap-6">
       <AdminPageHeader
-        title="Journal d’activité"
-        description="Tracez les connexions, publications et modifications réalisées dans le back-office."
-        actions={
-          <>
-            <Button variant="secondary" size="sm" onClick={exportCsv}>
-              <Download className="size-4" aria-hidden="true" />
-              Exporter CSV
-            </Button>
-            <Button
-              variant="secondary"
-              size="sm"
-              onClick={clearJournal}
-              className="border-red-200 text-red-700"
-            >
-              <Trash2 className="size-4" aria-hidden="true" />
-              Purger
-            </Button>
-          </>
-        }
+        title="Historique des modifications"
+        description="Qui a modifié quoi, quand, avec la valeur avant et après. Le journal est en lecture seule."
       />
 
-      {notice ? (
-        <div className="flex items-start justify-between gap-3 rounded border border-primary/20 bg-sky-soft px-4 py-3 text-xs leading-5 text-sky-deep">
-          <span>{notice}</span>
-          <button
-            type="button"
-            onClick={() => setNotice('')}
-            className="shrink-0 font-bold text-primary hover:text-ink"
-          >
-            Fermer
-          </button>
-        </div>
-      ) : null}
-
-      <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
-        <StatCard
-          label="Entrées"
-          value={database.journal.length}
-          detail="250 dernières actions"
-          icon={<History className="size-5" aria-hidden="true" />}
-          tone="sky"
-        />
-        <StatCard
-          label="Connexions"
-          value={database.journal.filter((entry) => entry.type === 'connexion').length}
-          detail={`${failures} échec${failures > 1 ? 's' : ''} enregistré${failures > 1 ? 's' : ''}`}
-          icon={<LogIn className="size-5" aria-hidden="true" />}
-          tone="violet"
-        />
-        <StatCard
-          label="Contenus & documents"
-          value={
-            database.journal.filter(
-              (entry) => entry.type === 'contenu' || entry.type === 'document',
-            ).length
-          }
-          detail="Publications et mises à jour"
-          icon={<FileText className="size-5" aria-hidden="true" />}
-          tone="teal"
-        />
-        <StatCard
-          label="Comptes"
-          value={database.journal.filter((entry) => entry.type === 'utilisateur').length}
-          detail="Créations et modifications"
-          icon={<UserCog className="size-5" aria-hidden="true" />}
-          tone="amber"
-        />
-      </div>
-
       <Panel>
-        <div className="flex flex-col gap-3 lg:flex-row lg:items-center">
-          <div className="relative flex-1">
+        <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-[1fr_12rem_10rem_10rem]">
+          <div className="relative">
             <Search
               className="pointer-events-none absolute top-1/2 left-3.5 size-4 -translate-y-1/2 text-slate-400"
               aria-hidden="true"
             />
             <input
               type="search"
-              value={query}
-              onChange={(event) => setQuery(event.target.value)}
-              placeholder="Rechercher une action, une cible ou un acteur…"
-              className="h-11 w-full rounded border border-brand-line bg-slate-50 pr-3 pl-10 text-sm text-ink transition placeholder:text-slate-400 focus:border-primary focus:bg-white focus:outline-none"
-              aria-label="Rechercher dans le journal"
+              value={actor}
+              onChange={(event) => filter(setActor)(event.target.value)}
+              placeholder="Acteur"
+              aria-label="Filtrer par acteur"
+              className={`${inputClass} w-full pl-10`}
             />
           </div>
           <select
-            value={typeFilter}
-            onChange={(event) =>
-              setTypeFilter(
-                event.target.value === 'tous' ? 'tous' : (event.target.value as JournalType),
-              )
-            }
-            className="h-11 rounded border border-brand-line bg-slate-50 px-3 text-sm font-medium text-ink focus:border-primary focus:bg-white focus:outline-none"
-            aria-label="Filtrer par type"
+            value={targetType}
+            onChange={(event) => filter(setTargetType)(event.target.value)}
+            aria-label="Filtrer par type d’élément"
+            className={inputClass}
           >
-            <option value="tous">Tous les types</option>
-            {journalTypes.map((type) => (
-              <option key={type} value={type}>
-                {typeLabels[type]}
+            <option value="">Tous les éléments</option>
+            {Object.entries(targetTypeLabels).map(([value, label]) => (
+              <option key={value} value={value}>
+                {label}
               </option>
             ))}
           </select>
+          <input
+            type="date"
+            value={from}
+            max={to || undefined}
+            onChange={(event) => filter(setFrom)(event.target.value)}
+            aria-label="Depuis le"
+            className={inputClass}
+          />
+          <input
+            type="date"
+            value={to}
+            min={from || undefined}
+            onChange={(event) => filter(setTo)(event.target.value)}
+            aria-label="Jusqu’au"
+            className={inputClass}
+          />
         </div>
 
-        {entries.length === 0 ? (
+        {status === 'loading' && !result ? <Skeleton /> : null}
+
+        {status === 'error' ? (
+          <div role="alert" className="alert alert-error alert-soft items-start text-xs">
+            <AlertTriangle className="size-4 shrink-0" aria-hidden="true" />
+            <div className="flex flex-col gap-2">
+              <span>
+                Impossible de charger l’historique. Vérifiez votre connexion et réessayez.
+              </span>
+              <div>
+                <Button variant="secondary" size="sm" onClick={() => void load()}>
+                  Réessayer
+                </Button>
+              </div>
+            </div>
+          </div>
+        ) : null}
+
+        {status === 'ready' && entries.length === 0 ? (
           <EmptyState
             icon={<Activity className="size-6" aria-hidden="true" />}
-            title="Aucune activité"
-            description="Aucune entrée ne correspond à ces filtres. Les actions du back-office apparaîtront ici."
+            title="Aucune modification"
+            description="Aucune entrée ne correspond à ces filtres. Les modifications du back-office apparaîtront ici."
           />
-        ) : (
-          <div className="overflow-x-auto">
-            <table className="w-full min-w-[820px] border-collapse text-left text-sm">
+        ) : null}
+
+        {entries.length > 0 ? (
+          <div className={status === 'loading' ? 'overflow-x-auto opacity-60' : 'overflow-x-auto'}>
+            <table className="table min-w-[44rem] text-[13px]">
+              <caption className="sr-only">Historique des modifications</caption>
               <thead>
-                <tr className="border-b border-brand-line text-xs font-medium text-brand-muted">
-                  <th className="py-2.5 pr-3 font-bold">Action</th>
-                  <th className="px-3 py-2.5 font-bold">Type</th>
-                  <th className="px-3 py-2.5 font-bold">Acteur</th>
-                  <th className="px-3 py-2.5 font-bold">Statut</th>
-                  <th className="py-2.5 pl-3 text-right font-bold">Date</th>
+                <tr className="bg-base-200">
+                  <th scope="col">Action</th>
+                  <th scope="col">Élément</th>
+                  <th scope="col">Acteur</th>
+                  <th scope="col">Date</th>
+                  <th scope="col">
+                    <span className="sr-only">Détail</span>
+                  </th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-brand-line/70">
+              <tbody>
                 {entries.map((entry) => (
-                  <tr key={entry.id} className="align-top">
-                    <td className="py-3 pr-3">
-                      <p className="font-bold text-ink">{entry.action}</p>
-                      <p className="text-[11px] text-brand-muted">{entry.cible}</p>
-                    </td>
-                    <td className="px-3 py-3">
-                      <span
-                        className={`rounded-full px-2 py-0.5 text-[10px] font-bold ${typeStyles[entry.type]}`}
-                      >
-                        {typeLabels[entry.type]}
+                  <tr key={entry.id}>
+                    <th scope="row" className="font-medium">
+                      {labelOfAction(entry.action)}
+                    </th>
+                    <td>
+                      <span className="font-medium">{labelOfTarget(entry.targetType)}</span>
+                      <span className="block text-[11px] text-brand-muted">
+                        {entry.detail ?? entry.targetId}
                       </span>
                     </td>
-                    <td className="px-3 py-3 text-xs font-medium text-brand-muted">
-                      {entry.acteurNom}
-                    </td>
-                    <td className="px-3 py-3">
-                      <span
-                        className={[
-                          'inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[10px] font-bold',
-                          entry.statut === 'echec'
-                            ? 'bg-red-100 text-red-700'
-                            : 'bg-sky-soft text-sky-deep',
-                        ].join(' ')}
-                      >
-                        {entry.statut === 'echec' ? 'Échec' : 'Succès'}
-                      </span>
-                    </td>
-                    <td className="py-3 pl-3 text-right text-[11px] whitespace-nowrap text-slate-400">
-                      {formatDateTime(entry.creeLe)}
+                    <td>{entry.actor}</td>
+                    <td className="whitespace-nowrap">{formatDateTime(entry.createdAt)}</td>
+                    <td className="text-right">
+                      <Button variant="secondary" size="sm" onClick={() => setSelected(entry)}>
+                        <Eye className="size-4" aria-hidden="true" />
+                        Détail
+                      </Button>
                     </td>
                   </tr>
                 ))}
               </tbody>
             </table>
           </div>
-        )}
+        ) : null}
+
+        {result && result.totalPages > 1 ? (
+          <nav aria-label="Pagination" className="flex items-center justify-between gap-3 text-xs">
+            <span className="text-brand-muted">
+              Page {result.page + 1} sur {result.totalPages}, {result.totalElements} entrées
+            </span>
+            <div className="flex gap-2">
+              <Button
+                variant="secondary"
+                size="sm"
+                disabled={page === 0}
+                onClick={() => setPage(page - 1)}
+              >
+                <ChevronLeft className="size-4" aria-hidden="true" />
+                Précédente
+              </Button>
+              <Button
+                variant="secondary"
+                size="sm"
+                disabled={page + 1 >= result.totalPages}
+                onClick={() => setPage(page + 1)}
+              >
+                Suivante
+                <ChevronRight className="size-4" aria-hidden="true" />
+              </Button>
+            </div>
+          </nav>
+        ) : null}
       </Panel>
 
-      <div className="flex flex-wrap gap-2">
-        <Badge variant="muted">
-          <Server className="size-3" aria-hidden="true" />
-          Journal conservé localement, 250 entrées max
-        </Badge>
-        <Badge variant="outline">{entries.length} entrées affichées</Badge>
-      </div>
+      <Modal
+        open={selected !== null}
+        title={selected ? labelOfAction(selected.action) : ''}
+        description={
+          selected
+            ? `${selected.actor}, ${formatDateTime(selected.createdAt)}, ${labelOfTarget(selected.targetType)} ${selected.detail ?? selected.targetId}`
+            : undefined
+        }
+        onClose={() => setSelected(null)}
+        size="lg"
+      >
+        {selected && (selected.before !== null || selected.after !== null) ? (
+          <div className="grid gap-4 sm:grid-cols-2">
+            {(['before', 'after'] as const).map((side) => (
+              <section key={side} aria-label={side === 'before' ? 'Avant' : 'Après'}>
+                <h3 className="mb-1.5 text-xs font-bold text-ink">
+                  {side === 'before' ? 'Avant' : 'Après'}
+                </h3>
+                <pre className="max-h-72 overflow-auto rounded border border-brand-line bg-slate-50 p-3 text-xs break-words whitespace-pre-wrap">
+                  {selected[side] ?? '(vide)'}
+                </pre>
+              </section>
+            ))}
+            <section className="sm:col-span-2" aria-label="Différences">
+              <h3 className="mb-1.5 text-xs font-bold text-ink">Différences</h3>
+              <ul className="rounded border border-brand-line text-xs">
+                {diff.map((line, index) => (
+                  <li key={index} className={`px-3 py-1 ${lineStyles[line.kind]}`}>
+                    {line.kind === 'added' ? '+ ' : line.kind === 'removed' ? '- ' : '  '}
+                    {line.text}
+                  </li>
+                ))}
+              </ul>
+            </section>
+          </div>
+        ) : (
+          <p className="text-sm text-brand-muted">
+            Cette entrée n’a pas de valeur avant et après à comparer.
+          </p>
+        )}
+      </Modal>
     </div>
   )
 }
-
-
-

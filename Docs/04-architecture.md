@@ -127,7 +127,8 @@ erDiagram
 | `GET`    | `/api/admin/contact-messages`          | enseignant / admin                    | F18                                |
 | `PATCH`  | `/api/admin/contact-messages/{id}`     | enseignant / admin                    | F18                                |
 | `DELETE` | `/api/admin/contact-messages/{id}`     | enseignant / admin                    | F18, N4                            |
-| `GET`    | `/api/admin/audit`                     | admin                                 | F19                                |
+| `GET`    | `/api/admin/audit-logs` (liste, filtres, pages) | admin                        | F19                                |
+| `GET`    | `/api/admin/audit-logs/{id}` (avant et après)   | admin                        | F19                                |
 | `GET`    | `/api/admin/roles`                     | admin (lecture) / super admin         | F9                                 |
 | `PUT`    | `/api/admin/roles/{id}/permissions`    | super admin                           | F9                                 |
 | `GET`    | `/api/admin/settings`                  | super admin                           | F6, N2                             |
@@ -183,7 +184,7 @@ Les rôles Spring sont `SUPER_ADMIN`, `ADMIN`, `TEACHER`, `STUDENT` (`hasRole` a
 | `/intranet`, `/intranet/documents` | super admin, admin, enseignant, étudiant |
 | `/admin` (vue d'ensemble, contenus, documents, messages, utilisateurs, équipe, médias) | super admin, admin |
 | `/intranet/messages` (même page que `/admin/messages`) | enseignant |
-| `/admin/historique` | super admin, admin (lecture, `GET /api/admin/audit`) |
+| `/admin/historique` | super admin, admin (lecture, `GET /api/admin/audit-logs`) |
 | `/admin/parametres` | super admin |
 | `/admin/roles` (matrice des droits) | admin en lecture seule, super admin en modification |
 
@@ -204,6 +205,12 @@ Deux routes publiques, sans connexion, identiques pour tous les rôles :
 - `GET /api/settings/public` : `{"applicationUrl", "infoMeetingUrl", "keyFigures": [{"value", "label", "detail"}], "partners": [{"name", "logo"}]}`. Liste blanche : les réglages `login.*` et `upload.*` ne sont jamais exposés. Un JSON mal formé en base donne une liste vide, jamais une erreur 500.
 
 Les liens, les chiffres clés et les partenaires sont des réglages (`site.application-url`, `site.info-meeting-url`, `site.key-figures`, `site.partners`) que le super admin modifie dans Paramètres et sécurité. Le `logo` d'un partenaire est une clé d'image du front (`franceTravail`, `regionIleDeFrance`, `afmTelethon`, `yogosha`) ou une URL https. Les rentrées viennent des tables `training` (avec `slug`) et `training_session`, remplies par le seed d'exemple puis par le back-office Formations. Le financement, les modules et les labels Qualiopi et Datadock restent des contenus statiques du front.
+
+### Historique des modifications (F19)
+
+`GET /api/admin/audit-logs` (admin et super admin) renvoie une page `{content, page, size, totalElements, totalPages}`, de la plus récente à la plus ancienne. Filtres optionnels : `actor` (contient, sans casse), `action`, `targetType`, `from` et `to` (dates `AAAA-MM-JJ`, bornes incluses), `page` (0 par défaut), `size` (20 par défaut, 100 maximum ; sinon 400). `GET /api/admin/audit-logs/{id}` renvoie une entrée avec `before` et `after` (404 si inconnue) pour la comparaison avant et après. Le journal est en lecture seule : aucune route de modification ni de purge.
+
+Pour alimenter l'historique, un service appelle `AuditService.record(action, targetType, targetId, detail, before, after)` ; `before` et `after` sont du texte (une valeur, ou une valeur par ligne pour une liste). Déjà branchés : droits des rôles, réglages, déblocage d'un compte, réinitialisation d'un mot de passe. Les futurs services du back-office (contenus, documents, comptes) doivent faire de même.
 
 ### Réglages modifiables sans redéploiement
 
