@@ -132,7 +132,7 @@ export function Modal({
 
   return (
     <dialog open className="modal modal-open modal-bottom z-[80] sm:modal-middle" aria-label={title}>
-      <div className={['modal-box flex flex-col gap-4 p-0', size === 'lg' ? 'max-w-3xl' : 'max-w-xl'].join(' ')}>
+      <div className={['modal-box flex flex-col gap-4 overflow-x-hidden p-0', size === 'lg' ? 'max-w-3xl' : 'max-w-xl'].join(' ')}>
         <div className="sticky top-0 z-10 flex items-start justify-between gap-4 border-b border-base-300 bg-base-100 p-4 sm:p-5">
           <div>
             <h2 className="text-lg font-bold">{title}</h2>
@@ -172,7 +172,7 @@ export function Field({
   className?: string
 }) {
   return (
-    <fieldset className={['fieldset p-0', className].filter(Boolean).join(' ')}>
+    <fieldset className={['fieldset min-w-0 p-0', className].filter(Boolean).join(' ')}>
       <label htmlFor={htmlFor} className="fieldset-legend">
         {label}
       </label>

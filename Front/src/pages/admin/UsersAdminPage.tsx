@@ -103,7 +103,7 @@ export function UsersAdminPage() {
           <option value="">Tous les rôles</option>
           {roleOptions.map((r) => <option key={r.value} value={r.value}>{r.label}</option>)}
         </select>
-        <label className="label cursor-pointer gap-2 text-base-content">
+        <label className="label cursor-pointer whitespace-normal gap-2 text-base-content">
           <input type="checkbox" className="toggle toggle-sm" checked={blockedOnly} onChange={(e) => { setBlockedOnly(e.target.checked); setPage(0) }} />
           Comptes bloqués seulement
         </label>
@@ -216,7 +216,7 @@ export function UsersAdminPage() {
             <Field label="Téléphone" htmlFor="u-phone"><input id="u-phone" className={fieldClassName} maxLength={20} value={form.phone} onChange={(e) => set('phone', e.target.value)} /></Field>
             <Field label="Poste" htmlFor="u-pos" className="sm:col-span-2"><input id="u-pos" className={fieldClassName} maxLength={100} value={form.position} onChange={(e) => set('position', e.target.value)} /></Field>
             {editing ? (
-              <label className="label cursor-pointer justify-start gap-3 text-base-content">
+              <label className="label cursor-pointer whitespace-normal justify-start gap-3 text-base-content">
                 <Toggle checked={form.active} label="Compte actif" onChange={(v) => set('active', v)} /> Compte actif
               </label>
             ) : null}

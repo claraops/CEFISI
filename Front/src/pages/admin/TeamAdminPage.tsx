@@ -190,10 +190,10 @@ export function TeamAdminPage() {
             <Field label="Portrait" htmlFor="m-photo" hint="Clé (michel-plasse), adresse https ou media:identifiant.">
               <input id="m-photo" className={fieldClassName} maxLength={255} value={form.photo} onChange={(e) => set('photo', e.target.value)} />
             </Field>
-            <label className="label cursor-pointer justify-start gap-3 text-base-content">
+            <label className="label cursor-pointer whitespace-normal justify-start gap-3 text-base-content">
               <Toggle checked={form.leadership} label="Cofondateur" onChange={(v) => set('leadership', v)} /> Cofondateur
             </label>
-            <label className="label cursor-pointer justify-start gap-3 text-base-content">
+            <label className="label cursor-pointer whitespace-normal justify-start gap-3 text-base-content">
               <Toggle checked={form.published} label="Publié" onChange={(v) => set('published', v)} /> Publié sur le site
             </label>
           </div>

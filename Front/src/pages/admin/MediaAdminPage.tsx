@@ -146,7 +146,7 @@ export function MediaAdminPage() {
             ) : null}
             <Field label="Nom *" htmlFor="m-name"><input id="m-name" className={fieldClassName} maxLength={150} value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })} /></Field>
             <Field label="Catégorie *" htmlFor="m-cat"><input id="m-cat" className={fieldClassName} maxLength={50} value={form.category} onChange={(e) => setForm({ ...form, category: e.target.value })} /></Field>
-            <label className="label cursor-pointer justify-start gap-3 text-base-content sm:col-span-2">
+            <label className="label cursor-pointer whitespace-normal justify-start gap-3 text-base-content sm:col-span-2">
               <input type="checkbox" className="toggle toggle-primary" checked={form.publicAccess} onChange={(e) => setForm({ ...form, publicAccess: e.target.checked })} />
               Public : accessible sans connexion, pour la plaquette d’une formation ou le portrait d’un membre
             </label>

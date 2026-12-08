@@ -267,10 +267,10 @@ export function TrainingsAdmin({ createSignal }: { createSignal?: number }) {
                     {accents.map((a) => <option key={a} value={a}>{a}</option>)}
                   </select>
                 </Field>
-                <label className="label cursor-pointer justify-start gap-3 text-base-content">
+                <label className="label cursor-pointer whitespace-normal justify-start gap-3 text-base-content">
                   <Toggle checked={form.featured} label="À la une" onChange={(v) => set('featured', v)} /> À la une
                 </label>
-                <label className="label cursor-pointer justify-start gap-3 text-base-content">
+                <label className="label cursor-pointer whitespace-normal justify-start gap-3 text-base-content">
                   <Toggle checked={form.published} label="Publiée" onChange={(v) => set('published', v)} /> Publiée sur le site
                 </label>
               </div>
