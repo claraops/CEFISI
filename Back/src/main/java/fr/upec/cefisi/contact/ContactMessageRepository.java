@@ -17,4 +17,6 @@ public interface ContactMessageRepository extends JpaRepository<ContactMessage, 
 	Page<ContactMessage> search(@Param("status") String status, @Param("q") String q, Pageable pageable);
 
 	long countByStatus(String status);
+
+	long deleteBySentAtBefore(java.time.LocalDateTime limit);
 }
