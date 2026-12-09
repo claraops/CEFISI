@@ -1,5 +1,6 @@
 import { Link } from 'react-router-dom'
 import { navigation } from '@/data/home'
+import { pagePath, usePageLinks } from '@/lib/pages'
 import { usePublishedTrainings } from '@/lib/trainings'
 import { usePageMeta } from '@/lib/usePageMeta'
 import { Container } from '@/components/ui/Container'
@@ -12,6 +13,7 @@ export function SiteMapPage() {
   })
 
   const formations = usePublishedTrainings().data ?? []
+  const pages = usePageLinks()
 
   const sections = [
     {
@@ -19,11 +21,10 @@ export function SiteMapPage() {
       links: navigation.map((item) => ({ label: item.label, to: item.to })),
     },
     {
-      title: 'Informations légales',
-      links: [
-        { label: 'Politique de confidentialité', to: '/politique-de-confidentialite' },
-        { label: 'Mentions légales', to: '/mentions-legales' },
-      ],
+      title: 'Informations légales et pages',
+      links: (pages.data ?? []).map((page) => ({ label: page.title, to: pagePath(page.slug) })),
+      loading: pages.status === 'loading',
+      failed: pages.status === 'error',
     },
   ]
 
@@ -41,6 +42,12 @@ export function SiteMapPage() {
             <h2 className="border-b border-brand-line pb-2 text-base font-bold text-ink">
               {section.title}
             </h2>
+            {'loading' in section && section.loading ? (
+              <div className="skeleton h-5 w-40" aria-busy="true" aria-label="Chargement des pages" />
+            ) : null}
+            {'failed' in section && section.failed ? (
+              <p role="alert" className="text-sm text-error">Impossible de charger ces pages.</p>
+            ) : null}
             <ul className="flex flex-col gap-1">
               {section.links.map((link) => (
                 <li key={link.to}>

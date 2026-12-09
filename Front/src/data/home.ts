@@ -1,4 +1,4 @@
-﻿import { assets } from '@/config/assets'
+import { assets } from '@/config/assets'
 import { env } from '@/config/env'
 
 export type NavigationItem = {
@@ -144,9 +144,12 @@ export const contactDetails = {
   phoneHref: 'tel:+33148989482',
   whatsapp: '06 51 14 85 32',
   whatsappHref: 'https://wa.me/33651148532',
-  email: 'contact@www.cefisi.com',
-  emailHref: 'mailto:contact@www.cefisi.com',
+  email: 'contact@cefisi.com',
+  emailHref: 'mailto:contact@cefisi.com',
   infoMeetingUrl: 'https://www.cefisi.com/contactez-nous/',
+  latitude: 48.7980788,
+  longitude: 2.4509328,
+  linkedinUrl: 'https://www.linkedin.com/company/cefisi/',
   privacyPath: '/politique-de-confidentialite',
 } as const
 

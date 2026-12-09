@@ -35,7 +35,7 @@ services:
       JWT_SECRET: ${JWT_SECRET:?set JWT_SECRET (at least 64 characters) in Docker/.env}
       COOKIE_SECURE: ${COOKIE_SECURE:-false}
       PUBLIC_URL: ${PUBLIC_URL:-http://localhost:8081}
-      MAIL_FROM: ${MAIL_FROM:-no-reply@cefisi.local}
+      MAIL_FROM: ${MAIL_FROM:-no-reply@cefisi.com}
       SPRING_MAIL_HOST: ${SMTP_HOST:-}
       SPRING_MAIL_PORT: ${SMTP_PORT:-587}
       SPRING_MAIL_USERNAME: ${SMTP_USER:-}

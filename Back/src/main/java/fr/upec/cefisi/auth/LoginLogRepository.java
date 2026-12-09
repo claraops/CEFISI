@@ -9,6 +9,8 @@ import java.util.List;
 
 public interface LoginLogRepository extends JpaRepository<LoginLog, Integer> {
 
+	long deleteByLoggedAtBefore(java.time.LocalDateTime limit);
+
 	/** Latest success or unlock of the user: failures before it no longer count. */
 	@Query("select max(l.loggedAt) from LoginLog l where l.user = :user and l.result in ('SUCCESS', 'UNLOCK')")
 	LocalDateTime latestReset(@Param("user") AppUser user);

@@ -168,7 +168,7 @@ CREATE TABLE page (
    published BOOLEAN NOT NULL DEFAULT false,
    created_at TIMESTAMP NOT NULL DEFAULT now(),
    updated_at TIMESTAMP,
-   id_author INT NOT NULL,
+   id_author INT,
    PRIMARY KEY (id_page),
    UNIQUE (slug),
    CONSTRAINT fk_page_author FOREIGN KEY (id_author) REFERENCES app_user (id_user)

@@ -1,4 +1,4 @@
-﻿import {
+import {
   BookOpen,
   CalendarDays,
   Download,
@@ -12,6 +12,7 @@ import { Link } from 'react-router-dom'
 import { useAuth } from '@/lib/auth/AuthProvider'
 import { dataStore } from '@/lib/db/store'
 import { useDatabase } from '@/lib/db/useDatabase'
+import { useSiteSettings } from '@/lib/siteSettings'
 import { useSessionDocuments } from '@/lib/content'
 import { roleLabels,
   documentCategoryLabels,
@@ -34,6 +35,7 @@ const categoryTone: Record<DocumentRecord['categorie'], string> = {
 export function IntranetHomePage() {
   const { user } = useAuth()
   const database = useDatabase()
+  const site = useSiteSettings()
   const documents = useSessionDocuments(user?.role)
 
   const latestDocuments = [...documents]
@@ -208,10 +210,10 @@ export function IntranetHomePage() {
                 <span>
                   Une question sur un document ou votre parcours ? Écrivez à{' '}
                   <a
-                    href={`mailto:${database.parametres.email}`}
+                    href={`mailto:${site.email}`}
                     className="font-semibold text-primary hover:underline"
                   >
-                    {database.parametres.email}
+                    {site.email}
                   </a>
                   .
                 </span>
