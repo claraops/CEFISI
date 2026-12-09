@@ -55,6 +55,7 @@ Chaque dossier contient ses `XxxController`, `XxxService`, `XxxRepository`, l'en
 | `role` | `RoleController`, `RoleService`, `Role`, `Permission` | Matrice des droits ; seul le super admin modifie, le rôle `SUPER_ADMIN` est verrouillé |
 | `setting` | `SettingController`, `PublicSettingsController`, `SettingService`, `SettingDefinition`, `KeyFigures`, `Partners` | Réglages : défaut dans `application.properties`, surcharge dans la table `setting`, validation par clé |
 | `training` | `SessionController`, `SessionService`, `Training`, `TrainingSession` | Rentrées à venir de l'accueil (`GET /api/sessions/next`, public). Le catalogue des formations arrivera avec son ticket |
+| `contact` (rétention) | `DataRetentionJob` | Purge quotidienne des messages de contact et des journaux de connexion de plus de 12 mois |
 | `page` | `PageController`, `AdminPageController`, `PageService`, `Page` | Pages éditoriales (mentions légales, confidentialité, pages ajoutées) ; texte brut sans HTML, slug immuable, pages légales non supprimables |
 | `common` (socle) | `StringListConverter`, `FileStorage`, `DiskFileStorage` | Listes de textes stockées en JSON (colonne `TEXT`) ; stockage des fichiers déposés sous un nom aléatoire (dossier `app.storage.path`, volume Docker `back-storage` monté sur `/data/storage`), jamais de chemin fourni par le client |
 | `audit` | `AuditService` | `audit.record(action, type, id, détail)` à appeler pour toute action sensible |
