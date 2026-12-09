@@ -19,7 +19,7 @@ public class ResetMailer {
 	private final String smtpHost;
 
 	public ResetMailer(ObjectProvider<JavaMailSender> sender,
-			@Value("${app.mail.from:no-reply@cefisi.local}") String from,
+			@Value("${app.mail.from:no-reply@cefisi.com}") String from,
 			@Value("${spring.mail.host:}") String smtpHost) {
 		this.sender = sender;
 		this.from = from;
