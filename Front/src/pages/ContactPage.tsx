@@ -12,6 +12,7 @@ import { getFaqItems } from '@/data/faq'
 import { env } from '@/config/env'
 import { useSettings } from '@/lib/content'
 import { usePageMeta } from '@/lib/usePageMeta'
+import { ConsentMap } from '@/components/contact/ConsentMap'
 import { ContactForm } from '@/components/contact/ContactForm'
 import { ButtonLink } from '@/components/ui/Button'
 import { Container } from '@/components/ui/Container'
@@ -239,13 +240,9 @@ export function ContactPage() {
                 </div>
               </div>
 
-              <iframe
+              <ConsentMap
                 title={contactAccess.mapLabel}
                 src={mapEmbedUrl(settings.latitude, settings.longitude)}
-                className="h-64 w-full border-0 sm:h-80 lg:h-full lg:min-h-[320px]"
-                loading="lazy"
-                referrerPolicy="no-referrer-when-downgrade"
-                allowFullScreen
               />
             </div>
           </section>
