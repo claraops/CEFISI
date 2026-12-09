@@ -75,6 +75,7 @@ Chaque dossier contient ses `XxxController`, `XxxService`, `XxxRepository`, l'en
 - Pièges connus : `oauth2ResourceServer()` désactive le CSRF pour toute requête portant un jeton, d'où le filtre `BearerTokenAuthenticationFilter` ajouté à la main dans `SecurityConfig`. Ne pas le remplacer. Le `csrf()` de Spring Test pollue le contexte partagé : utiliser `CsrfTestSupport`.
 - Le back refuse de démarrer sans `JWT_SECRET` d'au moins 64 caractères.
 - Un compte inconnu, un mauvais mot de passe et un compte inactif renvoient la même réponse 401 ; le temps de réponse est égalisé par un hachage factice.
+- Coordonnées du site : une seule source, les réglages `site.*` (`application.properties` pour les valeurs par défaut, table `setting` ensuite). L'expéditeur des e-mails (`MAIL_FROM`) vaut `no-reply@cefisi.com` par défaut.
 - Variables : `JWT_SECRET`, `COOKIE_SECURE`, `PUBLIC_URL`, `MAIL_FROM`, `SMTP_*`, `BOOTSTRAP_ADMIN_*` (voir `Docker/.env.example`).
 
 ## 4. Tests

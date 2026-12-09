@@ -62,7 +62,7 @@ Puis ajouter l'entrée de menu dans `components/admin/AdminLayout.tsx` pour les 
 
 `/admin/securite` (super admin) : `SecuritySettingsPage` lit `GET /api/admin/settings` et enregistre chaque réglage modifié par `PUT /api/admin/settings/{key}`. La validation côté client (`lib/settings.ts`) reprend celle du back pour afficher l'erreur avant l'envoi ; le back reste la référence. La liste des comptes bloqués vient de `GET /api/admin/security/blocked-logins`, le déblocage de `POST /api/admin/users/{id}/unlock`.
 
-`/admin/parametres` (« Configuration du site ») utilise encore le faux store local : identité, coordonnées, carte, bandeau, maintenance.
+`/admin/parametres` (« Configuration du site », super admin) lit `GET /api/admin/settings` et enregistre chaque réglage modifié par `PUT /api/admin/settings/{key}` (clés `site.*`, historisé `SETTING_UPDATED`) : identité, coordonnées, carte, bandeau, maintenance. C'est la **source unique** des coordonnées (e-mail, téléphone, WhatsApp, adresse, latitude, longitude, LinkedIn, lien de candidature) : l'en-tête, le pied de page, la page Contact, la FAQ, la réunion d'information et l'accueil de l'intranet les lisent par `useSiteSettings` (`lib/siteSettings.ts`, appui sur `GET /api/settings/public`). Pendant le chargement ou si l'API échoue, `useSiteSettings` affiche les valeurs par défaut de `contactDetails` (`data/home.ts`), identiques aux réglages par défaut du back (`contact@cefisi.com`, 01 48 98 94 82, 06 51 14 85 32, 1 voie Félix Éboué, 94000 Créteil). Les mentions légales et la politique de confidentialité sont des pages éditoriales : si les coordonnées changent, les y reporter aussi.
 
 La même page édite aussi les chiffres clés et les partenaires de l'accueil (`site.key-figures`, `site.partners`). Un partenaire est un nom et un logo : clé d'image du front (`franceTravail`, `regionIleDeFrance`, `afmTelethon`, `yogosha`, voir `config/assets.ts`) ou URL https.
 
@@ -125,4 +125,4 @@ Les tests Vitest tournent en environnement node (`src/**/*.test.ts`) : on teste 
 
 ## 10. Reste à brancher sur l'API
 
-Contenus, documents, médias et configuration du site lisent encore le faux store (`lib/db`). Pour brancher une page : remplacer l'appel au store par `api.get` dans un `useEffect`, gérer chargement (skeleton), erreur et état vide comme dans `RolesAdminPage` ou `SecuritySettingsPage`, puis supprimer la partie correspondante du store et de `seed.ts`.
+Contenus, documents et médias lisent encore le faux store (`lib/db`). Pour brancher une page : remplacer l'appel au store par `api.get` dans un `useEffect`, gérer chargement (skeleton), erreur et état vide comme dans `RolesAdminPage` ou `SecuritySettingsPage`, puis supprimer la partie correspondante du store et de `seed.ts`.
