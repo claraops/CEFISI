@@ -10,7 +10,7 @@ import {
 import { contactAccess, contactIntro, contactMeeting } from '@/data/contact'
 import { getFaqItems } from '@/data/faq'
 import { env } from '@/config/env'
-import { useSettings } from '@/lib/content'
+import { useSiteSettings } from '@/lib/siteSettings'
 import { usePageMeta } from '@/lib/usePageMeta'
 import { ConsentMap } from '@/components/contact/ConsentMap'
 import { ContactForm } from '@/components/contact/ContactForm'
@@ -47,7 +47,7 @@ export function ContactPage() {
       'Contactez le CEFISI à Créteil : informations sur les formations, les financements et les modalités d’admission. Réunions d’information et formulaire de contact.',
   })
 
-  const settings = useSettings()
+  const settings = useSiteSettings()
   const mapUrl = `https://www.openstreetmap.org/?mlat=${settings.latitude}&mlon=${settings.longitude}#map=17/${settings.latitude}/${settings.longitude}`
   const itineraryUrl = `https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent(settings.adresse)}`
   const phoneHref = `tel:${settings.telephone.replace(/\s/g, '')}`

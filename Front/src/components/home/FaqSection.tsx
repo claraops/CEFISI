@@ -1,5 +1,5 @@
-﻿import { getFaqItems } from '@/data/faq'
-import { useSettings } from '@/lib/content'
+import { getFaqItems } from '@/data/faq'
+import { useSiteSettings } from '@/lib/siteSettings'
 import { usePublicSettings } from '@/lib/publicSettings'
 import { ButtonLink } from '@/components/ui/Button'
 import { Container } from '@/components/ui/Container'
@@ -8,7 +8,7 @@ import { FaqAccordion } from '@/components/site/FaqAccordion'
 
 export function HomeFaqSection() {
   const items = getFaqItems(['prerequis', 'rythme', 'cpf', 'candidature', 'blocs'])
-  const settings = useSettings()
+  const settings = useSiteSettings()
   const publicSettings = usePublicSettings()
   const meetingUrl = publicSettings.data?.infoMeetingUrl || settings.infoMeetingUrl
 

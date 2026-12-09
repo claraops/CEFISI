@@ -5,7 +5,7 @@ import { assets } from '@/config/assets'
 import { env } from '@/config/env'
 import { navigation } from '@/data/home'
 import { landingForRole, useAuth } from '@/lib/auth/AuthProvider'
-import { useSettings } from '@/lib/content'
+import { useSiteSettings } from '@/lib/siteSettings'
 import { usePublishedTrainings } from '@/lib/trainings'
 import { ButtonLink } from '@/components/ui/Button'
 import { Container } from '@/components/ui/Container'
@@ -28,7 +28,7 @@ export function Header() {
   const [isScrolled, setIsScrolled] = useState(false)
   const dropdownRef = useRef<HTMLDivElement>(null)
   const location = useLocation()
-  const settings = useSettings()
+  const settings = useSiteSettings()
   const formations = usePublishedTrainings().data ?? []
   const { user, logout } = useAuth()
 

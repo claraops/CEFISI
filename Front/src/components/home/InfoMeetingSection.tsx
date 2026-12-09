@@ -1,10 +1,10 @@
-﻿import { useSettings } from '@/lib/content'
+import { useSiteSettings } from '@/lib/siteSettings'
 import { usePublicSettings } from '@/lib/publicSettings'
 import { ButtonLink } from '@/components/ui/Button'
 import { Container } from '@/components/ui/Container'
 
 export function InfoMeetingSection() {
-  const settings = useSettings()
+  const settings = useSiteSettings()
   const publicSettings = usePublicSettings()
   const meetingUrl = publicSettings.data?.infoMeetingUrl || settings.infoMeetingUrl
 

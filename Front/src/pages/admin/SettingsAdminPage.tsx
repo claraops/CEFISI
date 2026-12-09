@@ -1,20 +1,5 @@
 ﻿import { useState } from 'react'
-import {
-  AlertOctagon,
-  CheckCircle2,
-  Globe2,
-  MapPin,
-  Megaphone,
-  RotateCcw,
-  Save,
-  Share2,
-  Wrench,
-} from 'lucide-react'
-import { useAuth } from '@/lib/auth/AuthProvider'
-import { dataStore } from '@/lib/db/store'
-import { useDatabase } from '@/lib/db/useDatabase'
-import type { Parametres } from '@/lib/db/types'
-import { formatDateTime } from '@/lib/format'
+import { CheckCircle2, Globe2, MapPin, Megaphone, Save, Share2, Wrench } from 'lucide-react'
 import {
   AdminPageHeader,
   Field,
@@ -23,84 +8,133 @@ import {
   fieldClassName,
   textareaClassName,
 } from '@/components/admin/AdminUI'
-import { Button } from '@/components/ui/Button'
+import { AsyncBoundary } from '@/components/ui/AsyncBoundary'
+import { api } from '@/lib/api'
+import { resetPublicSettingsCache } from '@/lib/publicSettings'
+import { changedKeys, validateSetting, type ApiSetting, type ApiSettings } from '@/lib/settings'
+import { useAsync } from '@/lib/useAsync'
+import { useMutation } from '@/lib/useMutation'
+
+/** Champs du formulaire et clé de réglage serveur correspondante. */
+const keys = {
+  nomSite: 'site.name',
+  accroche: 'site.tagline',
+  linkedinUrl: 'site.linkedin-url',
+  candidatureUrl: 'site.application-url',
+  infoMeetingUrl: 'site.info-meeting-url',
+  email: 'site.email',
+  telephone: 'site.phone',
+  whatsapp: 'site.whatsapp',
+  adresse: 'site.address',
+  latitude: 'site.latitude',
+  longitude: 'site.longitude',
+  annonceActive: 'site.banner-active',
+  annonceTexte: 'site.banner-text',
+  maintenance: 'site.maintenance',
+} as const
+
+type Draft = Record<string, string>
+
+function Skeleton() {
+  return (
+    <div className="grid gap-5 xl:grid-cols-2" aria-busy="true" aria-label="Chargement des paramètres">
+      {[0, 1, 2, 3].map((i) => (
+        <div key={i} className="skeleton h-56" />
+      ))}
+    </div>
+  )
+}
 
 export function SettingsAdminPage() {
-  const { user } = useAuth()
-  const database = useDatabase()
-  const [draft, setDraft] = useState<Parametres>(database.parametres)
+  const state = useAsync(() => api.get<ApiSettings>('/admin/settings'))
   const [notice, setNotice] = useState('')
-
-  const actorName = user ? `${user.prenom} ${user.nom}` : 'Administrateur'
-
-  function update<K extends keyof Parametres>(key: K, value: Parametres[K]) {
-    setDraft((current) => ({ ...current, [key]: value }))
-  }
-
-  function save() {
-    if (draft.nomSite.trim() === '' || draft.email.trim() === '') {
-      setNotice('Le nom du site et l’adresse e-mail sont obligatoires.')
-      return
-    }
-
-    dataStore.updateParametres({
-      nomSite: draft.nomSite.trim(),
-      accroche: draft.accroche.trim(),
-      email: draft.email.trim(),
-      telephone: draft.telephone.trim(),
-      whatsapp: draft.whatsapp.trim(),
-      adresse: draft.adresse.trim(),
-      latitude: Number(draft.latitude),
-      longitude: Number(draft.longitude),
-      candidatureUrl: draft.candidatureUrl.trim(),
-      infoMeetingUrl: draft.infoMeetingUrl.trim(),
-      linkedinUrl: draft.linkedinUrl.trim(),
-      annonceActive: draft.annonceActive,
-      annonceTexte: draft.annonceTexte.trim(),
-      maintenance: draft.maintenance,
-    })
-    dataStore.addJournal({
-      type: 'systeme',
-      action: 'Mise à jour des paramètres',
-      cible: 'Configuration du site',
-      acteurId: user?.id,
-      acteurNom: actorName,
-      statut: 'succes',
-    })
-    setNotice('Les paramètres ont été enregistrés et sont appliqués sur le site public.')
-  }
-
-  function resetDatabase() {
-    if (
-      !window.confirm(
-        'Réinitialiser toutes les données de démonstration (documents, messages, comptes, contenus) ? Cette action est irréversible.',
-      )
-    ) {
-      return
-    }
-
-    dataStore.reset()
-    setDraft(dataStore.getSnapshot().parametres)
-    setNotice('Les données de démonstration ont été réinitialisées.')
-  }
 
   return (
     <div className="flex flex-col gap-6">
+      <AsyncBoundary state={state} skeleton={<Skeleton />} errorMessage="Impossible de charger les paramètres du site.">
+        {(data) => (
+          <SettingsForm
+            settings={data.settings}
+            notice={notice}
+            onSaved={(message) => {
+              setNotice(message)
+              state.retry()
+            }}
+          />
+        )}
+      </AsyncBoundary>
+    </div>
+  )
+}
+
+function SettingsForm({
+  settings,
+  notice,
+  onSaved,
+}: {
+  settings: ApiSetting[]
+  notice: string
+  onSaved: (message: string) => void
+}) {
+  const [draft, setDraft] = useState<Draft>(() => Object.fromEntries(settings.map((s) => [s.key, s.value])))
+  const [problems, setProblems] = useState<string[]>([])
+
+  const value = (key: string) => draft[key] ?? ''
+  const set = (key: string, next: string) => setDraft((current) => ({ ...current, [key]: next }))
+  const text = (field: keyof typeof keys) => ({
+    value: value(keys[field]),
+    onChange: (event: { target: { value: string } }) => set(keys[field], event.target.value),
+    className: fieldClassName,
+  })
+  const flag = (field: keyof typeof keys) => value(keys[field]) === 'true'
+
+  const save = useMutation(async () => {
+    const changed = changedKeys(settings, draft)
+    const found = changed.flatMap((setting) => {
+      const error = validateSetting(setting, draft[setting.key])
+      return error ? [`${setting.key} : ${error}`] : []
+    })
+    setProblems(found)
+    if (found.length > 0) return false
+    for (const setting of changed) {
+      await api.put(`/admin/settings/${setting.key}`, { value: draft[setting.key].trim() })
+    }
+    resetPublicSettingsCache()
+    onSaved(
+      changed.length === 0
+        ? 'Aucune modification à enregistrer.'
+        : 'Les paramètres ont été enregistrés et sont appliqués sur le site public.',
+    )
+    return true
+  })
+
+  return (
+    <>
       <AdminPageHeader
         title="Configuration du site"
         description="Coordonnées, annonces et paramètres généraux utilisés par le site public."
         actions={
-          <Button size="sm" onClick={save}>
-            <Save className="size-4" aria-hidden="true" />
+          <button type="button" className="btn btn-primary btn-sm" onClick={() => save.run()} disabled={save.saving}>
+            {save.saving ? <span className="loading loading-spinner loading-sm" aria-hidden="true" /> : <Save className="size-4" aria-hidden="true" />}
             Enregistrer
-          </Button>
+          </button>
         }
       />
 
       {notice ? (
-        <div className="flex items-start gap-2 rounded border border-primary/20 bg-sky-soft px-4 py-3 text-xs leading-5 text-sky-deep">
-          <CheckCircle2 className="mt-0.5 size-4 shrink-0" aria-hidden="true" />
-          <span>{notice}</span>
+        <p role="status" className="alert alert-info alert-soft py-2 text-sm">
+          <CheckCircle2 className="size-4 shrink-0" aria-hidden="true" />
+          {notice}
+        </p>
+      ) : null}
+      {save.error ? <p role="alert" className="alert alert-error alert-soft py-2 text-sm">{save.error}</p> : null}
+      {problems.length > 0 ? (
+        <div role="alert" className="alert alert-error alert-soft items-start text-sm">
+          <ul className="list-disc pl-4">
+            {problems.map((problem) => (
+              <li key={problem}>{problem}</li>
+            ))}
+          </ul>
         </div>
       ) : null}
 
@@ -110,46 +144,21 @@ export function SettingsAdminPage() {
           description="Nom, accroche et liens de candidature."
           actions={<Globe2 className="size-4 text-primary" aria-hidden="true" />}
         >
-          <div className="grid gap-4 sm:grid-cols-2">
+          <div className="grid gap-x-4 sm:grid-cols-2">
             <Field label="Nom du site" htmlFor="settings-site">
-              <input
-                id="settings-site"
-                value={draft.nomSite}
-                onChange={(event) => update('nomSite', event.target.value)}
-                className={fieldClassName}
-              />
+              <input id="settings-site" maxLength={100} {...text('nomSite')} />
             </Field>
             <Field label="Lien LinkedIn" htmlFor="settings-linkedin">
-              <input
-                id="settings-linkedin"
-                value={draft.linkedinUrl}
-                onChange={(event) => update('linkedinUrl', event.target.value)}
-                className={fieldClassName}
-              />
+              <input id="settings-linkedin" {...text('linkedinUrl')} />
             </Field>
             <Field label="Accroche" htmlFor="settings-accroche" className="sm:col-span-2">
-              <input
-                id="settings-accroche"
-                value={draft.accroche}
-                onChange={(event) => update('accroche', event.target.value)}
-                className={fieldClassName}
-              />
+              <input id="settings-accroche" maxLength={200} {...text('accroche')} />
             </Field>
             <Field label="Lien de candidature" htmlFor="settings-candidature" className="sm:col-span-2">
-              <input
-                id="settings-candidature"
-                value={draft.candidatureUrl}
-                onChange={(event) => update('candidatureUrl', event.target.value)}
-                className={fieldClassName}
-              />
+              <input id="settings-candidature" {...text('candidatureUrl')} />
             </Field>
             <Field label="Lien réunion d’information" htmlFor="settings-meeting" className="sm:col-span-2">
-              <input
-                id="settings-meeting"
-                value={draft.infoMeetingUrl}
-                onChange={(event) => update('infoMeetingUrl', event.target.value)}
-                className={fieldClassName}
-              />
+              <input id="settings-meeting" {...text('infoMeetingUrl')} />
             </Field>
           </div>
         </Panel>
@@ -159,97 +168,55 @@ export function SettingsAdminPage() {
           description="Utilisées sur la page Contact, l’en-tête et le pied de page."
           actions={<Share2 className="size-4 text-primary" aria-hidden="true" />}
         >
-          <div className="grid gap-4 sm:grid-cols-2">
+          <div className="grid gap-x-4 sm:grid-cols-2">
             <Field label="Adresse e-mail" htmlFor="settings-email" className="sm:col-span-2">
-              <input
-                id="settings-email"
-                type="email"
-                value={draft.email}
-                onChange={(event) => update('email', event.target.value)}
-                className={fieldClassName}
-              />
+              <input id="settings-email" type="email" maxLength={150} {...text('email')} />
             </Field>
             <Field label="Téléphone" htmlFor="settings-phone">
-              <input
-                id="settings-phone"
-                value={draft.telephone}
-                onChange={(event) => update('telephone', event.target.value)}
-                className={fieldClassName}
-              />
+              <input id="settings-phone" maxLength={30} {...text('telephone')} />
             </Field>
             <Field label="WhatsApp" htmlFor="settings-whatsapp">
-              <input
-                id="settings-whatsapp"
-                value={draft.whatsapp}
-                onChange={(event) => update('whatsapp', event.target.value)}
-                className={fieldClassName}
-              />
+              <input id="settings-whatsapp" maxLength={30} {...text('whatsapp')} />
             </Field>
             <Field label="Adresse postale" htmlFor="settings-address" className="sm:col-span-2">
-              <input
-                id="settings-address"
-                value={draft.adresse}
-                onChange={(event) => update('adresse', event.target.value)}
-                className={fieldClassName}
-              />
+              <input id="settings-address" maxLength={200} {...text('adresse')} />
             </Field>
           </div>
         </Panel>
 
         <Panel
           title="Localisation de la carte"
-          description="Coordonnées utilisées par la carte interactive de la page Contact."
+          description="Coordonnées utilisées par la carte de la page Contact."
           actions={<MapPin className="size-4 text-primary" aria-hidden="true" />}
         >
-          <div className="grid gap-4 sm:grid-cols-2">
+          <div className="grid gap-x-4 sm:grid-cols-2">
             <Field label="Latitude" htmlFor="settings-latitude">
-              <input
-                id="settings-latitude"
-                type="number"
-                step="0.0000001"
-                value={draft.latitude}
-                onChange={(event) => update('latitude', Number(event.target.value))}
-                className={fieldClassName}
-              />
+              <input id="settings-latitude" type="number" step="0.0000001" {...text('latitude')} />
             </Field>
             <Field label="Longitude" htmlFor="settings-longitude">
-              <input
-                id="settings-longitude"
-                type="number"
-                step="0.0000001"
-                value={draft.longitude}
-                onChange={(event) => update('longitude', Number(event.target.value))}
-                className={fieldClassName}
-              />
+              <input id="settings-longitude" type="number" step="0.0000001" {...text('longitude')} />
             </Field>
           </div>
-          <p className="rounded bg-slate-50 p-3 text-[11px] leading-5 text-brand-muted">
-            La carte OpenStreetMap et les liens d’itinéraire sont générés automatiquement à partir de
-            ces coordonnées et de l’adresse postale.
+          <p className="text-xs text-base-content/70">
+            La carte OpenStreetMap et les liens d’itinéraire sont générés à partir de ces coordonnées et de l’adresse postale.
           </p>
         </Panel>
 
         <Panel
           title="Bandeau d’annonce"
           description="Message affiché en haut du site public."
-          actions={<Megaphone className="size-4 text-slate-600" aria-hidden="true" />}
+          actions={<Megaphone className="size-4 text-base-content/60" aria-hidden="true" />}
         >
-          <div className="flex items-center justify-between rounded border border-brand-line bg-white px-3 py-2.5">
-            <div>
-              <p className="text-xs font-bold text-ink">Afficher le bandeau</p>
-              <p className="text-[11px] text-brand-muted">Visible sur toutes les pages publiques</p>
-            </div>
-            <Toggle
-              checked={draft.annonceActive}
-              onChange={(next) => update('annonceActive', next)}
-              label="Afficher le bandeau d’annonce"
-            />
-          </div>
+          <label className="label cursor-pointer justify-start gap-3 whitespace-normal text-base-content">
+            <Toggle checked={flag('annonceActive')} onChange={(next) => set(keys.annonceActive, String(next))} label="Afficher le bandeau d’annonce" />
+            Afficher le bandeau sur toutes les pages publiques
+          </label>
           <Field label="Texte de l’annonce" htmlFor="settings-annonce">
             <textarea
               id="settings-annonce"
-              value={draft.annonceTexte}
-              onChange={(event) => update('annonceTexte', event.target.value)}
+              maxLength={250}
+              value={value(keys.annonceTexte)}
+              onChange={(event) => set(keys.annonceTexte, event.target.value)}
               className={textareaClassName}
               placeholder="Rentrées 2026 ouvertes, Réunion d’information…"
             />
@@ -259,52 +226,24 @@ export function SettingsAdminPage() {
         <Panel
           title="Maintenance"
           description="Prépare le mode maintenance du site public."
-          actions={<Wrench className="size-4 text-slate-600" aria-hidden="true" />}
+          actions={<Wrench className="size-4 text-base-content/60" aria-hidden="true" />}
         >
-          <div className="flex items-center justify-between rounded border border-brand-line bg-white px-3 py-2.5">
-            <div>
-              <p className="text-xs font-bold text-ink">Mode maintenance</p>
-              <p className="text-[11px] text-brand-muted">
-                À brancher sur la couche serveur lors de la mise en production.
-              </p>
-            </div>
-            <Toggle
-              checked={draft.maintenance}
-              onChange={(next) => update('maintenance', next)}
-              label="Activer le mode maintenance"
-            />
-          </div>
-          <p className="text-[11px] leading-5 text-brand-muted">
-            Dernière mise à jour : {formatDateTime(database.parametres.updatedAt)}
+          <label className="label cursor-pointer justify-start gap-3 whitespace-normal text-base-content">
+            <Toggle checked={flag('maintenance')} onChange={(next) => set(keys.maintenance, String(next))} label="Activer le mode maintenance" />
+            Mode maintenance
+          </label>
+          <p className="text-xs text-base-content/70">
+            L’indicateur est enregistré ; son effet sur le site public sera branché lors de la mise en production.
           </p>
-        </Panel>
-
-        <Panel
-          title="Zone sensible"
-          description="Réinitialisation complète des données de démonstration."
-          className="border-red-200"
-          actions={<AlertOctagon className="size-4 text-red-600" aria-hidden="true" />}
-        >
-          <p className="text-sm leading-6 text-brand-muted">
-            Cette action restaure les contenus, documents, messages et comptes d’origine. Toutes les
-            modifications locales seront perdues.
-          </p>
-          <Button variant="secondary" size="sm" className="w-fit border-red-200 text-red-700" onClick={resetDatabase}>
-            <RotateCcw className="size-4" aria-hidden="true" />
-            Réinitialiser les données de démonstration
-          </Button>
         </Panel>
       </div>
 
       <div className="sticky bottom-4 flex justify-end">
-        <Button onClick={save}>
-          <Save className="size-4" aria-hidden="true" />
+        <button type="button" className="btn btn-primary" onClick={() => save.run()} disabled={save.saving}>
+          {save.saving ? <span className="loading loading-spinner loading-sm" aria-hidden="true" /> : <Save className="size-4" aria-hidden="true" />}
           Enregistrer les paramètres
-        </Button>
+        </button>
       </div>
-    </div>
+    </>
   )
 }
-
-
-

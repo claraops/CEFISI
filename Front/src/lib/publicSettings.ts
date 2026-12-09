@@ -15,6 +15,11 @@ function load(): Promise<PublicSettings> {
   return pending
 }
 
+/** À appeler après une modification des réglages pour que le site public relise la nouvelle valeur. */
+export function resetPublicSettingsCache() {
+  pending = null
+}
+
 export function usePublicSettings() {
   return useAsync(load)
 }

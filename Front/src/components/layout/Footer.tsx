@@ -2,7 +2,7 @@ import { Link } from 'react-router-dom'
 import { assets } from '@/config/assets'
 import { env } from '@/config/env'
 import { certificationLabels, footerColumns, type FooterLink } from '@/data/home'
-import { useSettings } from '@/lib/content'
+import { useSiteSettings } from '@/lib/siteSettings'
 import { ButtonLink } from '@/components/ui/Button'
 import { Container } from '@/components/ui/Container'
 
@@ -41,7 +41,7 @@ function FooterLinkItem({ link }: { link: FooterLink }) {
 }
 
 export function Footer() {
-  const settings = useSettings()
+  const settings = useSiteSettings()
   // Les liens légaux figurent déjà dans la barre inférieure : on évite le doublon.
   const columns = footerColumns.filter((column) => column.title !== 'Informations légales')
 

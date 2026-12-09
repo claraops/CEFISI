@@ -3,11 +3,6 @@ import type { Role } from '@/lib/db/types'
 
 /** Sélecteurs partagés entre le site public, le back-office et l'intranet. */
 
-export function useSettings() {
-  const database = useDatabase()
-  return database.parametres
-}
-
 export function useSessionDocuments(role: Role | undefined) {
   const database = useDatabase()
 
