@@ -124,6 +124,7 @@ npm run preview      # prévisualiser le build
 | [Hypothèses & questions](./Docs/06-hypotheses-et-questions.md) | Points à valider par la cliente, registre de décisions                  |
 | [Backend](./Docs/07-backend.md)                                | Architecture n-tier, structure, règles de code, tests, Docker, CI       |
 | [Frontend](./Docs/08-frontend.md)                              | Client API, session et rôles, écrans de compte, paramètres, règles UI   |
+| [Déploiement](./Docs/09-deploiement.md)                        | Mise à jour du serveur depuis une branche, secrets, sauvegardes, retour arrière|
 
 ## Données et confidentialité
 
