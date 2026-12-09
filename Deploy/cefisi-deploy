@@ -1,0 +1,211 @@
+#!/usr/bin/env bash
+# Updates the CEFISI stack on this server from a git branch of the public repository.
+#
+#   cefisi-deploy [branch] [--force]   deploy the branch (default: main); refuses a commit whose CI is not green
+#   cefisi-deploy set-admin            ask (hidden input) for the first super admin, stored in the secrets file
+#   cefisi-deploy rollback             go back to the previous deployed version
+#   cefisi-deploy status               deployed version, containers, health
+#
+# Everything specific to the server (paths, repository, port) lives in deploy.conf next to this script's
+# parent folder, and every secret in .env there. Nothing personal is in the repository.
+set -Eeuo pipefail
+umask 077
+
+die() { echo "Error: $*" >&2; exit 1; }
+log() { echo "[cefisi-deploy] $*"; }
+
+# Value of KEY in the secrets file, without sourcing it (it is data, not code).
+envval() { sed -n "s/^$1=//p" "$ENV_FILE" | tail -n 1 | sed -e "s/^'//" -e "s/'$//"; }
+
+# Replaces or adds KEY='value' in the secrets file, atomically and with mode 600.
+set_env() {
+  local tmp
+  tmp="$(mktemp "$ENV_FILE.XXXXXX")"
+  { [ -f "$ENV_FILE" ] && grep -v "^$1=" "$ENV_FILE" || true; printf "%s='%s'\n" "$1" "$2"; } > "$tmp"
+  mv "$tmp" "$ENV_FILE"
+}
+
+valid_branch() { [[ "$1" =~ ^[A-Za-z0-9][A-Za-z0-9._/-]{0,99}$ && "$1" != *..* ]]; }
+
+# 12+ characters with a lowercase letter, an uppercase letter and a digit (same rule as the API); no quote or control character.
+valid_password() {
+  [[ ${#1} -ge 12 && "$1" =~ [a-z] && "$1" =~ [A-Z] && "$1" =~ [0-9] && "$1" != *"'"* && "$1" != *[[:cntrl:]]* ]]
+}
+
+# ok / pending / failed / none for the check runs of a commit, read from the public GitHub API.
+ci_state() {
+  curl -fsS --max-time 15 -H 'Accept: application/vnd.github+json' \
+    "https://api.github.com/repos/$REPO/commits/$1/check-runs?per_page=100" 2>/dev/null | python3 -c '
+import json, sys
+runs = json.load(sys.stdin)["check_runs"]
+if not runs: print("none")
+elif any(r["status"] != "completed" for r in runs): print("pending")
+elif all(r["conclusion"] in ("success", "skipped", "neutral") for r in runs): print("ok")
+else: print("failed")' 2>/dev/null || echo unknown
+}
+
+load_config() {
+  CONF="${CEFISI_CONF:-$(dirname "$(readlink -f "$0")")/../deploy.conf}"
+  [ -r "$CONF" ] || die "missing config file $CONF"
+  # shellcheck disable=SC1090
+  . "$CONF"
+  : "${APP_DIR:?APP_DIR is not set in $CONF}" "${REPO:?REPO (owner/name) is not set in $CONF}"
+  FRONT_PORT="${FRONT_PORT:-8013}"
+  ENV_FILE="$APP_DIR/.env"; SRC="$APP_DIR/src"; STATE="$APP_DIR/state"; BACKUPS="$APP_DIR/backups"
+  mkdir -p "$STATE" "$BACKUPS"
+  if [ -z "${DOCKER_HOST:-}" ] && [ -S "/run/user/$(id -u)/docker.sock" ]; then
+    export DOCKER_HOST="unix:///run/user/$(id -u)/docker.sock"
+  fi
+}
+
+dc() {
+  IMAGE_TAG="$TAG" FRONT_PORT="$FRONT_PORT" docker compose -p cefisi \
+    -f "$SRC/Docker/docker-compose.yml" -f "$SRC/Docker/docker-compose.prod.yml" --env-file "$ENV_FILE" "$@"
+}
+
+wait_healthy() {
+  local i
+  for i in $(seq 1 40); do
+    curl -fsS --max-time 4 "http://127.0.0.1:$FRONT_PORT/api/settings/public" >/dev/null 2>&1 && return 0
+    sleep 3
+  done
+  return 1
+}
+
+cmd_set_admin() {
+  [ -t 0 ] || die "run it with a terminal (ssh -t ...) so the password is not echoed"
+  local user email p1 p2
+  read -rp "Super admin username: " user
+  read -rp "Super admin e-mail: " email
+  read -rsp "Password: " p1; echo
+  read -rsp "Confirm password: " p2; echo
+  [[ "$user" =~ ^[A-Za-z0-9._-]{3,50}$ ]] || die "username: 3 to 50 letters, digits, dot, dash or underscore"
+  [[ "$email" =~ ^[^@[:space:]\']+@[^@[:space:]\']+\.[^@[:space:]\']+$ ]] || die "invalid e-mail address"
+  [ "$p1" = "$p2" ] || die "the two passwords differ"
+  valid_password "$p1" || die "password: 12+ characters with a lowercase letter, an uppercase letter and a digit, no quote"
+  set_env BOOTSTRAP_ADMIN_USERNAME "$user"
+  set_env BOOTSTRAP_ADMIN_EMAIL "$email"
+  set_env BOOTSTRAP_ADMIN_PASSWORD "$p1"
+  log "Saved in $ENV_FILE (mode 600). It only creates the account at the first start, while the database has no account."
+  log "If the stack is already deployed with accounts, change the password in the application (profile page)."
+}
+
+cmd_status() {
+  echo "Deployed: $(cat "$STATE/current" 2>/dev/null || echo none) (branch $(cat "$STATE/branch" 2>/dev/null || echo -), $(cat "$STATE/deployed_at" 2>/dev/null || echo -))"
+  echo "Previous: $(cat "$STATE/previous" 2>/dev/null || echo none)"
+  docker ps --filter name=cefisi --format 'table {{.Names}}\t{{.Image}}\t{{.Status}}'
+  if curl -fsS --max-time 4 "http://127.0.0.1:$FRONT_PORT/api/settings/public" >/dev/null 2>&1; then echo "Health: OK"; else echo "Health: DOWN"; fi
+}
+
+cmd_rollback() {
+  local previous
+  previous="$(cat "$STATE/previous" 2>/dev/null || true)"
+  [ -n "$previous" ] || die "no previous version recorded"
+  docker image inspect "cefisi-back:$previous" >/dev/null 2>&1 || die "image cefisi-back:$previous no longer exists"
+  TAG="$previous"
+  dc up -d --no-build --remove-orphans
+  wait_healthy || die "the previous version does not answer either, check: docker logs cefisi-back"
+  mv "$STATE/current" "$STATE/current.tmp"; echo "$previous" > "$STATE/current"; mv "$STATE/current.tmp" "$STATE/previous"
+  log "Rolled back to $previous"
+}
+
+cmd_update() {
+  local branch="main" force=0 arg
+  for arg in "$@"; do
+    case "$arg" in
+      --force) force=1 ;;
+      -*) die "unknown option $arg" ;;
+      *) branch="$arg" ;;
+    esac
+  done
+  valid_branch "$branch" || die "invalid branch name"
+
+  exec 9>"$APP_DIR/.lock"
+  flock -n 9 || die "another deploy is running"
+
+  [ -f "$ENV_FILE" ] || die "missing $ENV_FILE (secrets file)"
+  local key
+  for key in POSTGRES_USER POSTGRES_PASSWORD JWT_SECRET PUBLIC_URL; do
+    [ -n "$(envval "$key")" ] || die "$key is empty in $ENV_FILE"
+  done
+  [ "$(envval JWT_SECRET | tr -d "\n" | wc -c)" -ge 64 ] || die "JWT_SECRET must have at least 64 characters"
+
+  [ -d "$SRC/.git" ] || git clone -q "https://github.com/$REPO.git" "$SRC"
+  git -C "$SRC" fetch -q --prune origin
+  local sha short previous_sha current
+  sha="$(git -C "$SRC" rev-parse --verify -q "origin/$branch^{commit}")" || die "branch $branch not found on $REPO"
+  short="${sha:0:7}"
+  current="$(cat "$STATE/current" 2>/dev/null || true)"
+  previous_sha="$(cat "$STATE/current_sha" 2>/dev/null || true)"
+
+  if [ "$short" = "$current" ] && [ "$force" = 0 ]; then
+    log "Already deployed: $short ($branch). Use --force to rebuild."
+    return 0
+  fi
+
+  if [ "$force" = 0 ]; then
+    local ci
+    ci="$(ci_state "$sha")"
+    [ "$ci" = "ok" ] || die "CI of $short is '$ci' (need 'ok'). Wait for it, or use --force."
+  fi
+
+  git -C "$SRC" checkout -q -f --detach "$sha"
+  git -C "$SRC" clean -qfdx
+  if [ -n "$previous_sha" ] && git -C "$SRC" cat-file -e "$previous_sha" 2>/dev/null; then
+    if [ -n "$(git -C "$SRC" diff --name-only "$previous_sha" "$sha" -- Database/init)" ]; then
+      log "WARNING: Database/init changed since $current. Existing databases are not migrated automatically:"
+      git -C "$SRC" diff --name-only "$previous_sha" "$sha" -- Database/init | sed 's/^/  /'
+    fi
+  fi
+
+  TAG="$short"
+  if docker ps --format '{{.Names}}' | grep -qx cefisi-db; then
+    local dump="$BACKUPS/cefisi-$(date +%Y%m%d-%H%M%S)-${current:-none}.sql.gz"
+    docker exec cefisi-db sh -c 'pg_dump -U "$POSTGRES_USER" -d "$POSTGRES_DB"' | gzip > "$dump"
+    log "Database backup: $dump"
+    ls -1t "$BACKUPS"/cefisi-*.sql.gz | tail -n +15 | xargs -r rm --
+  fi
+
+  log "Building $short (low priority, this takes a few minutes)"
+  nice -n 19 ionice -c 3 env IMAGE_TAG="$TAG" FRONT_PORT="$FRONT_PORT" docker compose -p cefisi \
+    -f "$SRC/Docker/docker-compose.yml" -f "$SRC/Docker/docker-compose.prod.yml" --env-file "$ENV_FILE" build
+  dc up -d --remove-orphans
+
+  if ! wait_healthy; then
+    log "The new version does not answer. Last back logs:"
+    docker logs --tail 40 cefisi-back 2>&1 | sed 's/^/  /' || true
+    if [ -n "$current" ] && docker image inspect "cefisi-back:$current" >/dev/null 2>&1; then
+      log "Going back to $current"
+      TAG="$current"
+      dc up -d --no-build --remove-orphans
+      wait_healthy && log "Previous version is back." || log "The previous version does not answer either."
+    fi
+    exit 1
+  fi
+
+  [ -z "$current" ] || echo "$current" > "$STATE/previous"
+  echo "$short" > "$STATE/current"; echo "$sha" > "$STATE/current_sha"
+  echo "$branch" > "$STATE/branch"; date -Iseconds > "$STATE/deployed_at"
+
+  local repo_image
+  for repo_image in cefisi-back cefisi-front; do
+    docker images --format '{{.Repository}}:{{.Tag}}' "$repo_image" | tail -n +4 | xargs -r docker rmi >/dev/null 2>&1 || true
+  done
+  docker builder prune -f --filter until=72h >/dev/null 2>&1 || true
+
+  cmp -s "$SRC/Deploy/cefisi-deploy" "$0" || log "Deploy/cefisi-deploy changed in the repository: install it with  install -m 750 $SRC/Deploy/cefisi-deploy $APP_DIR/bin/cefisi-deploy"
+  log "Deployed $short ($branch) at $(envval PUBLIC_URL)"
+}
+
+main() {
+  load_config
+  case "${1:-}" in
+    set-admin) cmd_set_admin ;;
+    status) cmd_status ;;
+    rollback) cmd_rollback ;;
+    -h|--help|help) sed -n '2,9p' "$0" ;;
+    *) cmd_update "$@" ;;
+  esac
+}
+
+if [ "${BASH_SOURCE[0]}" = "$0" ]; then main "$@"; fi
