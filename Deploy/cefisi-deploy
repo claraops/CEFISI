@@ -151,8 +151,8 @@ cmd_update() {
 
   git -C "$SRC" checkout -q -f --detach "$sha"
   git -C "$SRC" clean -qfdx
-  # umask 077 would make the SQL files unreadable by the postgres user inside the container
-  chmod -R a+rX "$SRC/Database/init"
+  # umask 077 would make the checked out files (SQL init scripts, public images) unreadable by the container users
+  chmod -R a+rX "$SRC"
   if [ -n "$previous_sha" ] && git -C "$SRC" cat-file -e "$previous_sha" 2>/dev/null; then
     if [ -n "$(git -C "$SRC" diff --name-only "$previous_sha" "$sha" -- Database/init)" ]; then
       log "WARNING: Database/init changed since $current. Existing databases are not migrated automatically:"
