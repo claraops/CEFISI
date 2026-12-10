@@ -106,19 +106,14 @@ Aucun seuil de couverture n'est imposé pour l'instant : à fixer quand il y aur
 ## 5. Docker
 
 - Le `Dockerfile` du backend est dans `Back/` (build multi-étapes JDK 21 puis JRE 21, utilisateur non root, port 8080).
-- Une copie identique est dans `Docker/back/Dockerfile`, pour le futur `docker-compose.yml`.
+- Une copie identique est dans `Docker/back/Dockerfile`, utilisée par `Docker/docker-compose.yml`.
 - Après toute modification de `Back/Dockerfile`, lancer `Docker/sync.sh` : la CI échoue si les deux fichiers diffèrent.
 
-```bash
-docker build -t cefisi-back ./Back
-docker run --rm -p 8080:8080 cefisi-back
-```
-
-Une réponse 401 sur <http://localhost:8080> est normale : Spring Security protège toutes les routes par défaut.
+L'API ne démarre pas seule : elle a besoin de la base et de `JWT_SECRET` (64 caractères minimum). La façon de lancer l'ensemble est décrite dans le `README.md` (Docker Compose, ou base seule dans Docker et `./mvnw spring-boot:run`). Une réponse 401 sur <http://localhost:8080> est normale : Spring Security protège les routes.
 
 ## 6. CI
 
-Le job `back` de `.github/workflows/ci.yml` s'exécute à chaque push et pull request : vérification de la copie du Dockerfile, puis `./mvnw -B verify` sur Java 21. Le rapport JaCoCo est publié en artefact.
+Le job `back` de `.github/workflows/ci.yml` s'exécute à chaque push et pull request : vérification de la copie du Dockerfile, puis `mvn -B verify` sur Java 21. Le rapport JaCoCo est publié en artefact.
 
 ## 7. Base de données
 
