@@ -78,7 +78,15 @@ L'API écoute sur <http://localhost:8080> (réponse 401 attendue : Spring Securi
 
 ## Démarrage rapide (tout lancer avec Docker Compose)
 
-Prérequis : Docker. Le compose lance la base PostgreSQL, le backend et le frontend.
+Prérequis : Docker (Docker Desktop lancé). Le compose lance la base PostgreSQL, le backend et le frontend.
+
+Le fichier `Docker/.env` n'est pas dans le dépôt : il faut le créer avant de lancer, sinon Docker répond `required variable POSTGRES_USER is missing a value`. Étapes :
+
+1. Copier le modèle : `cp .env.example .env` (Git Bash, Linux, macOS) ou `copy .env.example .env` (PowerShell ou cmd).
+2. Ouvrir `Docker/.env` et renseigner trois valeurs : `POSTGRES_USER` (par exemple `cefisi`), `POSTGRES_PASSWORD` (au choix) et `JWT_SECRET` (au moins 64 caractères aléatoires, par exemple `openssl rand -base64 64`, ou une longue suite de caractères quelconques en local). Pas d'espace autour du `=`.
+3. Pour se connecter ensuite, renseigner aussi `BOOTSTRAP_ADMIN_USERNAME`, `BOOTSTRAP_ADMIN_EMAIL` et `BOOTSTRAP_ADMIN_PASSWORD` (12 caractères minimum avec minuscule, majuscule et chiffre) : ce premier super admin n'est créé qu'au premier démarrage, sur une base vide.
+
+Le `.env` est lu depuis le dossier `Docker` : lancer les commandes `docker compose` depuis ce dossier.
 
 ```bash
 cd Docker
@@ -86,7 +94,7 @@ cp .env.example .env     # puis renseigner POSTGRES_USER, POSTGRES_PASSWORD et J
 docker compose up -d --build
 ```
 
-Le site est sur <http://localhost:8081>, l'API sur <http://localhost:8080> (401 sans connexion). Pour créer un premier super admin, renseigner `BOOTSTRAP_ADMIN_USERNAME`, `BOOTSTRAP_ADMIN_EMAIL` et `BOOTSTRAP_ADMIN_PASSWORD` dans `Docker/.env`. Les ports se changent dans `Docker/.env`. Pour arrêter : `docker compose down` (ajouter `-v` pour effacer la base). Après une modification d'un Dockerfile ou de `nginx.conf`, lancer `Docker/sync.sh`.
+Le site est sur <http://localhost:8081>, l'API sur <http://localhost:8080> (401 sans connexion). Pour créer un premier super admin, renseigner `BOOTSTRAP_ADMIN_USERNAME`, `BOOTSTRAP_ADMIN_EMAIL` et `BOOTSTRAP_ADMIN_PASSWORD` dans `Docker/.env`. Les ports se changent dans `Docker/.env`. Pour arrêter : `docker compose down` (ajouter `-v` pour effacer la base, nécessaire pour recréer le premier super admin ou si le port 5432 était déjà pris). Après une modification d'un Dockerfile ou de `nginx.conf`, lancer `Docker/sync.sh`.
 
 ## Démarrage rapide (frontend)
 
