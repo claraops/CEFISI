@@ -1,27 +1,27 @@
-import { createContext, useCallback, useContext, useEffect, useState } from 'react'
+import { createContext, useCallback, useContext, useEffect, useMemo, useState } from 'react'
 import type { ReactNode } from 'react'
-import { dataStore } from '@/lib/db/store'
-import type { Role, Utilisateur } from '@/lib/db/types'
-import { useDatabase } from '@/lib/db/useDatabase'
-
-const SESSION_KEY = 'cefisi.auth.session.v1'
-const ATTEMPTS_KEY = 'cefisi.auth.attempts.v1'
-const MAX_ATTEMPTS = 5
-const LOCK_DURATION_MS = 5 * 60 * 1000
-
-type AttemptState = Record<string, { count: number; lockedUntil: number }>
+import { api, SESSION_EXPIRED_EVENT } from '@/lib/api'
+import type { ApiUser } from '@/lib/auth/api-types'
+import { loginErrorMessage, toAuthUser, type AuthUser } from '@/lib/auth/session'
+import type { Role } from '@/lib/db/types'
 
 export type LoginResult =
-  | { ok: true; user: Utilisateur }
-  | { ok: false; error: string }
+  | { ok: true; user: AuthUser }
+  | { ok: false; error: string; retryAfterSeconds?: number }
 
 type AuthContextValue = {
-  user: Utilisateur | null
+  user: AuthUser | null
+  /** False tant que la session existante (cookie) n'a pas été vérifiée auprès du serveur. */
+  ready: boolean
+  /** Vrai quand le serveur a refusé un jeton en cours de session (expiré). */
+  sessionExpired: boolean
   isAuthenticated: boolean
   isAdmin: boolean
-  login: (email: string, password: string) => LoginResult
-  logout: () => void
+  login: (identifier: string, password: string) => Promise<LoginResult>
+  logout: () => Promise<void>
   hasRole: (...roles: Role[]) => boolean
+  /** Met à jour l'identité affichée après une modification du profil. */
+  applyApiUser: (apiUser: ApiUser) => void
 }
 
 const AuthContext = createContext<AuthContextValue | null>(null)
@@ -30,183 +30,89 @@ export function landingForRole(role: Role) {
   return role === 'super_admin' || role === 'admin' ? '/admin' : '/intranet'
 }
 
-function readSession(): string | null {
-  if (typeof window === 'undefined') {
-    return null
-  }
-
-  try {
-    return window.localStorage.getItem(SESSION_KEY)
-  } catch {
-    return null
-  }
-}
-
-function writeSession(userId: string | null) {
-  if (typeof window === 'undefined') {
-    return
-  }
-
-  try {
-    if (userId) {
-      window.localStorage.setItem(SESSION_KEY, userId)
-    } else {
-      window.localStorage.removeItem(SESSION_KEY)
-    }
-  } catch {
-    // Stockage indisponible : la session reste en mémoire.
-  }
-}
-
-function readAttempts(): AttemptState {
-  if (typeof window === 'undefined') {
-    return {}
-  }
-
-  try {
-    const raw = window.localStorage.getItem(ATTEMPTS_KEY)
-    return raw ? (JSON.parse(raw) as AttemptState) : {}
-  } catch {
-    return {}
-  }
-}
-
-function writeAttempts(attempts: AttemptState) {
-  if (typeof window === 'undefined') {
-    return
-  }
-
-  try {
-    window.localStorage.setItem(ATTEMPTS_KEY, JSON.stringify(attempts))
-  } catch {
-    // ignore
-  }
-}
-
 export function AuthProvider({ children }: { children: ReactNode }) {
-  const database = useDatabase()
-  const [userId, setUserId] = useState<string | null>(() => readSession())
-
-  const user = userId
-    ? (database.utilisateurs.find((compte) => compte.id === userId) ?? null)
-    : null
+  const [user, setUser] = useState<AuthUser | null>(null)
+  const [ready, setReady] = useState(false)
+  const [sessionExpired, setSessionExpired] = useState(false)
 
   useEffect(() => {
-    if (!userId) {
-      return
-    }
-
-    const exists = database.utilisateurs.some((compte) => compte.id === userId)
-    if (!exists) {
-      setUserId(null)
-      writeSession(null)
-    }
-  }, [database.utilisateurs, userId])
-
-  const login = useCallback(
-    (email: string, password: string): LoginResult => {
-      const normalizedEmail = email.trim().toLowerCase()
-      const attempts = readAttempts()
-      const attempt = attempts[normalizedEmail]
-
-      if (attempt && attempt.lockedUntil > Date.now()) {
-        const minutes = Math.max(1, Math.ceil((attempt.lockedUntil - Date.now()) / 60000))
-        return {
-          ok: false,
-          error: `Trop de tentatives. Réessayez dans ${minutes} minute${minutes > 1 ? 's' : ''}.`,
+    let cancelled = false
+    api
+      .get<ApiUser>('/me', { quiet401: true })
+      .then((apiUser) => {
+        if (!cancelled) {
+          setUser(toAuthUser(apiUser))
         }
-      }
+      })
+      .catch(() => {
+        // Pas de session valide : l'utilisateur reste déconnecté.
+      })
+      .finally(() => {
+        if (!cancelled) {
+          setReady(true)
+        }
+      })
+    return () => {
+      cancelled = true
+    }
+  }, [])
 
-      const compte = database.utilisateurs.find(
-        (candidate) => candidate.email.toLowerCase() === normalizedEmail,
+  useEffect(() => {
+    const onExpired = () => {
+      setUser((current) => {
+        if (current) {
+          setSessionExpired(true)
+        }
+        return null
+      })
+    }
+    window.addEventListener(SESSION_EXPIRED_EVENT, onExpired)
+    return () => window.removeEventListener(SESSION_EXPIRED_EVENT, onExpired)
+  }, [])
+
+  const login = useCallback(async (identifier: string, password: string): Promise<LoginResult> => {
+    try {
+      const apiUser = await api.post<ApiUser>(
+        '/auth/login',
+        { identifier: identifier.trim(), password },
+        { quiet401: true },
       )
-
-      if (!compte || compte.motDePasse !== password) {
-        const count = (attempt?.count ?? 0) + 1
-        const lockedUntil = count >= MAX_ATTEMPTS ? Date.now() + LOCK_DURATION_MS : 0
-        writeAttempts({
-          ...attempts,
-          [normalizedEmail]: { count: lockedUntil ? 0 : count, lockedUntil },
-        })
-
-        dataStore.addJournal({
-          type: 'connexion',
-          action: 'Échec de connexion',
-          cible: lockedUntil ? 'Compte temporairement bloqué' : 'Identifiants incorrects',
-          acteurNom: normalizedEmail || 'inconnu',
-          statut: 'echec',
-        })
-
-        if (lockedUntil) {
-          return {
-            ok: false,
-            error: 'Trop de tentatives. Le compte est bloqué pendant 5 minutes.',
-          }
-        }
-
-        const remaining = MAX_ATTEMPTS - count
-        return {
-          ok: false,
-          error: `Identifiants incorrects. ${remaining} tentative${remaining > 1 ? 's' : ''} restante${remaining > 1 ? 's' : ''}.`,
-        }
+      const authUser = toAuthUser(apiUser)
+      if (!authUser) {
+        return { ok: false, error: 'Ce compte n’a pas de rôle reconnu.' }
       }
-
-      if (compte.statut === 'inactif') {
-        return { ok: false, error: 'Ce compte est désactivé. Contactez un administrateur.' }
-      }
-
-      if (compte.statut === 'bloque') {
-        return { ok: false, error: 'Ce compte est bloqué. Contactez un administrateur.' }
-      }
-
-      delete attempts[normalizedEmail]
-      writeAttempts(attempts)
-      writeSession(compte.id)
-      setUserId(compte.id)
-      dataStore.updateUtilisateur(compte.id, { derniereConnexion: new Date().toISOString() })
-      dataStore.addJournal({
-        type: 'connexion',
-        action: 'Connexion réussie',
-        cible: 'Espace sécurisé',
-        acteurId: compte.id,
-        acteurNom: `${compte.prenom} ${compte.nom}`,
-        statut: 'succes',
-      })
-
-      return { ok: true, user: compte }
-    },
-    [database.utilisateurs],
-  )
-
-  const logout = useCallback(() => {
-    if (user) {
-      dataStore.addJournal({
-        type: 'connexion',
-        action: 'Déconnexion',
-        cible: 'Espace sécurisé',
-        acteurId: user.id,
-        acteurNom: `${user.prenom} ${user.nom}`,
-        statut: 'succes',
-      })
+      setSessionExpired(false)
+      setUser(authUser)
+      return { ok: true, user: authUser }
+    } catch (error) {
+      return { ok: false, ...loginErrorMessage(error) }
     }
+  }, [])
 
-    writeSession(null)
-    setUserId(null)
-  }, [user])
+  const logout = useCallback(async () => {
+    try {
+      await api.post('/auth/logout', undefined, { quiet401: true })
+    } catch {
+      // Le cookie expire de toute façon : on déconnecte localement.
+    }
+    setSessionExpired(false)
+    setUser(null)
+  }, [])
 
-  const hasRole = useCallback(
-    (...roles: Role[]) => (user ? roles.includes(user.role) : false),
-    [user],
+  const value = useMemo<AuthContextValue>(
+    () => ({
+      user,
+      ready,
+      sessionExpired,
+      isAuthenticated: Boolean(user),
+      isAdmin: user?.role === 'super_admin' || user?.role === 'admin',
+      login,
+      logout,
+      hasRole: (...roles: Role[]) => (user ? roles.includes(user.role) : false),
+      applyApiUser: (apiUser: ApiUser) => setUser(toAuthUser(apiUser)),
+    }),
+    [user, ready, sessionExpired, login, logout],
   )
-
-  const value: AuthContextValue = {
-    user,
-    isAuthenticated: Boolean(user),
-    isAdmin: user?.role === 'super_admin' || user?.role === 'admin',
-    login,
-    logout,
-    hasRole,
-  }
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>
 }

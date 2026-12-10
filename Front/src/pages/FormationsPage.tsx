@@ -1,6 +1,7 @@
 import { useId, useMemo, useState } from 'react'
 import { env } from '@/config/env'
-import { usePublishedFormations, usePublishedSessions } from '@/lib/content'
+import { usePublishedTrainings } from '@/lib/trainings'
+import { CatalogState } from '@/components/formations/CatalogState'
 import { usePageMeta } from '@/lib/usePageMeta'
 import { FormationCard } from '@/components/formations/FormationCard'
 import { Button, ButtonLink } from '@/components/ui/Button'
@@ -30,8 +31,8 @@ export function FormationsPage() {
       'Catalogue des formations CEFISI : MOA en SI, concepteur développeur d’applications, No Code et chef de projet Blockchain. Certifications RNCP, financement CPF.',
   })
 
-  const formations = usePublishedFormations()
-  const sessions = usePublishedSessions()
+  const catalog = usePublishedTrainings()
+  const formations = useMemo(() => catalog.data ?? [], [catalog.data])
   const [query, setQuery] = useState('')
   const [level, setLevel] = useState<string>(allLevels)
   const [status, setStatus] = useState<StatusFilter>('all')
@@ -105,38 +106,40 @@ export function FormationsPage() {
   }
 
   return (
-    <div className="flex flex-col pb-16">
+    <div className="flex flex-col pb-12">
       <PageHeader
         title="Nos formations"
         description="Des parcours courts et certifiants, conçus pour les personnes en reconversion et les salariés qui souhaitent faire évoluer leurs compétences."
         breadcrumbs={[{ label: 'Formations' }]}
         actions={
           <>
-            <ButtonLink href={env.candidatureUrl}>Candidater</ButtonLink>
-            <ButtonLink to="/contact" variant="secondary">
+            <ButtonLink href={env.candidatureUrl} variant="light">
+              Candidater
+            </ButtonLink>
+            <ButtonLink to="/contact" variant="inverse">
               Poser une question
             </ButtonLink>
           </>
         }
       >
-        <dl className="flex flex-wrap gap-x-8 gap-y-3">
+        <dl className="flex flex-wrap gap-x-8 gap-y-3 border-t border-white/15 pt-4">
           <div className="flex items-baseline gap-2">
-            <dt className="text-sm text-brand-muted">Parcours</dt>
-            <dd className="text-sm font-semibold text-ink">{formations.length}</dd>
+            <dt className="text-sm text-white/55">Parcours</dt>
+            <dd className="text-sm font-semibold text-white">{formations.length}</dd>
           </div>
           <div className="flex items-baseline gap-2">
-            <dt className="text-sm text-brand-muted">Certification</dt>
-            <dd className="text-sm font-semibold text-ink">RNCP 6 et 7</dd>
+            <dt className="text-sm text-white/55">Certification</dt>
+            <dd className="text-sm font-semibold text-white">RNCP 6 et 7</dd>
           </div>
           <div className="flex items-baseline gap-2">
-            <dt className="text-sm text-brand-muted">Lieu</dt>
-            <dd className="text-sm font-semibold text-ink">Créteil</dd>
+            <dt className="text-sm text-white/55">Lieu</dt>
+            <dd className="text-sm font-semibold text-white">Créteil</dd>
           </div>
         </dl>
       </PageHeader>
 
-      <div className="bg-brand-surface py-12 md:py-16">
-        <Container className="grid gap-8 lg:grid-cols-[280px_minmax(0,1fr)] lg:items-start lg:gap-10">
+      <div className="bg-brand-surface py-8 md:py-12">
+        <Container className="grid gap-6 lg:grid-cols-[280px_minmax(0,1fr)] lg:items-start lg:gap-8">
           <aside className="lg:sticky lg:top-28">
             <div className="overflow-hidden rounded-md border border-brand-line bg-white shadow-card">
               <div className="flex items-center justify-between gap-3 border-b border-brand-line px-5 py-4">
@@ -265,17 +268,13 @@ export function FormationsPage() {
               </div>
             </div>
 
-            {filteredFormations.length > 0 ? (
+            {catalog.status !== 'ready' ? (
+              <CatalogState status={catalog.status} retry={catalog.retry} />
+            ) : filteredFormations.length > 0 ? (
               <div className="grid gap-5 xl:grid-cols-2">
-                {filteredFormations.map((formation) => {
-                  const session = sessions.find(
-                    (item) => item.formationSlug === formation.slug,
-                  )
-
-                  return (
-                    <FormationCard key={formation.slug} formation={formation} session={session} />
-                  )
-                })}
+                {filteredFormations.map((formation) => (
+                  <FormationCard key={formation.slug} formation={formation} />
+                ))}
               </div>
             ) : (
               <div className="rounded-md border border-brand-line bg-white px-6 py-12 text-center shadow-card">

@@ -1,7 +1,8 @@
 import { useEffect, useId, useMemo, useRef, useState } from 'react'
 import { Search, X } from 'lucide-react'
 import { Link, useNavigate } from 'react-router-dom'
-import { usePublishedFormations, usePublicTeam } from '@/lib/content'
+import { usePublishedTrainings } from '@/lib/trainings'
+import { usePublicTeam } from '@/lib/team'
 
 type SiteSearchProps = {
   open: boolean
@@ -29,8 +30,10 @@ function normalize(value: string) {
 }
 
 export function SiteSearch({ open, onClose }: SiteSearchProps) {
-  const formations = usePublishedFormations()
-  const team = usePublicTeam()
+  const catalog = usePublishedTrainings()
+  const formations = useMemo(() => catalog.data ?? [], [catalog.data])
+  const teamState = usePublicTeam()
+  const team = useMemo(() => teamState.data ?? [], [teamState.data])
   const navigate = useNavigate()
   const [query, setQuery] = useState('')
   const inputRef = useRef<HTMLInputElement>(null)

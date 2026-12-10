@@ -10,11 +10,11 @@ type AdminPageHeaderProps = {
 
 export function AdminPageHeader({ title, description, actions }: AdminPageHeaderProps) {
   return (
-    <div className="flex flex-col gap-4 md:flex-row md:items-end md:justify-between">
-      <div className="flex max-w-2xl flex-col gap-1.5">
-        <h1 className="text-2xl font-bold text-ink md:text-[1.75rem]">{title}</h1>
+    <div className="flex flex-col gap-3 md:flex-row md:items-end md:justify-between">
+      <div className="flex max-w-2xl flex-col gap-1">
+        <h1 className="text-xl font-bold text-ink md:text-2xl">{title}</h1>
         {description ? (
-          <p className="text-sm leading-6 text-brand-muted">{description}</p>
+          <p className="text-[13px] leading-5 text-brand-muted">{description}</p>
         ) : null}
       </div>
       {actions ? <div className="flex flex-wrap items-center gap-2">{actions}</div> : null}
@@ -32,23 +32,19 @@ type PanelProps = {
 
 export function Panel({ children, className = '', title, description, actions }: PanelProps) {
   return (
-    <section
-      className={['flex flex-col gap-4 rounded border border-brand-line bg-white p-5', className]
-        .filter(Boolean)
-        .join(' ')}
-    >
-      {title || actions ? (
-        <div className="flex flex-wrap items-start justify-between gap-3">
-          <div>
-            {title ? <h2 className="text-base font-bold text-ink">{title}</h2> : null}
-            {description ? (
-              <p className="mt-1 text-xs leading-5 text-brand-muted">{description}</p>
-            ) : null}
+    <section className={['card card-border bg-base-100', className].filter(Boolean).join(' ')}>
+      <div className="card-body gap-3.5 p-4 md:p-5">
+        {title || actions ? (
+          <div className="flex flex-wrap items-start justify-between gap-3">
+            <div>
+              {title ? <h2 className="card-title text-[15px]">{title}</h2> : null}
+              {description ? <p className="mt-1 text-xs text-base-content/70">{description}</p> : null}
+            </div>
+            {actions ? <div className="flex flex-wrap gap-2">{actions}</div> : null}
           </div>
-          {actions ? <div className="flex flex-wrap gap-2">{actions}</div> : null}
-        </div>
-      ) : null}
-      {children}
+        ) : null}
+        {children}
+      </div>
     </section>
   )
 }
@@ -63,15 +59,13 @@ type StatCardProps = {
 
 export function StatCard({ label, value, detail, icon }: StatCardProps) {
   return (
-    <div className="flex items-start justify-between gap-3 rounded border border-brand-line bg-white p-5">
-      <div>
-        <p className="text-xs font-medium text-brand-muted">{label}</p>
-        <p className="mt-1.5 text-2xl font-bold text-ink">{value}</p>
-        {detail ? <p className="mt-1 text-xs text-brand-muted">{detail}</p> : null}
+    <div className="stats border border-base-300 bg-base-100">
+      <div className="stat p-4">
+        <div className="stat-figure text-primary">{icon}</div>
+        <div className="stat-title text-xs">{label}</div>
+        <div className="stat-value text-xl">{value}</div>
+        {detail ? <div className="stat-desc">{detail}</div> : null}
       </div>
-      <span className="inline-flex size-9 shrink-0 items-center justify-center rounded border border-brand-line text-primary">
-        {icon}
-      </span>
     </div>
   )
 }
@@ -88,13 +82,13 @@ export function EmptyState({
   action?: ReactNode
 }) {
   return (
-    <div className="flex flex-col items-center gap-3 rounded border border-dashed border-brand-line bg-brand-surface px-6 py-12 text-center">
-      <span className="inline-flex size-10 items-center justify-center rounded border border-brand-line bg-white text-brand-muted">
-        {icon}
-      </span>
-      <h3 className="text-base font-bold text-ink">{title}</h3>
-      <p className="max-w-sm text-sm leading-6 text-brand-muted">{description}</p>
-      {action}
+    <div className="card card-dash bg-base-200/50">
+      <div className="card-body items-center gap-3 py-10 text-center">
+        <span className="text-base-content/60">{icon}</span>
+        <h3 className="card-title text-base">{title}</h3>
+        <p className="max-w-sm text-sm text-base-content/70">{description}</p>
+        {action}
+      </div>
     </div>
   )
 }
@@ -109,6 +103,7 @@ type ModalProps = {
   size?: 'md' | 'lg'
 }
 
+/** Fenêtre daisyUI : bas d'écran sur mobile, centrée dès `sm`, défilement géré par `modal-box`. */
 export function Modal({
   open,
   title,
@@ -122,20 +117,13 @@ export function Modal({
     if (!open) {
       return
     }
-
     const handleKeyDown = (event: KeyboardEvent) => {
       if (event.key === 'Escape') {
         onClose()
       }
     }
-
-    document.body.style.overflow = 'hidden'
     window.addEventListener('keydown', handleKeyDown)
-
-    return () => {
-      document.body.style.overflow = ''
-      window.removeEventListener('keydown', handleKeyDown)
-    }
+    return () => window.removeEventListener('keydown', handleKeyDown)
   }, [open, onClose])
 
   if (!open) {
@@ -143,50 +131,24 @@ export function Modal({
   }
 
   return (
-    <div className="fixed inset-0 z-[80] flex items-start justify-center overflow-y-auto bg-ink/50 p-4 md:items-center md:p-6">
-      <div
-        role="dialog"
-        aria-modal="true"
-        aria-label={title}
-        className={[
-          'my-4 flex w-full flex-col rounded border border-brand-line bg-white',
-          size === 'lg' ? 'max-w-3xl' : 'max-w-xl',
-        ].join(' ')}
-      >
-        <div className="flex items-start justify-between gap-4 border-b border-brand-line p-5">
-          <div>
-            <h2 className="text-lg font-bold text-ink">{title}</h2>
-            {description ? (
-              <p className="mt-1 text-xs leading-5 text-brand-muted">{description}</p>
-            ) : null}
-          </div>
-          <button
-            type="button"
-            onClick={onClose}
-            className="inline-flex size-8 shrink-0 items-center justify-center rounded text-brand-muted transition hover:bg-slate-100 hover:text-ink"
-            aria-label="Fermer"
-          >
-            <X className="size-4" aria-hidden="true" />
-          </button>
-        </div>
-
-        <div className="flex flex-col gap-4 p-5">{children}</div>
-
-        {footer ? (
-          <div className="flex flex-wrap items-center justify-end gap-2 border-t border-brand-line bg-brand-surface p-4">
-            {footer}
-          </div>
-        ) : null}
+    <dialog open className="modal modal-open modal-bottom z-[80] sm:modal-middle" aria-label={title}>
+      <div className={['modal-box', size === 'lg' ? 'max-w-3xl' : 'max-w-xl'].join(' ')}>
+        <button type="button" onClick={onClose} className="btn btn-sm btn-circle btn-ghost absolute top-3 right-3" aria-label="Fermer">
+          <X className="size-4" aria-hidden="true" />
+        </button>
+        <h3 className="pr-10 text-lg font-bold">{title}</h3>
+        {description ? <p className="pt-1 text-sm text-base-content/70">{description}</p> : null}
+        <div className="flex flex-col gap-4 py-4">{children}</div>
+        {footer ? <div className="modal-action mt-0 flex-wrap items-center">{footer}</div> : null}
       </div>
-    </div>
+      <button type="button" className="modal-backdrop" aria-label="Fermer" onClick={onClose} />
+    </dialog>
   )
 }
 
-export const fieldClassName =
-  'h-10 w-full rounded border border-brand-line bg-white px-3 text-sm text-ink transition placeholder:text-slate-400 focus:border-primary focus:outline-none'
-
-export const textareaClassName =
-  'min-h-24 w-full rounded border border-brand-line bg-white px-3 py-2.5 text-sm text-ink transition placeholder:text-slate-400 focus:border-primary focus:outline-none'
+export const fieldClassName = 'input w-full'
+export const selectClassName = 'select w-full'
+export const textareaClassName = 'textarea w-full min-h-24'
 
 export function Field({
   label,
@@ -202,13 +164,13 @@ export function Field({
   className?: string
 }) {
   return (
-    <div className={['flex flex-col gap-1.5', className].filter(Boolean).join(' ')}>
-      <label htmlFor={htmlFor} className="text-xs font-medium text-brand-muted">
-        {label}
-      </label>
+    <fieldset className={['fieldset min-w-0 p-0', className].filter(Boolean).join(' ')}>
+      <legend className="fieldset-legend">
+        <label htmlFor={htmlFor}>{label}</label>
+      </legend>
       {children}
-      {hint ? <p className="text-[11px] leading-4 text-brand-muted">{hint}</p> : null}
-    </div>
+      {hint ? <p className="label whitespace-normal">{hint}</p> : null}
+    </fieldset>
   )
 }
 
@@ -222,23 +184,13 @@ export function Toggle({
   label: string
 }) {
   return (
-    <button
-      type="button"
+    <input
+      type="checkbox"
       role="switch"
-      aria-checked={checked}
+      className="toggle toggle-primary"
+      checked={checked}
       aria-label={label}
-      onClick={() => onChange(!checked)}
-      className={[
-        'relative inline-flex h-6 w-11 shrink-0 items-center rounded-full border transition',
-        checked ? 'border-primary bg-primary' : 'border-brand-line bg-slate-200',
-      ].join(' ')}
-    >
-      <span
-        className={[
-          'inline-block size-4 rounded-full bg-white transition',
-          checked ? 'translate-x-6' : 'translate-x-1',
-        ].join(' ')}
-      />
-    </button>
+      onChange={(event) => onChange(event.target.checked)}
+    />
   )
 }

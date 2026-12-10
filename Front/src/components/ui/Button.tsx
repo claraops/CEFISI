@@ -11,23 +11,20 @@ type VisualProps = {
   children: ReactNode
 }
 
-const baseClassName =
-  'inline-flex items-center justify-center gap-2 rounded-md font-semibold leading-5 transition duration-150 ease-out focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/40 focus-visible:ring-offset-2 disabled:pointer-events-none disabled:opacity-50'
-
 const variantClassNames: Record<ButtonVariant, string> = {
-  primary: 'bg-primary text-white shadow-soft hover:bg-sky-deep hover:shadow-card active:translate-y-px',
-  secondary:
-    'border border-brand-line bg-white text-brand-ink shadow-soft hover:border-slate-300 hover:bg-brand-surface active:translate-y-px',
-  ghost: 'text-brand-ink hover:bg-slate-100',
-  inverse: 'border border-white/35 bg-white/5 text-white hover:bg-white/15',
-  light: 'bg-white text-primary shadow-soft hover:bg-brand-surface hover:shadow-card active:translate-y-px',
-  sun: 'bg-primary text-white shadow-soft hover:bg-sky-deep hover:shadow-card active:translate-y-px',
+  primary: 'btn-primary',
+  secondary: 'btn-outline',
+  ghost: 'btn-ghost',
+  inverse: 'btn-outline border-white/35 text-white hover:border-white/50 hover:bg-white/15',
+  light: 'border-transparent bg-white text-primary hover:bg-base-200',
+  sun: 'btn-primary',
 }
 
+// Cible tactile WCAG : la taille md de daisyUI fait 2.5rem, on garde 2.75rem.
 const sizeClassNames: Record<ButtonSize, string> = {
-  md: 'min-h-11 px-5 py-2.5 text-sm',
-  sm: 'min-h-9 px-3.5 py-1.5 text-xs',
-  lg: 'min-h-12 px-7 py-3 text-base',
+  md: 'min-h-11',
+  sm: 'btn-sm',
+  lg: 'btn-lg',
 }
 
 function buttonClassName({
@@ -37,10 +34,10 @@ function buttonClassName({
   className = '',
 }: Pick<VisualProps, 'variant' | 'size' | 'fullWidth'> & { className?: string }) {
   return [
-    baseClassName,
+    'btn',
     variantClassNames[variant],
     sizeClassNames[size],
-    fullWidth ? 'w-full' : '',
+    fullWidth ? 'btn-block' : '',
     className,
   ]
     .filter(Boolean)

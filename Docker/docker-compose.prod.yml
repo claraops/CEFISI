@@ -1,0 +1,19 @@
+# Production overlay: docker compose -f docker-compose.yml -f docker-compose.prod.yml --env-file <secrets file> up -d
+# Only the front is published, on loopback, behind the reverse proxy. The database and the back stay on the internal network.
+# Images are tagged with IMAGE_TAG (commit) so a failed deploy can go back to the previous one.
+
+services:
+  db:
+    ports: !reset []
+    mem_limit: 512m
+  back:
+    image: cefisi-back:${IMAGE_TAG:-latest}
+    ports: !reset []
+    mem_limit: 768m
+    environment:
+      JAVA_TOOL_OPTIONS: -Xmx512m
+  front:
+    image: cefisi-front:${IMAGE_TAG:-latest}
+    mem_limit: 128m
+    ports: !override
+      - "127.0.0.1:${FRONT_PORT:-8081}:80"

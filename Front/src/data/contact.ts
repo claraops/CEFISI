@@ -31,4 +31,4 @@ export const contactMeeting = {
 }
 
 export const contactFormNote =
-  'Votre message est enregistré dans la messagerie du secrétariat. Les informations transmises servent uniquement à traiter votre demande.'
+  'Votre message est enregistré dans la messagerie du secrétariat. Les informations transmises servent uniquement à traiter votre demande et sont supprimées au bout de 12 mois. Vous pouvez demander leur suppression à tout moment.'

@@ -20,17 +20,6 @@ const now = '2026-11-30T09:00:00.000Z'
 
 export const DEMO_PASSWORD = 'Cefisi2026!'
 
-export const demoAccounts = [
-  {
-    role: 'super_admin' as const,
-    email: 'superadmin@cefisi.com',
-    label: 'Super administrateur',
-  },
-  { role: 'admin' as const, email: 'admin@cefisi.com', label: 'Administrateur' },
-  { role: 'enseignant' as const, email: 'enseignant@cefisi.com', label: 'Enseignant' },
-  { role: 'etudiant' as const, email: 'etudiant@cefisi.com', label: 'Étudiant' },
-]
-
 const utilisateurs: Utilisateur[] = [
   {
     id: 'user-super-admin',

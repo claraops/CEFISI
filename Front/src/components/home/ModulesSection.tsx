@@ -1,4 +1,4 @@
-import { Link } from 'react-router-dom'
+﻿import { Link } from 'react-router-dom'
 import { modules } from '@/data/home'
 import { ButtonLink } from '@/components/ui/Button'
 import { Container } from '@/components/ui/Container'
@@ -6,8 +6,8 @@ import { SectionHeading } from '@/components/ui/SectionHeading'
 
 export function ModulesSection() {
   return (
-    <section id="modules" className="scroll-mt-24 py-16 md:py-24">
-      <Container className="flex flex-col gap-8">
+    <section id="modules" className="scroll-mt-24 py-10 md:py-12">
+      <Container className="flex flex-col gap-6">
         <SectionHeading
           title="Blocs de compétences"
           description="Les formations certifiantes sont organisées en blocs. Il est possible de suivre un parcours complet ou uniquement les compétences utiles à un projet professionnel."

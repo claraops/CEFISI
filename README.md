@@ -82,11 +82,11 @@ Prérequis : Docker. Le compose lance la base PostgreSQL, le backend et le front
 
 ```bash
 cd Docker
-cp .env.example .env     # puis renseigner POSTGRES_USER et POSTGRES_PASSWORD
+cp .env.example .env     # puis renseigner POSTGRES_USER, POSTGRES_PASSWORD et JWT_SECRET (openssl rand -base64 64)
 docker compose up -d --build
 ```
 
-Le site est sur <http://localhost:8081>, l'API sur <http://localhost:8080> (401 attendu tant que l'authentification n'est pas configurée). Les ports se changent dans `Docker/.env`. Pour arrêter : `docker compose down` (ajouter `-v` pour effacer la base). Après une modification d'un Dockerfile ou de `nginx.conf`, lancer `Docker/sync.sh`.
+Le site est sur <http://localhost:8081>, l'API sur <http://localhost:8080> (401 sans connexion). Pour créer un premier super admin, renseigner `BOOTSTRAP_ADMIN_USERNAME`, `BOOTSTRAP_ADMIN_EMAIL` et `BOOTSTRAP_ADMIN_PASSWORD` dans `Docker/.env`. Les ports se changent dans `Docker/.env`. Pour arrêter : `docker compose down` (ajouter `-v` pour effacer la base). Après une modification d'un Dockerfile ou de `nginx.conf`, lancer `Docker/sync.sh`.
 
 ## Démarrage rapide (frontend)
 
@@ -123,6 +123,8 @@ npm run preview      # prévisualiser le build
 | [Charte graphique](./Docs/05-charte-graphique.md)              | Palette bleu ciel, typographie, responsive, accessibilité               |
 | [Hypothèses & questions](./Docs/06-hypotheses-et-questions.md) | Points à valider par la cliente, registre de décisions                  |
 | [Backend](./Docs/07-backend.md)                                | Architecture n-tier, structure, règles de code, tests, Docker, CI       |
+| [Frontend](./Docs/08-frontend.md)                              | Client API, session et rôles, écrans de compte, paramètres, règles UI   |
+| [Déploiement](./Docs/09-deploiement.md)                        | Mise à jour du serveur depuis une branche, secrets, sauvegardes, retour arrière|
 
 ## Données et confidentialité
 
