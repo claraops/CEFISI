@@ -9,7 +9,7 @@
 > Projet de Master 1 Informatique : MOA = l'enseignante (la cliente), MOE = l'équipe (nous).
 > Dépôt : [github.com/claraops/CEFISI](https://github.com/claraops/CEFISI)
 >
-> État actuel : initialisation et mise en place de l'organisation du dépôt. Aucune page du site n'est implémentée.
+> État actuel : site public, comptes et rôles, back-office et API en place (voir `Docs/`). Les écrans non encore branchés à l'API utilisent un jeu de données local de démonstration.
 
 ---
 
@@ -28,11 +28,12 @@
 
 ```
 .
-├── Docs/                  # Documents projet (cahier des charges, WBS, ADR) — branche docs
-├── Front/                 # Application React/TypeScript/Vite — branche front
-├── Back/                  # API Spring Boot — branche backend
-├── Docker/                # Compose et déploiement — branche docker
-├── Database/              # Scripts SQL et migrations — branche database
+├── Docs/                  # Documentation, comptes rendus (comptes-rendus/), livrables (livrables/)
+├── Front/                 # Application React/TypeScript/Vite
+├── Back/                  # API Spring Boot
+├── Docker/                # Compose complet (base, API, site) et surcharge de production
+├── Database/              # Scripts SQL d'initialisation (et base seule pour le développement)
+├── Deploy/                # Script de mise à jour du serveur (voir Docs/09-deploiement.md)
 ├── .github/               # CI, templates d'issues et de PR, CODEOWNERS
 ├── LICENSE.md             # Licence d'utilisation pédagogique
 └── README.md
@@ -50,7 +51,7 @@
 | `database` | Dossier `Database/`                  | Responsable base de données    |
 | `docker`   | Dossier `Docker/`                    | Responsable déploiement        |
 
-Régime actuel : **pas de pull request pour l'instant**. Chacun pousse sur sa branche avec des commits commentés, la CI teste automatiquement, puis le groupe teste et valide. Les PR vers `dev` puis `main` seront utilisées plus tard, une fois les bases en place. Ne pas pousser directement sur `main`.
+Régime actuel : chaque évolution part d'une branche créée depuis `dev` (`feat/...`, `fix/...`, `chore/...`), puis une pull request vers `dev` (CI verte obligatoire). `main` ne reçoit que des pull requests de `dev`, jamais de push direct.
 
 ## Stack (proposition de l'équipe, à valider par la cliente)
 
@@ -60,33 +61,67 @@ Régime actuel : **pas de pull request pour l'instant**. Chacun pousse sur sa br
 | Interface       | Tailwind CSS 4, daisyUI 5, thème `cefisi` (bleu ciel)    |
 | Qualité         | ESLint, Prettier, Vitest, GitHub Actions                 |
 | Backend (lot 3) | Java 21, Spring Boot 4, Spring Security, Spring Data JPA |
-| Base (lot 3)    | PostgreSQL (H2 en développement)                         |
+| Base (lot 3)    | PostgreSQL 16 (H2 en mémoire pour les tests)             |
 | Déploiement     | Docker Compose, GitHub                                   |
 
 Voir [ADR-0001](./Docs/adr/0001-frontend-stack.md).
 
-## Démarrage rapide (backend, Docker)
-
-Prérequis : Docker. Le Dockerfile du backend est dans `Back/` (copie dans `Docker/back/` pour le futur compose).
-
-```bash
-docker build -t cefisi-back ./Back
-docker run --rm -p 8080:8080 cefisi-back
-```
-
-L'API écoute sur <http://localhost:8080> (réponse 401 attendue : Spring Security est actif).
-
 ## Démarrage rapide (tout lancer avec Docker Compose)
 
-Prérequis : Docker. Le compose lance la base PostgreSQL, le backend et le frontend.
+Prérequis : Docker (avec Docker Compose) et Git. Sous Windows, utiliser Git Bash pour les commandes ci-dessous.
 
 ```bash
-cd Docker
-cp .env.example .env     # puis renseigner POSTGRES_USER, POSTGRES_PASSWORD et JWT_SECRET (openssl rand -base64 64)
-docker compose up -d --build
+git clone https://github.com/claraops/CEFISI.git
+cd CEFISI/Docker
+cp .env.example .env
 ```
 
-Le site est sur <http://localhost:8081>, l'API sur <http://localhost:8080> (401 sans connexion). Pour créer un premier super admin, renseigner `BOOTSTRAP_ADMIN_USERNAME`, `BOOTSTRAP_ADMIN_EMAIL` et `BOOTSTRAP_ADMIN_PASSWORD` dans `Docker/.env`. Les ports se changent dans `Docker/.env`. Pour arrêter : `docker compose down` (ajouter `-v` pour effacer la base). Après une modification d'un Dockerfile ou de `nginx.conf`, lancer `Docker/sync.sh`.
+Ouvrir `Docker/.env` et renseigner au minimum :
+
+| Variable | Valeur |
+|---|---|
+| `POSTGRES_USER`, `POSTGRES_PASSWORD` | au choix (identifiants de la base, utilisés par la base et par l'API) |
+| `JWT_SECRET` | chaîne aléatoire de 64 caractères ou plus : `openssl rand -base64 64` |
+| `BOOTSTRAP_ADMIN_USERNAME`, `BOOTSTRAP_ADMIN_EMAIL`, `BOOTSTRAP_ADMIN_PASSWORD` | premier super admin, créé seulement si aucun compte n'existe. Mot de passe : 12 caractères minimum avec une minuscule, une majuscule et un chiffre |
+
+Les autres variables ont une valeur par défaut (ports, SMTP, URL publique). Sans SMTP, le lien de réinitialisation de mot de passe est écrit dans les logs de l'API (`docker compose logs back`).
+
+```bash
+docker compose up -d --build
+docker compose ps        # les 3 services doivent être "Up", la base "healthy"
+```
+
+- Site : <http://localhost:8081> (connexion avec le super admin du `.env`, page `/connexion`).
+- API : <http://localhost:8080> (401 sans connexion, c'est normal : Spring Security protège les routes).
+- Les ports se changent dans `Docker/.env` (`FRONT_PORT`, `BACK_PORT`, `POSTGRES_PORT`) si un port est déjà utilisé.
+- Voir les logs : `docker compose logs -f back`. Arrêter : `docker compose down` (ajouter `-v` pour effacer aussi la base, par exemple pour rejouer les scripts de `Database/init/`).
+- Les scripts de `Database/init/` ne s'exécutent qu'à la création d'un volume vide : après les avoir modifiés, faire `docker compose down -v`.
+- Après une modification de `Back/Dockerfile`, `Front/Dockerfile` ou `Front/nginx.conf`, lancer `Docker/sync.sh` (la CI vérifie que les copies de `Docker/` sont identiques).
+
+Erreur « required variable POSTGRES_USER is missing » : le fichier `Docker/.env` n'existe pas ou la variable est vide. La commande `docker compose` doit être lancée depuis le dossier `Docker/`.
+
+## Développer sans Docker pour le code (base seule dans Docker)
+
+Prérequis : Java 21, Node.js 22+, Docker pour la base.
+
+```bash
+# 1. La base (depuis la racine du dépôt)
+cd Database && cp .env.example .env     # renseigner POSTGRES_USER et POSTGRES_PASSWORD
+docker compose up -d && cd ..
+
+# 2. L'API (Back/), avec les mêmes identifiants que ci-dessus
+cd Back
+export SPRING_PROFILES_ACTIVE=dev DB_USER=<POSTGRES_USER> DB_PASSWORD=<POSTGRES_PASSWORD>
+export JWT_SECRET="$(openssl rand -base64 64 | tr -d '\n')"
+export BOOTSTRAP_ADMIN_USERNAME=admin BOOTSTRAP_ADMIN_EMAIL=admin@cefisi.local BOOTSTRAP_ADMIN_PASSWORD=<mot de passe de 12 caracteres ou plus>
+./mvnw spring-boot:run
+
+# 3. Le site (Front/), voir la section suivante
+```
+
+Les conteneurs de `Docker/` et de `Database/` s'appellent tous deux `cefisi-db` et utilisent le port 5432 : ne pas lancer les deux en même temps (`docker compose down` dans l'un avant de lancer l'autre).
+
+Les tests du backend n'ont besoin ni de Docker ni de base : `cd Back && ./mvnw verify`.
 
 ## Démarrage rapide (frontend)
 
@@ -100,14 +135,14 @@ cp .env.example .env
 npm run dev
 ```
 
-Ouvrir <http://localhost:5173>. Le proxy Vite redirige `/api` vers `http://localhost:8080` dès que l'API Spring Boot démarre.
+Ouvrir <http://localhost:5173>. Le proxy Vite redirige `/api` vers `http://localhost:8080` : sans API démarrée (Docker Compose ou `./mvnw spring-boot:run`), les pages qui appellent l'API affichent une erreur.
 
 ```bash
 npm run check        # typecheck + lint + tests + build
 npm run typecheck    # vérification des types
 npm run lint         # ESLint
 npm run format       # Prettier
-npm test             # Vitest (aucun test pour l'instant)
+npm test             # Vitest
 npm run build        # build de production dans Front/dist/
 npm run preview      # prévisualiser le build
 ```
@@ -125,6 +160,8 @@ npm run preview      # prévisualiser le build
 | [Backend](./Docs/07-backend.md)                                | Architecture n-tier, structure, règles de code, tests, Docker, CI       |
 | [Frontend](./Docs/08-frontend.md)                              | Client API, session et rôles, écrans de compte, paramètres, règles UI   |
 | [Déploiement](./Docs/09-deploiement.md)                        | Mise à jour du serveur depuis une branche, secrets, sauvegardes, retour arrière|
+| [Comptes rendus](./Docs/comptes-rendus/)                       | Comptes rendus de projet n°01 à n°06 (Word)                             |
+| [Livrables](./Docs/livrables/)                                 | Cahier des charges (Word), planning Gantt (XML, importable dans ProjectLibre), support de soutenance (PDF) |
 
 ## Données et confidentialité
 
