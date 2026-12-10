@@ -62,12 +62,9 @@ jobs:
           cache: maven
           cache-dependency-path: Back/pom.xml
 
-      # The wrapper downloads Maven from repo.maven.apache.org with wget, which fails now and then: retry before the tests
-      - name: Telecharger Maven (avec relances)
-        run: for i in 1 2 3 4 5; do ./mvnw -B -v && break || { echo "Essai $i echoue"; sleep $((i * 10)); [ $i -lt 5 ]; }; done
-
+      # mvn is preinstalled on the runner: the wrapper downloads Maven with wget, which fails on some runs
       - name: Tests et rapport JaCoCo
-        run: ./mvnw -B verify
+        run: mvn -B verify
 
       - name: Rapport de couverture
         uses: actions/upload-artifact@v4
